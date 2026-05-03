@@ -27,7 +27,6 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - [GrumpyMod](GrumpyMod) — Moderation, Anti-Spam, Anti-Nuke, Reports
 - [GrumpyTickets](GrumpyTickets) — Support-Tickets, Prioritäten, Auto-Close
 - [GrumpyNews](GrumpyNews) — News per DM posten
-- [GrumpyMC](GrumpyMC) — Minecraft Server-Status
 
 ### 💬 Commands
 - [Mod Commands](Mod-Commands) — /mod warn, kick, ban, timeout...

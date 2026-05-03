@@ -10,7 +10,6 @@
 - [[GrumpyMod]]
 - [[GrumpyTickets]]
 - [[GrumpyNews]]
-- [[GrumpyMC]]
 
 **💬 Commands**
 - [[Mod-Commands]]
