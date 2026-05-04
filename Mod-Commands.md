@@ -35,14 +35,23 @@ Zeigt die komplette Punishment-History mit klickbaren Tabs:
 
 ---
 
-## /report @user [grund]
+## /report @user [grund] [screenshot]
 
 Meldet einen User an das Staff-Team.
 
-- Optionaler Screenshot anhängen
+| Parameter | Beschreibung |
+|---|---|
+| `@user` | Der zu meldende User |
+| `[grund]` | Pflichtfeld — kurze Beschreibung des Vorfalls |
+| `[screenshot]` | Optional — Datei-Anhang (Bild) als Beweis |
+
+- Der Screenshot wird direkt im Staff-Channel angezeigt
 - Cooldown: 5 Min zwischen Reports
 - Limit: 3 Reports pro Tag
 - Mods/Admins können nicht gemeldet werden
+- Im Staff-Channel erscheinen **Aktions-Buttons** direkt am Report:  
+  **❌ Ablehnen · ⚠️ Warn · ⏱️ Timeout · 👢 Kick · 🔨 Ban**
+- Ein Klick auf einen Button führt die Aktion sofort aus
 
 **Berechtigung:** Alle Member
 
@@ -50,7 +59,7 @@ Meldet einen User an das Staff-Team.
 
 ## /botstatus
 
-Zeigt Uptime, Memory, Ping und Status aller Addons.
+Zeigt Uptime, Memory, Ping und Status aller Module.
 
 **Berechtigung:** Administrator
 

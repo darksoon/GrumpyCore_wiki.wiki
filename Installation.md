@@ -4,6 +4,7 @@
 - Pelican Panel mit Node.js Egg
 - Discord Bot Token ([Developer Portal](https://discord.com/developers/applications))
 - Bot mit: **Presence Intent**, **Server Members Intent**, **Message Content Intent**
+- PostgreSQL-Datenbank (Prisma 7) — Verbindungs-URL wird als `DATABASE_URL` Env-Variable gesetzt
 
 ---
 
@@ -22,46 +23,50 @@
 **Egg:** `egg-grumpy-core-nodejs.json` (im GrumpyCore Repo)
 
 ```
-Docker Image:  ghcr.io/goover/bots:nodemongo8
-Startup:       npm install --omit=dev && node index.js
+Docker Image:  ghcr.io/goover/bots:node20
+Startup:       npm install --omit=dev && npx prisma migrate deploy && node index.js
 RAM:           512 MB empfohlen
 ```
+
+**Umgebungsvariablen im Pelican Panel:**
+
+| Variable | Beschreibung |
+|---|---|
+| `DATABASE_URL` | PostgreSQL-Verbindungs-URL, z.B. `postgresql://user:pass@host:5432/grumpy` |
 
 ---
 
 ## Schritt 3 — Dateien hochladen
 
 ```
-build/        ← kompilierter Code (MUSS dabei sein!)
+src/          ← Sapphire-Quellcode (Listener, Commands, Modules)
 index.js      ← Root-Einstiegspunkt
 package.json
+prisma/       ← Datenbank-Schema
 ```
 
-> `configs/` und `database.sqlite` NICHT hochladen — werden automatisch erstellt.
+> `configs/` NICHT hochladen — wird automatisch erstellt.
 
 ---
 
 ## Schritt 4 — Ersten Start
 
-1. Bot starten
-2. Konsole zeigt fehlende IDs:
+1. `DATABASE_URL` im Pelican Panel setzen
+2. Bot starten — Prisma Migrationen laufen automatisch durch
+3. Konsole zeigt fehlende IDs:
 ```
 [WARN] [Startup] channels.welcome is not set in configs/config.yml
 ```
-3. `configs/config.yml` befüllen → [[Configuration]]
-4. `reload` in der Pelican-Konsole
+4. `configs/config.yml` befüllen → [[Configuration]]
+5. Bot im Pelican Panel **neu starten** (Restart-Button)
 
 ---
 
-## Shell-Commands
+## Neustart & Reload
 
-| Command | Funktion |
-|---|---|
-| `reload` | Alle Addons & Configs neu laden |
-| `reload GrumpyMod` | Einzelnes Addon neu laden |
-| `addons` | Geladene Addons anzeigen |
-| `stop` | Bot sauber herunterfahren |
-| `help` | Alle Commands |
+Der Bot läuft unter **Sapphire.js** (grumpy-2.0 Branch). Es gibt keine Shell-Commands mehr (`reload`, `addons`, `stop` wurden entfernt).
+
+Konfigurationsänderungen werden durch einen **Neustart über das Pelican Panel** übernommen.
 
 ---
 

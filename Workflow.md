@@ -23,7 +23,7 @@ Typische Abläufe im Moderations-Alltag.
 ## Report bearbeiten
 
 ```
-1. User meldet jemanden: /report @User [Grund] [Screenshot optional]
+1. User meldet jemanden: /report @User [Grund] [Screenshot als Dateianhang optional]
 2. Report erscheint im Staff-Channel
 3. Mod prüft den Fall
 4. Aktion klicken:

@@ -5,11 +5,11 @@
 - [[Installation]]
 - [[Configuration]]
 
-**🔧 Addons**
-- [[GrumpyWelcome]]
-- [[GrumpyMod]]
-- [[GrumpyTickets]]
-- [[GrumpyNews]]
+**🔧 Module**
+- [[GrumpyWelcome|Welcome]]
+- [[GrumpyMod|Moderation]]
+- [[GrumpyTickets|Tickets]]
+- [[GrumpyNews|News]]
 
 **💬 Commands**
 - [[Mod-Commands]]

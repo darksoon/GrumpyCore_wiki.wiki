@@ -21,7 +21,7 @@
 | `/botstatus` | ❌ | ❌ | ✅ |
 | News posten (DM) | ❌ | ❌ | ✅* |
 
-*Kann für bestimmte User-IDs in GrumpyNews-Config freigegeben werden.
+*Kann für bestimmte User-IDs in der News-Modul-Config freigegeben werden.
 
 ---
 
@@ -41,6 +41,8 @@ roles:
     - "MOD_ID"
     - "ADMIN_ID"
 ```
+
+Gilt für alle konfigurierten Ticket-Panel-Channels.
 
 **Discord-Berechtigung:** "Threads verwalten" im Support-Channel geben → alle Ticket-Threads automatisch sichtbar.
 

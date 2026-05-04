@@ -1,4 +1,4 @@
-# GrumpyNews
+# News
 
 Admins können News per DM an den Bot schicken — er postet sie als formatierten Embed im News-Channel.
 
@@ -25,7 +25,7 @@ Nur direkte Bild-Links funktionieren (`.png`, `.jpg`, `.gif`, `.webp`).
 
 ---
 
-## Konfiguration (`configs/GrumpyNews/config.yml`)
+## Konfiguration (`configs/news/config.yml`)
 
 ```yaml
 admin-ids:

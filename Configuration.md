@@ -14,13 +14,12 @@ primary-guild: "DEINE_SERVER_ID"
 # Optional: Discord Webhook für Crash-Meldungen
 error-webhook: ""
 
-# Addons — true = aktiv, false = deaktiviert
+# Module — true = aktiv, false = deaktiviert
 addons:
-  GrumpyWelcome: true
-  GrumpyMod: true
-  GrumpyTickets: true
-  GrumpyNews: true
-  GrumpyMC: true
+  welcome: true    # Willkommen, Verifizierung, Leave-Nachrichten
+  mod: true        # Moderation, Anti-Spam, Anti-Nuke, Reports
+  tickets: true    # Ticket-System mit Panels und Forms
+  news: true       # News-Posts per DM
 
 # Channel-IDs — alle hier eintragen
 channels:
@@ -28,11 +27,10 @@ channels:
   verify: "ID"        # Verifizierungs-Button
   mod-log: "ID"       # Mod-Log (automatisch)
   alert: "ID"         # Anti-Nuke Notfälle
-  staff: "ID"         # Manuelle Mod-Aktionen
-  support: "ID"       # Ticket-Panel
+  staff: "ID"         # Manuelle Mod-Aktionen & Reports
+  support: "ID"       # Ticket-Panel(s)
   ticket-log: "ID"    # Ticket-Transcripts
   news: "ID"          # News-Posts
-  mc-status: "ID"     # Minecraft Status-Embed
 
 # Rollen-IDs — alle hier eintragen
 roles:
@@ -46,9 +44,21 @@ roles:
 # Message-IDs — nach erstem Start aus der Konsole kopieren
 message-ids:
   verify-panel: ""    # Verify-Button Nachricht
-  ticket-panel: ""    # Ticket-Panel Nachricht
-  mc-status: ""       # MC-Status Embed
+  ticket-panel: ""    # Ticket-Panel Nachricht (erstes Panel)
 ```
+
+---
+
+## Modul-Toggle
+
+Die `addons:`-Sektion steuert welche Module aktiv sind. Die Schlüssel entsprechen den internen Modul-Namen:
+
+| Schlüssel | Modul | Funktion |
+|---|---|---|
+| `welcome` | Welcome | Willkommen, Verifizierung, Raid-Schutz |
+| `mod` | Moderation | Anti-Spam, Anti-Nuke, Reports, Warn-System |
+| `tickets` | Tickets | Panels, Forms, Ticket-Verwaltung |
+| `news` | News | News-Posts per Admin-DM |
 
 ---
 
@@ -70,25 +80,23 @@ Discord → Einstellungen → Erweitert → **Entwicklermodus** ✓
 
 Nach dem ersten Start erscheinen in der Konsole:
 ```
-[GrumpyWelcome] Verify message posted: 1234567890 — save as message-ids.verify-panel
-[GrumpyTickets] Ticket panel posted: 9876543210 — save as message-ids.ticket-panel
-[GrumpyMC] Status message created: 1111222233 — save as message-ids.mc-status
+[Welcome] Verify message posted: 1234567890 — save as message-ids.verify-panel
+[Tickets] Ticket panel posted: 9876543210 — save as message-ids.ticket-panel
 ```
 
-Diese IDs in `configs/config.yml` eintragen → `reload`
+Diese IDs in `configs/config.yml` eintragen → Bot im Pelican Panel neu starten.
 
 ---
 
-## Addon-Configs
+## Modul-Configs
 
-Jedes Addon hat zusätzlich eine eigene Config für spezifische Einstellungen:
+Jedes Modul hat zusätzlich eine eigene Config für spezifische Einstellungen:
 
 | Datei | Inhalt |
 |---|---|
-| `configs/GrumpyWelcome/config.yml` | CAPTCHA-Timeout, Banner-Farben, Leave-Nachrichten |
-| `configs/GrumpyMod/config.yml` | Spam-Schwellenwerte, Timeout-Dauer, Report-Cooldown |
-| `configs/GrumpyTickets/config.yml` | Kategorien, Auto-Close Zeiten, Opening-Template |
-| `configs/GrumpyNews/config.yml` | Admin-IDs, Reactions, Session-Timeout |
-| `configs/GrumpyMC/config.yml` | MC-Host, Port, Update-Interval |
+| `configs/welcome/config.yml` | CAPTCHA-Timeout, Banner-Farben, Leave-Nachrichten, Raid-Schutz |
+| `configs/mod/config.yml` | Spam-Schwellenwerte, Timeout-Dauer, Anti-Nuke-Thresholds, Report-Cooldown |
+| `configs/tickets/config.yml` | Panels, Kategorien, Forms, Auto-Close Zeiten |
+| `configs/news/config.yml` | Admin-IDs, Reactions, Session-Timeout |
 
-> Werden beim ersten Start **automatisch generiert**. Einfach Werte anpassen und `reload`.
+> Werden beim ersten Start **automatisch generiert**. Einfach Werte anpassen und Bot neu starten.
