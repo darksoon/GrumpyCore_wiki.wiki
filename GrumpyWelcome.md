@@ -1,104 +1,132 @@
 # Welcome
 
-Zuständig für Willkommensnachrichten, Verifizierung, Raid-Schutz und Leave-Nachrichten.
+Zuständig für Willkommens- und Leave-Nachrichten, Verifizierung mit CAPTCHA und Raid-Schutz.
 
 ---
 
-## Welcome-Banner
+## Modi: Banner · Embed · Text
 
-Wenn ein neuer Member joint, postet der Bot ein **dynamisches Bild** im Welcome-Channel:
+Sowohl **Join** (Willkommens-) als auch **Leave**-Nachrichten unterstützen drei Modi mit identischem Schema:
 
-- Runder Avatar mit farbigem Ring
-- Username (Schriftgröße passt sich automatisch an)
-- Mitgliedsnummer (#247)
-- Progress-Bar
-- Server-Name
+| Modus | Beschreibung |
+|---|---|
+| `banner` *(Default)* | Canvas-gerendertes Bild (900×300), eigene Farben, optionaler Background |
+| `embed` | Voll konfigurierbarer Discord-Embed (Author, Thumbnail, Footer, Fields, Timestamp) |
+| `text` | Einfacher Text-Post |
 
-**Anpassen** in `configs/welcome/config.yml`:
+**In `configs/modules/welcome.yml`:**
+
 ```yaml
-banner-enabled: true
-banner-background-color: "#1a1a2e"   # Hintergrundfarbe
-banner-accent-color: "#ff6b35"       # Avatar-Ring, Bar, Labels
-banner-text-color: "#ffffff"         # Username-Farbe
-banner-background-url: ""            # Eigenes Hintergrundbild (https://...)
+join:
+  enabled: true
+  mode: banner            # banner | embed | text
+  channel: "CHANNEL_ID"
+  banner:
+    backgroundColor: "#1a1a2e"
+    accentColor: "#ff6b35"
+    textColor: "#ffffff"
+    backgroundUrl: ""     # Optional: eigenes Hintergrundbild (https://...)
+                          # Cover-fit — beliebiges Seitenverhältnis funktioniert
+
+leave:
+  enabled: true
+  mode: banner            # banner | embed | text
+  channel: "CHANNEL_ID"
+  banner:
+    subText: "Auf Wiedersehen!"
+    backgroundColor: "#2a1010"
+    accentColor: "#ff3333"
+    textColor: "#ffffff"
 ```
 
-> Für Hintergrundbilder: Bild in Discord hochladen → Rechtsklick → Link kopieren
+> Banner-Default-Größe ist 900×300. Eigene Hintergrundbilder werden mit Cover-Fit eingepasst — das Seitenverhältnis muss nicht passen.
 
 ---
 
 ## Verifizierung
 
 **Ablauf:**
-1. Neuer Member joined → bekommt `Unverified`-Rolle (sieht nur #verify)
+1. Neuer Member joined → bekommt `unverified`-Rolle (sieht nur #verify)
 2. Bot pingt ihn kurz in #verify (löscht sich nach 10 Sek)
-3. User klickt **📋 Regeln akzeptieren & Verifizieren**
-4. Bot schickt CAPTCHA per DM (Matheaufgabe mit größerem Zahlenraum)
-5. Richtig → `Unverified` weg, `Member`-Rolle drauf
+3. User klickt **📋 Verifizieren**
+4. Bot schickt CAPTCHA per DM (Matheaufgabe oder Image-CAPTCHA)
+5. Richtig → `unverified` weg, `member`-Rolle drauf
 
 **Bei gesperrten DMs:** Bot zeigt Anleitung wie man DMs aktiviert.
 
 **3 Fehlversuche** → User wird automatisch gekickt.
 
-**Einstellungen:**
+### Verify-Panel mit voller Embed-Schema-Parität
+
+Das Verify-Panel ist kein einfacher Title/Description-Embed mehr — es unterstützt das volle Embed-Schema:
+
 ```yaml
-captcha-timeout: 300        # Sekunden bis CAPTCHA abläuft
-max-captcha-attempts: 3     # Fehlversuche vor Kick
+verification:
+  enabled: true
+  channelId: "CHANNEL_ID"
+  embed:
+    title: "Verifizierung"
+    description: |
+      Willkommen auf dem Server! Bitte verifiziere dich:
+      1. Klicke unten auf **Verifizieren**
+      2. Du erhältst per DM eine CAPTCHA
+      3. Antworte mit der Lösung
+    color: "#5865F2"
+    author:
+      name: "Minetechworld"
+      iconUrl: "https://..."
+    thumbnail: "https://..."
+    footer:
+      text: "GrumpyCore"
+      iconUrl: "https://..."
+    timestamp: false
+    fields: []
+  buttonLabel: "Verifizieren"
+  buttonEmoji: "📋"
 ```
+
+### Auto-Deployment
+
+Beim Bot-Start wird das Verify-Panel **automatisch** in den konfigurierten Channel gepostet. Der Bot trackt die Message-ID in der DB (`WelcomeState`). Wird das Panel manuell gelöscht, postet der Bot beim nächsten Start ein neues. Manuell neu posten: `/welcome setup-verify`.
 
 ---
 
 ## Anti-Alt-Account-Check
 
-Neue Member werden auf verdächtig junges Account-Alter geprüft. Accounts die jünger als das konfigurierte Minimum sind, werden automatisch gekickt und erhalten eine DM mit dem Hinweis.
+Neue Member werden auf verdächtig junges Account-Alter geprüft. Accounts unter dem Minimum werden gekickt und erhalten eine DM mit Hinweis.
 
 ```yaml
-min-account-age-days: 7     # Mindest-Kontoalter in Tagen (0 = deaktiviert)
+verification:
+  minAccountAgeDays: 7    # 0 = deaktiviert
 ```
 
 ---
 
 ## Raid-Schutz
 
-Bei einem plötzlichen Massen-Join (z.B. Raid) erkennt das Modul die ungewöhnliche Aktivität und kann automatisch reagieren:
-
-- Alle neu joinenden Member bekommen bis zur manuellen Freigabe den Beitritt verweigert oder werden direkt gekickt
-- Im `alert`-Channel erscheint eine Benachrichtigung
-- Konfigurierbar über Join-Rate-Schwellenwert
+Bei einem Massen-Join erkennt das Modul die ungewöhnliche Aktivität.
 
 ```yaml
-raid-protection-enabled: true
-raid-join-threshold: 10     # Joins innerhalb des Zeitfensters für Alert
-raid-time-window: 10        # Zeitfenster in Sekunden
-raid-action: "kick"         # "kick" oder "alert" (nur benachrichtigen)
+raidProtection:
+  enabled: true
+  joinThreshold: 10       # Joins für Alert
+  windowSeconds: 10       # Zeitfenster
+  action: "kick"          # "kick" oder "alert"
 ```
+
+Lockdown manuell beenden: `/welcome clear-lockdown`.
 
 ---
 
-## Leave-Nachrichten
-
-Zufällige Nachricht wenn ein Member den Server verlässt.
-
-**Anpassen:**
-```yaml
-leave-messages:
-  - "😤 **{user}** ist davongeflogen!"
-  - "💨 **{user}** hat das Weite gesucht."
-  - "🚪 **{user}** hat die Tür hinter sich zugeknallt."
-  - "👋 **{user}** hat uns den Rücken gekehrt."
-  - "Eigene Nachricht hier..."
-```
-`{user}` wird durch den Username ersetzt.
-
----
-
-## /preview Commands
+## Preview-Commands
 
 | Command | Funktion |
 |---|---|
-| `/preview welcome` | Banner mit eigenem Avatar |
-| `/preview welcome @user` | Banner mit anderem User |
-| `/preview leave` | Alle Leave-Nachrichten anzeigen |
-| `/preview verify` | Verify-Button Vorschau |
+| `/welcome preview` | Eigenen Welcome-Banner / Embed / Text |
+| `/welcome preview-leave` | Zufällige Leave-Nachricht mit eigenem Namen |
+| `/welcome preview-verify` | Verify-Embed + Button |
+| `/welcome preview-captcha` | Beispiel-Image-CAPTCHA mit Auflösung |
 
 **Berechtigung:** Server verwalten
+
+→ Siehe auch [[Preview-Commands]]

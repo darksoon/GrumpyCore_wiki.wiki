@@ -1,6 +1,8 @@
 # Konfiguration
 
-Die zentrale Config liegt in `configs/config.yml`. Alle wichtigen IDs werden hier eingetragen.
+Die zentrale Config liegt in `configs/config.yml`. Token, guildId, Module-Toggles, Channels und Rollen werden hier eingetragen — alles andere kommt aus den Modul-YAMLs unter `configs/modules/`.
+
+> **Hinweis:** Eine `.env`-Datei ist nicht mehr nötig. `DATABASE_URL` hat einen Fallback auf `file:./grumpy.db` (SQLite).
 
 ---
 
@@ -9,27 +11,33 @@ Die zentrale Config liegt in `configs/config.yml`. Alle wichtigen IDs werden hie
 ```yaml
 # Bot-Zugangsdaten
 token: "DEIN_BOT_TOKEN"
-primary-guild: "DEINE_SERVER_ID"
+guildId: "DEINE_SERVER_ID"
+
+# Sprache der User-Nachrichten: "de" oder "en"
+language: "de"
+
+# Optional: User-IDs mit voller Bot-Kontrolle
+ownerIds: []
 
 # Optional: Discord Webhook für Crash-Meldungen
-error-webhook: ""
+errorWebhook: ""
 
 # Module — true = aktiv, false = deaktiviert
 addons:
   welcome: true    # Willkommen, Verifizierung, Leave-Nachrichten
-  mod: true        # Moderation, Anti-Spam, Anti-Nuke, Reports
+  mod: true        # Moderation, Auto-Mod, Anti-Nuke, Reports, Audit-Logger
   tickets: true    # Ticket-System mit Panels und Forms
   news: true       # News-Posts per DM
 
 # Channel-IDs — alle hier eintragen
 channels:
   welcome: "ID"       # Willkommens- & Leave-Nachrichten
-  verify: "ID"        # Verifizierungs-Button
-  mod-log: "ID"       # Mod-Log (automatisch)
+  verify: "ID"        # Verify-Panel (wird auto-gepostet)
+  mod-log: "ID"       # Mod-Log + Server-Audit-Logger
   alert: "ID"         # Anti-Nuke Notfälle
   staff: "ID"         # Manuelle Mod-Aktionen & Reports
-  support: "ID"       # Ticket-Panel(s)
-  ticket-log: "ID"    # Ticket-Transcripts
+  support: "ID"       # Ticket-Panel-Fallback
+  ticket-log: "ID"    # Ticket-Transcripts & Summaries
   news: "ID"          # News-Posts
 
 # Rollen-IDs — alle hier eintragen
@@ -40,24 +48,21 @@ roles:
     - "ID"            # z.B. Supporter
     - "ID"            # z.B. Moderator
   alert-ping: ""      # Rolle die bei Anti-Nuke gepingt wird (optional)
-
-# Message-IDs — nach erstem Start aus der Konsole kopieren
-message-ids:
-  verify-panel: ""    # Verify-Button Nachricht
-  ticket-panel: ""    # Ticket-Panel Nachricht (erstes Panel)
 ```
+
+> ⚠️ Die `message-ids:` Sektion aus älteren Versionen wird **nicht mehr verwendet**. Panel-Message-IDs werden in der Datenbank verwaltet (`WelcomeState`, `TicketPanelMessage`).
 
 ---
 
 ## Modul-Toggle
 
-Die `addons:`-Sektion steuert welche Module aktiv sind. Die Schlüssel entsprechen den internen Modul-Namen:
+Die `addons:`-Sektion steuert welche Module aktiv sind:
 
 | Schlüssel | Modul | Funktion |
 |---|---|---|
-| `welcome` | Welcome | Willkommen, Verifizierung, Raid-Schutz |
-| `mod` | Moderation | Anti-Spam, Anti-Nuke, Reports, Warn-System |
-| `tickets` | Tickets | Panels, Forms, Ticket-Verwaltung |
+| `welcome` | Welcome | Willkommen, Verifizierung, Raid-Schutz, Leave |
+| `mod` | Moderation | Auto-Mod, Anti-Nuke, Reports, Warns, Audit-Logger |
+| `tickets` | Tickets | Multi-Panels, Forms, Ticket-Verwaltung |
 | `news` | News | News-Posts per Admin-DM |
 
 ---
@@ -76,27 +81,56 @@ Discord → Einstellungen → Erweitert → **Entwicklermodus** ✓
 
 ---
 
-## Message-IDs eintragen
+## Auto-Deployment der Panels
 
-Nach dem ersten Start erscheinen in der Konsole:
-```
-[Welcome] Verify message posted: 1234567890 — save as message-ids.verify-panel
-[Tickets] Ticket panel posted: 9876543210 — save as message-ids.ticket-panel
-```
+Beim Start prüft der Bot:
 
-Diese IDs in `configs/config.yml` eintragen → Bot im Pelican Panel neu starten.
+- **Verify-Panel** — gibt es im DB-Eintrag eine Message-ID? Ist sie noch im Channel? Sonst: neu posten.
+- **Ticket-Panels** — pro Panel-Eintrag in `tickets.yml` dasselbe Spiel. Hat ein Panel `channelId: "0"`, wird auf `channels.support` aus `config.yml` zurückgegriffen.
+
+Manuelles Re-Deploy bleibt verfügbar:
+
+- `/welcome setup-verify`
+- `/tickets setup-panel <panel-id>`
 
 ---
 
 ## Modul-Configs
 
-Jedes Modul hat zusätzlich eine eigene Config für spezifische Einstellungen:
+Pro Modul gibt es eine eigene YAML-Datei für feature-spezifische Settings:
 
 | Datei | Inhalt |
 |---|---|
-| `configs/welcome/config.yml` | CAPTCHA-Timeout, Banner-Farben, Leave-Nachrichten, Raid-Schutz |
-| `configs/mod/config.yml` | Spam-Schwellenwerte, Timeout-Dauer, Anti-Nuke-Thresholds, Report-Cooldown |
-| `configs/tickets/config.yml` | Panels, Kategorien, Forms, Auto-Close Zeiten |
-| `configs/news/config.yml` | Admin-IDs, Reactions, Session-Timeout |
+| `configs/modules/welcome.yml` | Welcome-/Leave-Modi (banner / embed / text), Banner-Farben, CAPTCHA, Raid-Schutz, Verify-Embed |
+| `configs/modules/mod.yml` | Auto-Mod (Spam, Caps, Ads, …), Anti-Nuke, Eskalation, Report-Cooldown |
+| `configs/modules/tickets.yml` | Panels, Kategorien, Forms, Auto-Close, Rating |
+| `configs/modules/news.yml` | Admin-IDs, Reactions, Session-Timeout |
 
-> Werden beim ersten Start **automatisch generiert**. Einfach Werte anpassen und Bot neu starten.
+> Alle YAMLs werden beim ersten Start aus den `*.example.yml`-Vorlagen erzeugt.
+
+---
+
+## Setup-Status beim Start
+
+Beim Hochfahren zeigt der Bot eine Übersicht:
+
+```
+═══════════════════════════════════════════════════════
+  GrumpyCore — Setup Status
+═══════════════════════════════════════════════════════
+  ✅ Connected to: Minetechworld.de (13 members)
+
+  Modules:    welcome 🟢  mod 🟢  tickets 🟢  news 🟢
+
+  Channels:   ✅ welcome ✅ verify ✅ mod-log ✅ alert
+              ✅ staff   ✅ ticket-log ✅ news
+
+  Roles:      ✅ unverified ✅ member  ✅ support
+
+  Panels deployed:
+    ✅ verify-panel    msg 1234...
+    ✅ support         msg 5678...
+═══════════════════════════════════════════════════════
+```
+
+Fehlende Channels/Rollen sind mit ❌ markiert — direkt in `config.yml` ergänzen und Bot neu starten.

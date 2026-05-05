@@ -7,15 +7,37 @@ Typische Abläufe im Moderations-Alltag.
 ## Regelverstoß — manuell
 
 ```
-1. /mod warn @User [Regelverstoß]
+1. /mod warn @User <Grund>
    → User bekommt DM
-   → Eintrag im Staff-Channel mit P#ID
-   → Mod-Log aktualisiert
+   → Eintrag mit P-#-ID
+   → mod-log aktualisiert
 
-2. Wiederholt? → /mod warn erneut → automatische Eskalation:
-   Stufe 3 → Timeout (10 Min)
-   Stufe 4 → Kick  
-   Stufe 5+ → Ban
+2. Wiederholt? → erneut /mod warn → automatische Eskalation
+   (konfigurierbar in mod.yml > escalation):
+     ab N aktiven Warns → timeout
+     ab M aktiven Warns → kick
+     ab X aktiven Warns → ban
+```
+
+---
+
+## Notiz ohne Strafe
+
+```
+/mod note @User <text>
+→ kein Punishment, keine DM an den User
+→ taucht in /mod history auf
+→ nützlich für Staff-interne Beobachtungen
+```
+
+---
+
+## Softban (Cleanup ohne dauerhaften Ban)
+
+```
+/mod softban @User reason: "spam cleanup" delete-days: 1
+→ User wird gebannt + entbannt + letzte 24h Nachrichten gelöscht
+→ User kann sofort wieder joinen, aber sein Spam ist weg
 ```
 
 ---
@@ -23,15 +45,10 @@ Typische Abläufe im Moderations-Alltag.
 ## Report bearbeiten
 
 ```
-1. User meldet jemanden: /report @User [Grund] [Screenshot als Dateianhang optional]
-2. Report erscheint im Staff-Channel
-3. Mod prüft den Fall
-4. Aktion klicken:
-   ❌ Ablehnen  → als abgelehnt markiert
-   ⚠️ Warn      → Verwarnung erteilt
-   ⏱️ Timeout   → 10 Min Timeout
-   👢 Kick      → sofort
-   🔨 Ban       → sofort
+1. User meldet jemanden:  /report @User <Grund>
+2. Report erscheint im mod-log-Channel
+3. Mod prüft den Fall und führt manuell die passende Aktion aus
+   (/mod warn / mute / kick / ban / softban)
 ```
 
 ---
@@ -39,13 +56,26 @@ Typische Abläufe im Moderations-Alltag.
 ## Ticket bearbeiten
 
 ```
-1. Neues Ticket → Support-Rollen werden gepingt
-2. 📌 Claim klicken → Ticket wird zugewiesen
+1. Neues Ticket → Category-Staff-Rollen werden gepingt
+2. Claim-Button → Ticket übernehmen
 3. Problem lösen
-4. 🔒 Schließen → Transcript + Rating-DM an User
+4. Close-Button (oder /ticket close <grund>)
+   → Transcript geht an ticket-log
+   → Owner bekommt Summary + Rating-Prompt
 
 Falls weg müssen:
-→ 📌 Unclaim → anderer Supporter kann claimen
+→ Unclaim-Button → anderer Supporter kann claimen
+```
+
+---
+
+## Ticket falsch geschlossen?
+
+```
+/tickets reopen <id>
+→ Channel wird neu erstellt mit gleichem Owner, gleicher Kategorie
+→ Form-Antworten werden übernommen
+→ Notice geht in den Log-Channel
 ```
 
 ---
@@ -53,9 +83,22 @@ Falls weg müssen:
 ## Inaktives Ticket
 
 ```
-Bot macht das automatisch:
-- 48h keine Aktivität → Warnung im Ticket + DM
-- +24h keine Reaktion → automatisch geschlossen
+Bot macht das automatisch (autoClose):
+- Pro Kategorie: autoCloseAfterHours (z.B. 48)
+- Bot läuft alle checkIntervalMinutes durch (Default 30)
+- Activity = jede non-bot-Nachricht im Ticket
+- Auto-Close nutzt denselben Flow wie manueller Close
+```
+
+---
+
+## Ticket in andere Kategorie verschieben
+
+```
+/ticket transfer <category-id>
+→ Channel wird re-parented
+→ neue Kategorie-Staff bekommt Zugriff
+→ alte Kategorie-Staff verliert Zugriff
 ```
 
 ---
@@ -64,13 +107,9 @@ Bot macht das automatisch:
 
 ```
 Falsche Verwarnung?
-→ /mod warns @User → P#ID notieren
-→ /mod unwarn [ID] → nur diese löschen
-  (Berechtigung: Server verwalten)
-
-Alle löschen:
-→ /mod clearwarns @User
-  (Berechtigung: Administrator)
+→ /mod history @User → P-#-ID notieren
+→ /mod unwarn <id> → markiert als inaktiv (zählt nicht mehr für Eskalation)
+  Eintrag bleibt sichtbar, ist aber ⚫ statt 🟢
 ```
 
 ---
@@ -78,14 +117,22 @@ Alle löschen:
 ## Ban aufheben
 
 ```
-/mod unban [User-ID]
-→ User-ID aus Mod-Log oder Audit-Log kopieren
+/mod ban hat keine /unban-Variante in 2.0 — Bans werden klassisch
+über Discord-Audit-Log + Server-Einstellungen → Banns aufgehoben.
 ```
+
+---
+
+## Server-Audit-Logger im Hintergrund
+
+Egal welche Aktion: Channel-, Rollen-, Member-, Profil-, Invite-, Webhook-, Emoji- und Message-Events landen automatisch im `mod-log`-Channel mit Executor (`Von:`), Target und Details. Das hilft im Nachhinein zu rekonstruieren, wer was wann gemacht hat.
 
 ---
 
 ## Tipps
 
-- **Immer einen Grund angeben** — erscheint im Mod-Log + in der DM an den User
-- **P#IDs notieren** wenn Fälle dokumentiert werden müssen
+- **Immer einen Grund angeben** — erscheint im mod-log + in der DM
+- **P-#-IDs notieren** wenn Fälle dokumentiert werden müssen
+- **`/mod note` nutzen** für Staff-interne Beobachtungen ohne dass der User informiert wird
+- **`/botstatus`** liefert eine Schnellübersicht wenn was komisch ist (Module down? Memory hoch?)
 - **Rollen-Hierarchie** beachten — Bot blockiert automatisch bei höherrangigen Usern

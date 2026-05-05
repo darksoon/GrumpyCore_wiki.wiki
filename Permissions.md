@@ -5,51 +5,62 @@
 | Aktion | Supporter | Moderator | Admin |
 |---|---|---|---|
 | `/mod warn` | ✅ | ✅ | ✅ |
-| `/mod timeout` | ✅ | ✅ | ✅ |
+| `/mod note` | ✅ | ✅ | ✅ |
+| `/mod mute` (Timeout) | ✅ | ✅ | ✅ |
+| `/mod unmute` | ✅ | ✅ | ✅ |
 | `/mod kick` | ❌ | ✅ | ✅ |
 | `/mod ban` | ❌ | ✅ | ✅ |
-| `/mod unban` | ❌ | ✅ | ✅ |
-| `/mod warns @user` | ✅ | ✅ | ✅ |
-| `/mod unwarn [id]` | ❌ | ✅ | ✅ |
-| `/mod clearwarns` | ❌ | ❌ | ✅ |
-| `/history @user` | ✅ | ✅ | ✅ |
+| `/mod softban` | ❌ | ✅ | ✅ |
+| `/mod history` | ✅ | ✅ | ✅ |
+| `/mod unwarn <id>` | ❌ | ✅ | ✅ |
+| `/mod clear` | ❌ | ✅ | ✅ |
+| `/mod reload` | ❌ | ❌ | ✅ |
 | `/report` einreichen | Alle | Alle | Alle |
-| Report-Buttons nutzen | ✅ | ✅ | ✅ |
-| Ticket Claim/Close | ✅ | ✅ | ✅ |
-| Ticket Priorität | ✅ | ✅ | ✅ |
-| `/preview` | ❌ | ❌ | ✅ |
+| Ticket Claim/Close (Buttons) | ✅ | ✅ | ✅ |
+| `/ticket transfer` | ✅ | ✅ | ✅ |
+| `/tickets force-close` | ❌ | ❌ | ✅ |
+| `/tickets reopen` | ❌ | ❌ | ✅ |
+| `/tickets history` | ❌ | ❌ | ✅ |
+| `/welcome preview*` | ❌ | ❌ | ✅ |
+| `/welcome setup-verify` | ❌ | ❌ | ✅ |
+| `/tickets setup-panel` | ❌ | ❌ | ✅ |
 | `/botstatus` | ❌ | ❌ | ✅ |
 | News posten (DM) | ❌ | ❌ | ✅* |
 
-*Kann für bestimmte User-IDs in der News-Modul-Config freigegeben werden.
+*News-Posts sind auf User-IDs beschränkt, die in `configs/modules/news.yml > adminIds` eingetragen sind.
+
+> Diese Tabelle entspricht den Default-Permissions. Über **Server-Einstellungen → Integrationen → GrumpyCore** kannst du jeden Command pro Rolle/Channel feinjustieren.
 
 ---
 
 ## Rollen-Hierarchie
 
-Du kannst nur User moderieren die einen **niedrigeren Rang** haben als du. Der Bot prüft das automatisch.
+Du kannst nur User moderieren, die einen **niedrigeren Rang** haben als du. Der Bot prüft das automatisch.
 
 ---
 
-## Supporter einrichten
+## Support-Rollen einrichten
 
 In `configs/config.yml`:
+
 ```yaml
 roles:
   support:
-    - "SUPPORTER_ID"
-    - "MOD_ID"
-    - "ADMIN_ID"
+    - "SUPPORTER_ROLE_ID"
+    - "MOD_ROLE_ID"
+    - "ADMIN_ROLE_ID"
 ```
 
-Gilt für alle konfigurierten Ticket-Panel-Channels.
+Diese Liste gilt als **globaler Fallback**. Pro Ticket-Kategorie kann zusätzlich `staffRoleIds` in `tickets.yml` gesetzt werden — dann gewinnt diese spezifische Liste für die Kategorie.
 
-**Discord-Berechtigung:** "Threads verwalten" im Support-Channel geben → alle Ticket-Threads automatisch sichtbar.
+**Discord-Berechtigung:** „Threads verwalten" / „Channels anzeigen" im Ticket-Bereich vergeben → alle Ticket-Channels automatisch sichtbar.
 
 ---
 
 ## Commands konfigurieren
 
-**Server-Einstellungen → Integrationen → Grumpy [BOT]**
+**Server-Einstellungen → Integrationen → GrumpyCore [BOT]**
 
-Dort kannst du für jeden Command einstellen welche Rollen ihn nutzen dürfen und in welchen Channels er verfügbar ist.
+Dort kannst du für jeden Command einstellen, welche Rollen ihn nutzen dürfen und in welchen Channels er verfügbar ist.
+
+> Da der Bot **per-guild Slash-Commands** verwendet, sind Änderungen sofort aktiv — kein 1h-Cache.

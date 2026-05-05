@@ -1,145 +1,172 @@
 # Tickets
 
-Privates Thread-basiertes Ticket-System mit mehreren Panels, Formularen, Kategorien, Prioritäten und Auto-Close.
+Multi-Panel-Ticketsystem mit Modal-Forms, Kategorien, Claim-Flow, HTML-/Text-Transcripts, Auto-Close, Rating, History, Transfer und Reopen.
 
 ---
 
 ## Ablauf
 
-1. User klickt **🎫 Ticket erstellen** im Support-Channel (oder einem anderen konfigurierten Panel-Channel)
-2. Kategorie wählen (z.B. Support / Bug-Report / Bewerbung / Sonstiges)
-3. Falls für die Kategorie ein Formular konfiguriert ist: **Discord Modal** öffnet sich mit Eingabefeldern
-4. Privater Thread öffnet sich mit den Antworten aus dem Formular
-5. Support-Team wird gepingt
+1. User klickt im Panel-Channel **🎫 Ticket erstellen** (oder wählt eine Kategorie aus dem Select-Menu)
+2. Hat die Kategorie ein Form: ein **Discord-Modal** mit bis zu 5 Eingaben öffnet sich
+3. Bot erstellt einen privaten Channel unter der konfigurierten Discord-Kategorie (`parentChannelId`)
+4. Permissions: deny @everyone, allow Owner + Staff-Rollen
+5. Welcome-Embed mit Form-Antworten + **Claim** / **Close**-Buttons
+6. Roles aus `pingRoleIds` werden gepingt
+7. Open-Event geht in `logChannelId`
 
 ---
 
 ## Mehrere Panels
 
-Es können **mehrere Ticket-Panels** in verschiedenen Channels eingerichtet werden, jeweils mit eigenen Kategorien und Discord-Kategorie-Gruppen (wo die Threads erstellt werden).
+Es können beliebig viele Panels in unterschiedlichen Channels eingerichtet werden, jeweils mit eigenen Kategorien:
 
-**Konfiguration in `configs/tickets/config.yml`:**
 ```yaml
+# configs/modules/tickets.yml
 panels:
-  - channel: "CHANNEL_ID_1"
-    label: "Support-Tickets"
+  support:
+    channelId: "0"             # "0" → fällt auf channels.support aus config.yml zurück
+    layout: "select"           # select | buttons
+    embed:
+      title: "Support"
+      description: "Wähle eine Kategorie"
+      color: "#5865F2"
     categories:
-      - name: "Support"
+      help:
+        label: "Allgemeine Hilfe"
         emoji: "🔧"
-        discord-category: "CATEGORY_ID"
-      - name: "Bug-Report"
-        emoji: "🐛"
-        discord-category: "CATEGORY_ID"
-  - channel: "CHANNEL_ID_2"
-    label: "Bewerbungen"
-    categories:
-      - name: "Bewerbung"
-        emoji: "📋"
-        discord-category: "CATEGORY_ID"
+        parentChannelId: "CATEGORY_ID"
+        staffRoleIds: ["ROLE_ID"]
+        pingRoleIds: ["ROLE_ID"]
+        claimable: true
+        autoCloseAfterHours: 48
+        form:
+          enabled: true
+          fields:
+            - label: "Worum geht es?"
+              style: "short"
+              required: true
+            - label: "Beschreibung"
+              style: "paragraph"
+              required: true
+
+  bewerbung:
+    channelId: "OTHER_CHANNEL_ID"
+    ...
 ```
 
 ---
 
-## Ticket Forms (Modals)
+## Auto-Deployment der Panels
 
-Pro Kategorie kann ein **Discord Modal** (Formular) konfiguriert werden, das sich beim Klick auf die Kategorie öffnet. Der User beantwortet die Fragen — die Antworten erscheinen als erster Post im Ticket-Thread.
+Beim Bot-Start werden alle aktivierten Panels **automatisch** in ihre Channels gepostet (DB-tracked via `TicketPanelMessage`). Wird ein Panel manuell gelöscht, postet der Bot beim nächsten Start neu. Manuelles Re-Deploy: `/tickets setup-panel <panel-id>`.
 
-```yaml
-categories:
-  - name: "Bewerbung"
-    emoji: "📋"
-    discord-category: "CATEGORY_ID"
-    form:
-      - label: "Wie heißt du?"
-        placeholder: "Dein Minecraft-Name"
-        required: true
-      - label: "Wie alt bist du?"
-        placeholder: "z.B. 18"
-        required: true
-      - label: "Warum möchtest du Supporter werden?"
-        style: paragraph
-        required: true
-```
+> Hat ein Panel `channelId: "0"`, wird auf `channels.support` aus der `config.yml` zurückgegriffen — praktisch für „nur ein Panel ohne extra Config".
+
+---
+
+## Forms (Modals)
+
+Pro Kategorie kann ein Modal mit bis zu 5 Feldern konfiguriert werden (`short` oder `paragraph`). Die Antworten erscheinen als Form-Block im Welcome-Embed des Tickets.
 
 ---
 
 ## Max Tickets pro User
 
-Jeder User kann gleichzeitig nur eine begrenzte Anzahl offener Tickets haben (Standard: 1). Versucht ein User ein weiteres Ticket zu öffnen, bekommt er eine Fehlermeldung.
+Standardmäßig kann ein User nur **ein** offenes Ticket gleichzeitig haben. Konfigurierbar via:
 
 ```yaml
-max-open-tickets: 1   # Maximale offene Tickets pro User
+maxOpenTicketsPerUser: 1
 ```
 
 ---
 
-## Prioritäten
-
-| Button | Farbe | Bedeutung |
-|---|---|---|
-| 🟢 Niedrig | Grün | Kann warten |
-| 🟡 Mittel | Gelb | Normal (Standard) |
-| 🔴 Hoch | Rot | Dringend |
-
-Thread-Name und Embed-Farbe ändern sich mit der Priorität. Nur Support-Mitarbeiter können umschalten.
-
----
-
-## Buttons
+## In-Ticket Buttons
 
 | Button | Wer | Funktion |
 |---|---|---|
-| 📌 Claim | Support | Ticket übernehmen |
-| 📌 Unclaim | Support | Freigeben |
-| 🔒 Schließen | Support + Ersteller | Schließen + Transcript + Rating |
-| 🟢/🟡/🔴 | Support | Priorität setzen |
+| **Claim / Unclaim** | Category-Staff (wenn `claimable: true`) | Ticket übernehmen / freigeben |
+| **Close** | Owner oder Category-Staff | Modal mit optionalem Grund → schließt das Ticket |
+
+Der Close-Button **prüft die Berechtigung** — nur Owner und Category-Staff (laut `staffRoleIds`) können schließen.
+
+---
+
+## Auto-Close
+
+```yaml
+autoClose:
+  enabled: true
+  checkIntervalMinutes: 30
+```
+
+- Pro Kategorie: `autoCloseAfterHours: 48` (Stunden seit letzter Nachricht). `0` = deaktiviert.
+- Activity-Tracking: jede Nachricht im Ticket-Channel updatet `lastActivityAt` (in-memory Cache spart DB-Hits auf Nicht-Ticket-Channels).
+- Runner läuft alle `checkIntervalMinutes` Minuten — und einmal beim Bot-Start (catch-up nach Restarts).
+- Auto-Close benutzt denselben Close-Flow wie ein manueller Close: Transcript, Log-Embed, Channel-Delete, Rating-Prompt.
 
 ---
 
 ## Transfer
 
 ```
-/ticket transfer @User
+/ticket transfer <category-id>
 ```
 
-Übergibt das aktuelle Ticket an einen anderen Support-Mitarbeiter. Der alte Claimer wird entfernt, der neue übernimmt.
+Verschiebt das aktuelle Ticket in eine andere Kategorie desselben Panels. Channel wird re-parented unter den `parentChannelId` der neuen Kategorie. `lastActivityAt` wird dabei aktualisiert.
 
-**Berechtigung:** Support-Rollen
+**Berechtigung:** Category-Staff
 
 ---
 
-## Auto-Close
+## Reopen
 
-1. **48h** Inaktivität → Warnung im Ticket + DM
-2. **+24h** keine Reaktion → automatisch geschlossen
-
-Konfigurierbar in `configs/tickets/config.yml`:
-```yaml
-auto-close-enabled: true
-auto-close-warn-hours: 48
-auto-close-close-hours: 24
 ```
+/tickets reopen <id>
+```
+
+Recreated einen Channel für ein bereits geschlossenes Ticket. Owner, Kategorie, Permissions und Form-Antworten werden übernommen — das Ticket gilt wieder als offen, ein Notice geht in den Log-Channel.
+
+**Berechtigung:** Manager (oder Category-Staff)
 
 ---
 
-## Out-of-Service
+## Force-Close
 
-Tickets außerhalb der Support-Zeiten bekommen eine Warnung:
-```yaml
-out-of-service-enabled: true
-service-start-hour: 8    # 08:00 Uhr
-service-end-hour: 22     # 22:00 Uhr
-out-of-service-message: "⚠️ Außerhalb der Support-Zeiten..."
 ```
+/tickets force-close <id> [reason]
+```
+
+Schließt ein Ticket von außerhalb (man muss nicht im Ticket-Channel sein). Funktioniert auch wenn der Channel zwischenzeitlich gelöscht wurde — der DB-Eintrag wird sauber finalisiert.
 
 ---
 
-## Transcript & Bewertung
+## Transcript & Rating
 
 Beim Schließen:
-- HTML-Transcript wird in `ticket-log` Channel hochgeladen
-- User bekommt DM mit einer **Zusammenfassung** des Tickets (Bearbeiter, Dauer, Kategorie)
-- User kann mit **1-5 ⭐** bewerten
+
+- HTML- und Text-Transcript wird in `transcriptChannelId` (Fallback: `logChannelId`) hochgeladen
+- Owner bekommt eine **Zusammenfassung** (DM oder im Channel, konfigurierbar)
+- 5-Sterne-Rating-Prompt: 1️⃣–5️⃣ Buttons, ein Rating pro Ticket
+
+```yaml
+rating:
+  enabled: true
+  dmOwner: true
+  promptTitle: "Wie zufrieden warst du?"
+  thanksMessage: "Danke für dein Feedback!"
+```
+
+Das Rating wird im Log-Channel als `⭐ Ticket rated`-Embed gepostet und in den HTML-Transcript-Header übernommen (sofern vor Channel-Delete abgegeben — sonst sichtbar in `/tickets history`).
+
+---
+
+## History
+
+```
+/tickets history <user>
+```
+
+Zeigt alle Tickets eines Users (neueste zuerst, 🟢 offen / ⚫ geschlossen) mit Kategorie, Datum und Rating.
 
 ---
 
