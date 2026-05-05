@@ -1,21 +1,21 @@
 ## GrumpyCore Wiki
 
 **⚙️ Setup**
-- [[Home]]
-- [[Installation]]
-- [[Configuration]]
+- [Home](Home)
+- [Installation](Installation)
+- [Configuration](Configuration)
 
 **🔧 Module**
-- [[GrumpyWelcome|Welcome]]
-- [[GrumpyMod|Moderation]]
-- [[GrumpyTickets|Tickets]]
-- [[GrumpyNews|News]]
+- [Welcome](GrumpyWelcome)
+- [Moderation](GrumpyMod)
+- [Tickets](GrumpyTickets)
+- [News](GrumpyNews)
 
 **💬 Commands**
-- [[Mod-Commands]]
-- [[Ticket-Commands]]
-- [[Preview-Commands]]
+- [Mod-Commands](Mod-Commands)
+- [Ticket-Commands](Ticket-Commands)
+- [Preview-Commands](Preview-Commands)
 
 **👥 Staff**
-- [[Permissions]]
-- [[Workflow]]
+- [Permissions](Permissions)
+- [Workflow](Workflow)
