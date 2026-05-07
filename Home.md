@@ -42,10 +42,14 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - [Moderation](GrumpyMod) — Mod-Tools, Auto-Mod, Anti-Nuke, Reports, **Server-Audit-Logger**
 - [Tickets](GrumpyTickets) — Multi-Panel-System, Forms, Auto-Close, Reopen
 - [News](GrumpyNews) — News per DM posten
+- [Voice](GrumpyVoice) — Join-to-Create Voice-Channels mit Owner-Rechten
+- [Help](GrumpyHelp) — Auto-deployter Help-Hub mit Modul-Dropdown
+- [Custom Commands](GrumpyCommands) — Admin-definierte Slash-Commands (`/cc add`, `/cmd`)
 
 ### 💬 Commands
 - [Mod Commands](Mod-Commands) — `/mod warn` · `kick` · `ban` · `softban` · `note` · `mute` · `history` · …
 - [Ticket Commands](Ticket-Commands) — `/tickets` & `/ticket` (close, claim, transfer, reopen, …)
+- [Voice Commands](Voice-Commands) — `/voice rename` · `lock` · `limit` · `kick` · `trust` · `transfer` · `claim` · …
 - [Preview Commands](Preview-Commands) — Welcome / Leave / Verify / CAPTCHA Vorschau
 
 ### 👥 Für Staff
@@ -56,7 +60,11 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 
 ## ✨ Highlights der aktuellen Version
 
-- **Auto-Deployment**: Verify- und Ticket-Panels werden beim Start automatisch gepostet — und bei gelöschten Messages auf dem nächsten Start neu erstellt
+- **Drei neue Module:** Voice (Join-to-Create), Help (Help-Hub) und CustomCmd (`/cmd`-Custom-Commands)
+- **Voice:** Lobby-Channel triggert pro User einen eigenen Voice-Channel — `/voice rename`, `lock`, `limit`, `kick`, `trust`, `transfer`, `claim`. Auto-Cleanup wenn leer.
+- **Help-Hub:** Auto-deployter Help-Channel mit Modul-Dropdown und Quick-Action-Buttons (Ticket öffnen, Verifizieren).
+- **Custom Commands:** Admins erstellen per `/cc add` eigene Commands — Text, Embed oder Role-Toggle. Mehrschichtiger Sicherheits-Check gegen Privilege-Escalation via Role-Toggle.
+- **Auto-Deployment**: Verify-, Ticket- und Help-Panels werden beim Start automatisch gepostet — und bei gelöschten Messages auf dem nächsten Start neu erstellt
 - **Server-Audit-Logger**: Channel-, Rollen-, Member-, Profil-, Invite-, Webhook-, Emoji- und Message-Events landen automatisch im `mod-log`-Channel
 - **Welcome-Banner als Default** für Join *und* Leave (900×300 Canvas, eigene Farben, Background-URL)
 - **Leave** unterstützt drei Modi: `text` / `embed` / `banner`
@@ -64,7 +72,6 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - **Console-Commands**: `stop` / `exit` / `quit` / `help` direkt in der Pelican-Konsole
 - **Graceful Shutdown** bei SIGTERM (Pelican Stop) und SIGINT (Ctrl-C)
 - **Per-Guild Slash-Commands** — sofort aktiv, kein 1h-Cache
-- Neue Commands: `/mod note`, `/mod softban`, `/tickets reopen`, `/botstatus`
 
 ---
 

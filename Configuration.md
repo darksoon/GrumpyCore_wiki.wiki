@@ -28,6 +28,9 @@ addons:
   mod: true        # Moderation, Auto-Mod, Anti-Nuke, Reports, Audit-Logger
   tickets: true    # Ticket-System mit Panels und Forms
   news: true       # News-Posts per DM
+  voice: true      # Join-to-Create Voice-Channels
+  help: true       # Auto-deployter Help-Hub
+  customcmd: true  # /cc add ... — Admin-definierte /cmd-Commands
 
 # Channel-IDs — alle hier eintragen
 channels:
@@ -39,6 +42,8 @@ channels:
   support: "ID"       # Ticket-Panel-Fallback
   ticket-log: "ID"    # Ticket-Transcripts & Summaries
   news: "ID"          # News-Posts
+  voice-lobby: "ID"   # Join-to-Create Lobby — User joint hier, kriegt eigenen Channel
+  help: "ID"          # Help-Hub-Channel (Embed wird auto-gepostet)
 
 # Rollen-IDs — alle hier eintragen
 roles:
@@ -64,6 +69,9 @@ Die `addons:`-Sektion steuert welche Module aktiv sind:
 | `mod` | Moderation | Auto-Mod, Anti-Nuke, Reports, Warns, Audit-Logger |
 | `tickets` | Tickets | Multi-Panels, Forms, Ticket-Verwaltung |
 | `news` | News | News-Posts per Admin-DM |
+| `voice` | Voice | Join-to-Create Voice-Channels |
+| `help` | Help | Help-Hub-Channel mit Modul-Dropdown |
+| `customcmd` | CustomCmd | Admin-definierte `/cmd`-Commands |
 
 ---
 
@@ -105,6 +113,10 @@ Pro Modul gibt es eine eigene YAML-Datei für feature-spezifische Settings:
 | `configs/modules/mod.yml` | Auto-Mod (Spam, Caps, Ads, …), Anti-Nuke, Eskalation, Report-Cooldown |
 | `configs/modules/tickets.yml` | Panels, Kategorien, Forms, Auto-Close, Rating |
 | `configs/modules/news.yml` | Admin-IDs, Reactions, Session-Timeout |
+| `configs/modules/voice.yml` | Lobby-/Category-IDs, Name-Template, Auto-Delete-Timer, Channel-Limits |
+| `configs/modules/help.yml` | Help-Embed-Inhalt, Quick-Action-Buttons, optionale Modul-Beschreibungen |
+
+> CustomCmd hat **keine YAML** — Commands werden komplett über `/cc add` in der DB verwaltet.
 
 > Alle YAMLs werden beim ersten Start aus den `*.example.yml`-Vorlagen erzeugt.
 

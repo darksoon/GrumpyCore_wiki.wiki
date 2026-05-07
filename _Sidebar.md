@@ -10,10 +10,14 @@
 - [Moderation](GrumpyMod)
 - [Tickets](GrumpyTickets)
 - [News](GrumpyNews)
+- [Voice](GrumpyVoice)
+- [Help](GrumpyHelp)
+- [Custom Commands](GrumpyCommands)
 
 **💬 Commands**
 - [Mod-Commands](Mod-Commands)
 - [Ticket-Commands](Ticket-Commands)
+- [Voice-Commands](Voice-Commands)
 - [Preview-Commands](Preview-Commands)
 
 **👥 Staff**

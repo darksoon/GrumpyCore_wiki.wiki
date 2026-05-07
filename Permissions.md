@@ -26,6 +26,14 @@
 | `/tickets setup-panel` | ❌ | ❌ | ✅ |
 | `/botstatus` | ❌ | ❌ | ✅ |
 | News posten (DM) | ❌ | ❌ | ✅* |
+| `/voice rename` / `lock` / `limit` / `kick` / `trust` / `untrust` / `transfer` | Channel-Owner | Channel-Owner | Channel-Owner |
+| `/voice claim` / `info` | Jeder im Channel | Jeder im Channel | Jeder im Channel |
+| `/voice reload` | ❌ | ❌ | ✅ |
+| `/help show` / `module` | Alle | Alle | Alle |
+| `/help redeploy` / `reload` | ❌ | ❌ | ✅ |
+| `/cmd <name>` | Alle (oder per `allowed-role`) | Alle | Alle |
+| `/cc list` / `info` | Alle | Alle | Alle |
+| `/cc add` / `edit` / `delete` | ❌ | ❌ | ✅ |
 
 *News-Posts sind auf User-IDs beschränkt, die in `configs/modules/news.yml > adminIds` eingetragen sind.
 

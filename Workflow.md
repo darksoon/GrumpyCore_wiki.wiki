@@ -127,6 +127,42 @@ Falsche Verwarnung?
 
 Egal welche Aktion: Channel-, Rollen-, Member-, Profil-, Invite-, Webhook-, Emoji- und Message-Events landen automatisch im `mod-log`-Channel mit Executor (`Von:`), Target und Details. Das hilft im Nachhinein zu rekonstruieren, wer was wann gemacht hat.
 
+> **Hinweis:** Voice-Channels die durch das Voice-Modul (`/voice`) erstellt und gelöscht werden, lösen die normalen `CHANNEL_CREATE` / `CHANNEL_DELETE`-Logs aus. Hilfreich um nachvollziehen zu können, wer wann einen Voice-Channel besessen hat — siehe [GrumpyVoice](GrumpyVoice).
+
+---
+
+## Voice-Channel-Konflikt
+
+```
+User missbraucht seinen Channel (Spam, Stress, etc.)?
+→ Owner bittet einen Mod, sich dazu zu setzen
+→ Mod hat ManageChannels global → kann den Channel direkt umbenennen / löschen
+   (oder mit /voice claim übernehmen, falls der Owner gerade weg ist)
+```
+
+---
+
+## Custom-Command erstellen
+
+```
+1. /cc add name: <name> type: <text|embed|role-toggle> response: "<inhalt>"
+2. /cc info <name>  →  Verifizieren ob alles richtig ist
+3. Bei Bedarf: /cc edit <name> response: "..." oder allowed-role: @Rolle
+```
+
+> **Wichtig:** Role-Toggle-Commands für Rollen mit Manager-/Mod-Permissions werden **abgelehnt**. Das ist beabsichtigt — siehe [GrumpyCommands](GrumpyCommands).
+
+---
+
+## Help-Hub neu deployen
+
+```
+Help-Embed im falschen Channel oder verschwunden?
+→ channels.help in config.yml korrigieren
+→ /help redeploy
+   (oder Bot neu starten — Auto-Deploy läuft idempotent)
+```
+
 ---
 
 ## Tipps

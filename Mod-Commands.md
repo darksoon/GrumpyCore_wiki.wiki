@@ -75,13 +75,15 @@ Zeigt einen kompakten Status-Embed:
 
 Der Bot loggt automatisch eine breite Palette an Server-Events in den `mod-log`-Channel:
 
-- Channel: create / delete / update
+- Channel: create / delete / update *(inkl. Voice-Channels die durch `/voice` erstellt / gelöscht werden)*
 - Roles: create / delete / update
 - Members: role add/remove, update, kick, ban, unban
 - Profil: nickname, username, display name, avatar
 - Sonstige: invite, webhook, emoji (create/delete), message delete, message bulk delete
 
-→ Mehr in [[GrumpyMod]]
+> Voice-Channels aus dem Join-to-Create-System tauchen ganz normal in den Channel-Logs auf — der Executor ist der jeweilige Owner. Mehr dazu in [GrumpyVoice](GrumpyVoice).
+
+→ Mehr in [GrumpyMod](GrumpyMod)
 
 ---
 
