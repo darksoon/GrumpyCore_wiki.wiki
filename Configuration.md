@@ -59,6 +59,19 @@ roles:
 
 ---
 
+## Config Auto-Heal
+
+Beim Start prüft der Bot `configs/config.yml` und passt das Schema selbst an:
+
+- **Fehlende Addon-Toggles** (z.B. neue Module wie `voice`, `help`, `customcmd`) werden mit ihren Defaults ergänzt.
+- **Fehlende Channel-Felder** (z.B. `voice-lobby`, `help`) werden als leere Strings hinzugefügt.
+- **Deprecated Sections** wie `message-ids:` werden entfernt.
+- **Bestehende Werte und YAML-Kommentare bleiben unverändert** — der Bot nutzt yaml's `parseDocument`-API und merged nur das Schema, nicht die Daten.
+
+Wenn die Datei angepasst wurde, zeigt die Konsole eine kurze Summary mit den Änderungen. Das heißt: nach einem Bot-Update musst du **kein** YAML-Editing machen, um neue Module zu aktivieren — einfach starten und in der Folge die neuen Felder ausfüllen.
+
+---
+
 ## Modul-Toggle
 
 Die `addons:`-Sektion steuert welche Module aktiv sind:

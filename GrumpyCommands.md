@@ -60,8 +60,8 @@ User ohne die Rolle → bekommt sie. User mit der Rolle → verliert sie.
 
 | Command | Funktion |
 |---|---|
-| `/cmd <name>` | Command ausführen. Autocomplete schlägt Namen + Description vor. |
-| `/cc list` | Alle Custom-Commands anzeigen |
+| `/cmd <name>` | Command ausführen. Autocomplete schlägt Namen + Description vor — Commands mit `allowed-role`, für die der User die Rolle nicht hat, werden im Autocomplete **ausgeblendet**. |
+| `/cc list` | Alle Custom-Commands anzeigen (lange Listen werden zeilenweise abgeschnitten und mit `…und N weitere` ergänzt) |
 | `/cc info <name>` | Details (Type, Response, Description, Allowed-Role) |
 
 ### Für Admins (Manage Guild)
@@ -79,6 +79,7 @@ User ohne die Rolle → bekommt sie. User mit der Rolle → verliert sie.
 - Erlaubt: Lowercase `a-z`, Ziffern `0-9`, `_`, `-`
 - Max **32 Zeichen**
 - Eindeutig pro Server (Duplicate → P2002-Fehler mit freundlicher Meldung)
+- **Anti-Spoofing-Sanitization:** `name` und `description` werden automatisch von RTL-Override- und Zero-Width-Zeichen befreit, bevor sie gespeichert werden — verhindert Spoofing-Tricks (z.B. `admin` rückwärts gerendert)
 
 ---
 
@@ -139,6 +140,8 @@ Mit `allowed-role` lässt sich ein Command auf User mit einer bestimmten Rolle b
 Aufruf durch User ohne `@VIP` → ephemerale Ablehnung.
 
 `/cc edit name: vipchat clear-permissions: true` entfernt die Restriction wieder.
+
+> ⚠️ `clear-permissions: true` zusammen mit `allowed-role` in einem `/cc edit` wird mit klarer Fehlermeldung abgelehnt — die beiden Optionen widersprechen sich, der Bot fragt nach genau einer.
 
 ---
 

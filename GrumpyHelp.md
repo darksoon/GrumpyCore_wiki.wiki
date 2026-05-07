@@ -101,6 +101,14 @@ Wird `channels.help` auf einen anderen Channel geändert:
 
 Das Dropdown unter dem Embed listet alle aktivierten Module aus `addons:`. Der Filter zeigt User-Commands für alle, Staff-only-Commands nur Usern mit der entsprechenden Discord-Permission (`ModerateMembers`, `KickMembers`, `BanMembers`, `Manage*`).
 
+### Unbekannter Modul-Key
+
+`/help module <name>` mit einem nicht existierenden oder deaktivierten Modul zeigt eine freundliche Fehler-Embed (statt einer leeren Liste).
+
+### Lange Command-Listen
+
+Lange Modul-Command-Listen werden **zeilenweise** abgeschnitten (kein Mid-Line-Cut) und mit `…und N weitere` ergänzt — das hält das Embed immer unter dem Discord-Limit ohne unleserliche Halb-Sätze.
+
 ### Quick-Action-Buttons
 
 `action: ticket` → Link zu `channels.support`

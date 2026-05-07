@@ -83,6 +83,8 @@ scripts/      ← prisma-setup.js
 
 > Wird ein gespeichertes Panel gelöscht, erkennt der Bot das beim nächsten Start und postet das Panel neu. Manuelles Re-Deploy via `/welcome setup-verify` / `/tickets setup-panel` bleibt verfügbar.
 
+> **Upgrade-Hinweis:** Beim Update auf eine neuere Bot-Version musst du `configs/config.yml` nicht manuell anpassen. Der Config Auto-Heal fügt fehlende Addon-Toggles und Channel-Felder beim Start automatisch hinzu und entfernt deprecated Sections (z.B. `message-ids:`). Werte und Kommentare bleiben erhalten — siehe [[Configuration]].
+
 ---
 
 ## Console-Commands

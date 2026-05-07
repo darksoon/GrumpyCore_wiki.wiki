@@ -28,7 +28,7 @@ Dann den Bot neu starten (oder `/voice reload`).
 enabled: true
 lobbyChannelId: "0"              # Override für channels.voice-lobby (0 = Fallback nutzen)
 categoryId: "0"                  # In welchem Category neue Channels erstellt werden (0 = Parent der Lobby)
-nameTemplate: "🎮 %user%"         # Placeholders: %user%, %user_id%
+nameTemplate: "🎮 %user%"         # Placeholders: %user% (= %user_name%), %user_id%
 defaultLimit: 0                  # User-Limit am neuen Channel (0 = unlimited, 1-99)
 emptyDeleteSeconds: 30           # Auto-Delete-Timer wenn Channel leer (5-600s)
 maxChannelsPerUser: 1            # Max parallele Channels pro User (1-5)
@@ -39,11 +39,11 @@ defaultBitrate: 64               # Bitrate in kbps (8-384)
 |---|---|---|
 | `lobbyChannelId` | `"0"` | Wenn gesetzt, überschreibt `channels.voice-lobby` aus `config.yml` |
 | `categoryId` | `"0"` | Category für neue Channels — Fallback: Parent der Lobby |
-| `nameTemplate` | `"🎮 %user%"` | Channel-Name. Placeholders: `%user%` (Display-Name), `%user_id%` |
+| `nameTemplate` | `"🎮 %user%"` | Channel-Name. Placeholders: `%user%` / `%user_name%` (Display-Name, identisch), `%user_id%` |
+| `defaultBitrate` | `64` | Bitrate in **kbps** — wird automatisch auf `guild.maximumBitrate` gecappt, falls der Server-Boost-Tier weniger erlaubt |
 | `defaultLimit` | `0` | Initiales User-Limit (kann der Owner mit `/voice limit` ändern) |
 | `emptyDeleteSeconds` | `30` | Wie lange ein leerer Channel offen bleibt, bevor er gelöscht wird |
 | `maxChannelsPerUser` | `1` | User mit Maximum kriegt keinen neuen Channel — wird in seinen bestehenden gemoved |
-| `defaultBitrate` | `64` | Initiale Channel-Bitrate |
 
 ---
 
@@ -75,6 +75,10 @@ Beim Start scant der Bot alle bekannten Voice-Channels in der DB:
 - Channel hat User → in Ruhe lassen
 
 > ⚠️ Cleanup verwendet `channel.fetch()` statt Cache — der Cache ist direkt nach Restart oft unvollständig.
+
+> ⚠️ **Root-Channel-Warnung:** Wenn `categoryId` nicht gesetzt ist und die Lobby kein Parent-Category hat, landet der neue Voice-Channel auf Server-Root. Der Bot loggt in dem Fall eine Warnung — Admins sollten `voice.yml > categoryId` konfigurieren.
+
+> **Move-Failure:** Falls der Bot den User nicht in den neuen Channel moven kann (z.B. fehlende `Move Members`-Permission im Target), wird der User aus der Lobby disconnected statt dort hängen zu bleiben.
 
 ---
 
