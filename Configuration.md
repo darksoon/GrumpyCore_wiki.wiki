@@ -22,6 +22,16 @@ ownerIds: []
 # Optional: Discord Webhook für Crash-Meldungen
 errorWebhook: ""
 
+# Bot-Presence — rotierende Custom-Activities statt Discord's Auto-"Im Sprachchat"
+presence:
+  enabled: true
+  status: "online"           # online | idle | dnd | invisible
+  rotateSeconds: 60          # min 15s (wird geclamped). Bei 1 Activity = statisch.
+  activities:
+    - "Watching Minetechworld.de"
+    - "Listening to TechnoBase.FM"
+    - "Playing /help"
+
 # Module — true = aktiv, false = deaktiviert
 addons:
   welcome: true    # Willkommen, Verifizierung, Leave-Nachrichten
@@ -29,6 +39,7 @@ addons:
   tickets: true    # Ticket-System mit Panels und Forms
   news: true       # News-Posts per DM
   voice: true      # Join-to-Create Voice-Channels
+  music: true      # Internet-Radio (TechnoBase.FM & Co.)
   help: true       # Auto-deployter Help-Hub
   customcmd: true  # /cc add ... — Admin-definierte /cmd-Commands
 
@@ -43,6 +54,7 @@ channels:
   ticket-log: "ID"    # Ticket-Transcripts & Summaries
   news: "ID"          # News-Posts
   voice-lobby: "ID"   # Join-to-Create Lobby — User joint hier, kriegt eigenen Channel
+  radio: "ID"         # Voice-Channel für Music-Passive-Mode (Bot lebt hier)
   help: "ID"          # Help-Hub-Channel (Embed wird auto-gepostet)
 
 # Rollen-IDs — alle hier eintragen
@@ -64,11 +76,48 @@ roles:
 Beim Start prüft der Bot `configs/config.yml` und passt das Schema selbst an:
 
 - **Fehlende Addon-Toggles** (z.B. neue Module wie `voice`, `help`, `customcmd`) werden mit ihren Defaults ergänzt.
-- **Fehlende Channel-Felder** (z.B. `voice-lobby`, `help`) werden als leere Strings hinzugefügt.
+- **Fehlende Channel-Felder** (z.B. `voice-lobby`, `radio`, `help`) werden als leere Strings hinzugefügt.
+- **Fehlender `presence:`-Block** wird mit Default-Activities ergänzt — bestehende `config.yml`-Dateien bekommen den Block beim nächsten Start automatisch.
 - **Deprecated Sections** wie `message-ids:` werden entfernt.
 - **Bestehende Werte und YAML-Kommentare bleiben unverändert** — der Bot nutzt yaml's `parseDocument`-API und merged nur das Schema, nicht die Daten.
 
 Wenn die Datei angepasst wurde, zeigt die Konsole eine kurze Summary mit den Änderungen. Das heißt: nach einem Bot-Update musst du **kein** YAML-Editing machen, um neue Module zu aktivieren — einfach starten und in der Folge die neuen Felder ausfüllen.
+
+---
+
+## Bot-Presence
+
+Der `presence:`-Block in `config.yml` ersetzt Discord's Auto-Status (z.B. „Im Sprachchat") durch eine eigene, rotierende Activity-Liste.
+
+```yaml
+presence:
+  enabled: true
+  status: "online"           # online | idle | dnd | invisible
+  rotateSeconds: 60          # min 15s (wird geclamped)
+  activities:
+    - "Watching Minetechworld.de"
+    - "Listening to TechnoBase.FM"
+    - "Playing /help"
+```
+
+### Activity-Format
+
+Das Verb am Anfang bestimmt den Activity-Type:
+
+| Prefix | Discord-Type |
+|---|---|
+| `Watching X` | Watching |
+| `Playing X` | Playing |
+| `Listening to X` | Listening (das `to ` wird gestrippt) |
+| `Streaming X` | Streaming |
+| `Competing in X` | Competing (das `in ` wird gestrippt) |
+| alles andere | Custom Status |
+
+### Verhalten
+
+- `rotateSeconds` Minimum **15s** (wird sonst hochgeclamped). Bei nur **einer** Activity bleibt die Anzeige statisch.
+- `enabled: false` **oder** leere `activities`-Liste → der Bot lässt Discord's Default greifen (z.B. „Im Sprachchat").
+- **Auto-Heal:** Bestehende `config.yml`-Dateien bekommen den `presence:`-Block beim nächsten Start automatisch ergänzt — Kommentare und Werte bleiben erhalten.
 
 ---
 
@@ -83,6 +132,7 @@ Die `addons:`-Sektion steuert welche Module aktiv sind:
 | `tickets` | Tickets | Multi-Panels, Forms, Ticket-Verwaltung |
 | `news` | News | News-Posts per Admin-DM |
 | `voice` | Voice | Join-to-Create Voice-Channels |
+| `music` | Music | Internet-Radio im Voice-Channel (Interactive + Passive) |
 | `help` | Help | Help-Hub-Channel mit Modul-Dropdown |
 | `customcmd` | CustomCmd | Admin-definierte `/cmd`-Commands |
 
@@ -127,6 +177,7 @@ Pro Modul gibt es eine eigene YAML-Datei für feature-spezifische Settings:
 | `configs/modules/tickets.yml` | Panels, Kategorien, Forms, Auto-Close, Rating |
 | `configs/modules/news.yml` | Admin-IDs, Reactions, Session-Timeout |
 | `configs/modules/voice.yml` | Lobby-/Category-IDs, Name-Template, Auto-Delete-Timer, Channel-Limits |
+| `configs/modules/music.yml` | Radio-Stationen (Presets), Volume, Auto-Leave, Passive-Mode |
 | `configs/modules/help.yml` | Help-Embed-Inhalt, Quick-Action-Buttons, optionale Modul-Beschreibungen |
 
 > CustomCmd hat **keine YAML** — Commands werden komplett über `/cc add` in der DB verwaltet.

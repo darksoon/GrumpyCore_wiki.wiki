@@ -11,6 +11,7 @@
 - [Tickets](GrumpyTickets)
 - [News](GrumpyNews)
 - [Voice](GrumpyVoice)
+- [Music](GrumpyMusic)
 - [Help](GrumpyHelp)
 - [Custom Commands](GrumpyCommands)
 

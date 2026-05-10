@@ -43,6 +43,7 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - [Tickets](GrumpyTickets) — Multi-Panel-System, Forms, Auto-Close, Reopen
 - [News](GrumpyNews) — News per DM posten
 - [Voice](GrumpyVoice) — Join-to-Create Voice-Channels mit Owner-Rechten
+- [Music](GrumpyMusic) — Internet-Radio (TechnoBase.FM & Co.) im Voice-Channel mit Now-Playing-Status
 - [Help](GrumpyHelp) — Auto-deployter Help-Hub mit Modul-Dropdown
 - [Custom Commands](GrumpyCommands) — Admin-definierte Slash-Commands (`/cc add`, `/cmd`)
 
@@ -60,6 +61,8 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 
 ## ✨ Highlights der aktuellen Version
 
+- **Music-Modul:** Internet-Radio im Voice-Channel — 7 vorkonfigurierte Stationen (TechnoBase.FM, HardBase.FM, …), Interactive- und Passive-Mode, Now-Playing-Status direkt unter dem Channel-Namen
+- **Configurable Presence:** Rotierende Custom-Activities (`Watching X`, `Listening to Y`, `Playing /help`, …) statt Discord's Auto-„Im Sprachchat" — konfigurierbar in `config.yml`
 - **Drei neue Module:** Voice (Join-to-Create), Help (Help-Hub) und CustomCmd (`/cmd`-Custom-Commands)
 - **Voice:** Lobby-Channel triggert pro User einen eigenen Voice-Channel — `/voice rename`, `lock`, `limit`, `kick`, `trust`, `transfer`, `claim`. Auto-Cleanup wenn leer.
 - **Help-Hub:** Auto-deployter Help-Channel mit Modul-Dropdown und Quick-Action-Buttons (Ticket öffnen, Verifizieren).

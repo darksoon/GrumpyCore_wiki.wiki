@@ -34,6 +34,8 @@
 | `/cmd <name>` | Alle (oder per `allowed-role`) | Alle | Alle |
 | `/cc list` / `info` | Alle | Alle | Alle |
 | `/cc add` / `edit` / `delete` | ❌ | ❌ | ✅ |
+| `/radio start` / `stop` / `info` / `list` | Alle (im Voice-Channel) | Alle | Alle |
+| `/radio reload` / `passive enable` / `disable` / `status` | ❌ | ❌ | ✅ |
 
 *News-Posts sind auf User-IDs beschränkt, die in `configs/modules/news.yml > adminIds` eingetragen sind.
 
@@ -62,6 +64,21 @@ roles:
 Diese Liste gilt als **globaler Fallback**. Pro Ticket-Kategorie kann zusätzlich `staffRoleIds` in `tickets.yml` gesetzt werden — dann gewinnt diese spezifische Liste für die Kategorie.
 
 **Discord-Berechtigung:** „Threads verwalten" / „Channels anzeigen" im Ticket-Bereich vergeben → alle Ticket-Channels automatisch sichtbar.
+
+---
+
+## Bot-Permissions (Discord-seitig)
+
+Der Bot selbst braucht je nach Modul folgende Discord-Permissions im jeweiligen Channel:
+
+| Permission | Bit | Pflicht? | Wofür |
+|---|---|---|---|
+| `View Channel`, `Send Messages`, `Embed Links` | — | ✅ | Alles |
+| `Manage Channels`, `Move Members` | — | ✅ (Voice) | Voice-Modul (Channel-Erstellung & User moven) |
+| `Manage Roles` | — | ✅ (Welcome) | Verifizierte / unverifizierte Rolle setzen |
+| `Manage Messages` | — | ✅ (Mod) | Auto-Mod, `/mod clear` |
+| `Connect` + `Speak` | — | ✅ (Music) | In Voice-Channels joinen und Audio senden |
+| `Set Voice Channel Status` | `1 << 48` | optional (Music) | Now-Playing-Anzeige unter dem Voice-Channel-Namen — ohne diese Permission läuft das Radio normal weiter, nur die „🎵 Station · Artist - Title"-Zeile fehlt |
 
 ---
 
