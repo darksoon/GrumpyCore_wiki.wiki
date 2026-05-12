@@ -37,17 +37,24 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - [Installation](Installation) — Pelican Panel, Bot starten, Console-Commands
 - [Konfiguration](Configuration) — config.yml, alle IDs eintragen
 
-### 🔧 Module
+### 🔧 Core-Module
 - [Welcome](GrumpyWelcome) — Welcome-Banner, Verifizierung, Leave-Nachrichten
 - [Moderation](GrumpyMod) — Mod-Tools, Auto-Mod, Anti-Nuke, Reports, **Server-Audit-Logger**
 - [Tickets](GrumpyTickets) — Multi-Panel-System, Forms, Auto-Close, Reopen
 - [News](GrumpyNews) — News per DM posten
 - [Voice](GrumpyVoice) — Join-to-Create Voice-Channels mit Owner-Rechten
-- [Music](GrumpyMusic) — Internet-Radio (TechnoBase.FM & Co.) im Voice-Channel mit Now-Playing-Status
+- [Music / Radio](GrumpyMusic) — Internet-Radio (TechnoBase.FM & Co.) im Voice-Channel
 - [Help](GrumpyHelp) — Auto-deployter Help-Hub mit Modul-Dropdown
 - [Custom Commands](GrumpyCommands) — Admin-definierte Slash-Commands (`/cc add`, `/cmd`)
 
-### 💬 Commands
+### 🆕 Neue Module
+- [Reaction Roles](GrumpyReactionRoles) — Self-Service Rollen per Button & Dropdown
+- [Leveling](GrumpyLeveling) — XP, Rang-Karten, Leaderboard, Rollen-Belohnungen
+- [Suggestions](GrumpySuggestions) — Vorschlagsystem mit 👍/👎-Voting & Status-Management
+- [Polls](GrumpyPolls) — Live-Abstimmungen mit bis zu 10 Optionen & Balkendiagramm
+- [Starboard](GrumpyStarboard) — ⭐ Beste Nachrichten automatisch hervorheben
+
+### 💬 Commands-Referenz
 - [Mod Commands](Mod-Commands) — `/mod warn` · `kick` · `ban` · `softban` · `note` · `mute` · `history` · …
 - [Ticket Commands](Ticket-Commands) — `/tickets` & `/ticket` (close, claim, transfer, reopen, …)
 - [Voice Commands](Voice-Commands) — `/voice rename` · `lock` · `limit` · `kick` · `trust` · `transfer` · `claim` · …
@@ -61,20 +68,21 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 
 ## ✨ Highlights der aktuellen Version
 
-- **Music-Modul:** Internet-Radio im Voice-Channel — 7 vorkonfigurierte Stationen (TechnoBase.FM, HardBase.FM, …), Interactive- und Passive-Mode, Now-Playing-Status direkt unter dem Channel-Namen
-- **Configurable Presence:** Rotierende Custom-Activities (`Watching X`, `Listening to Y`, `Playing /help`, …) statt Discord's Auto-„Im Sprachchat" — konfigurierbar in `config.yml`
-- **Drei neue Module:** Voice (Join-to-Create), Help (Help-Hub) und CustomCmd (`/cmd`-Custom-Commands)
-- **Voice:** Lobby-Channel triggert pro User einen eigenen Voice-Channel — `/voice rename`, `lock`, `limit`, `kick`, `trust`, `transfer`, `claim`. Auto-Cleanup wenn leer.
-- **Help-Hub:** Auto-deployter Help-Channel mit Modul-Dropdown und Quick-Action-Buttons (Ticket öffnen, Verifizieren).
-- **Custom Commands:** Admins erstellen per `/cc add` eigene Commands — Text, Embed oder Role-Toggle. Mehrschichtiger Sicherheits-Check gegen Privilege-Escalation via Role-Toggle.
-- **Auto-Deployment**: Verify-, Ticket- und Help-Panels werden beim Start automatisch gepostet — und bei gelöschten Messages auf dem nächsten Start neu erstellt
-- **Server-Audit-Logger**: Channel-, Rollen-, Member-, Profil-, Invite-, Webhook-, Emoji- und Message-Events landen automatisch im `mod-log`-Channel
-- **Welcome-Banner als Default** für Join *und* Leave (900×300 Canvas, eigene Farben, Background-URL)
-- **Leave** unterstützt drei Modi: `text` / `embed` / `banner`
-- **Verify-Panel** mit voller Embed-Schema-Parität (Author, Thumbnail, Footer, Fields)
-- **Console-Commands**: `stop` / `exit` / `quit` / `help` direkt in der Pelican-Konsole
-- **Graceful Shutdown** bei SIGTERM (Pelican Stop) und SIGINT (Ctrl-C)
-- **Per-Guild Slash-Commands** — sofort aktiv, kein 1h-Cache
+### Neue Module (2026)
+- **Reaction Roles:** Self-Service Rollen-Panels — Buttons oder Dropdowns, MaxSelections, ExclusiveRoles, RequiredRole. Setup per `/reactionrole panel|group|role`.
+- **Leveling:** MEE6-kompatibles XP-System — Message-XP (mit Cooldown), Voice-XP (60s-Interval), Canvas-Rang-Karten, Canvas-Level-Up-Karten, Leaderboard mit Pagination, Rollen-Belohnungen.
+- **Suggestions:** Vorschlagsystem mit 👍/👎, 5 Status-States, Admin-DM-Notify, Cooldown, Staff-Rollen-Config.
+- **Polls:** Live-Voting mit Buttons, Vote wechseln/zurückziehen, Balkendiagramm bei Beendigung.
+- **Starboard:** Automatische Hervorhebung beliebter Nachrichten, Self-Star-Schutz, Live-Zähler.
+
+### Core-Features
+- **Music-Modul:** Internet-Radio im Voice-Channel — 7 vorkonfigurierte Stationen, Interactive- und Passive-Mode, Now-Playing-Status direkt unter dem Channel-Namen
+- **Configurable Presence:** Rotierende Custom-Activities statt Discord's Auto-„Im Sprachchat"
+- **File-Logging:** Minecraft-Style Log-Rotation (`logs/latest.log` → `.log.gz`), konfigurierbare Retention
+- **Config Auto-Heal:** Beim Start ergänzt der Bot fehlende Addon-Toggles und Channel-Felder in `config.yml`
+- **Auto-Deployment:** Verify-, Ticket- und Help-Panels werden automatisch (re-)gepostet
+- **Server-Audit-Logger:** Channel-, Rollen-, Member-, Profil- und Message-Events im mod-log
+- **Console-Commands:** `stop` / `exit` / `quit` / `help` in der Pelican-Konsole
 
 ---
 

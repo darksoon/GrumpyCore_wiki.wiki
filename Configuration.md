@@ -56,6 +56,9 @@ channels:
   voice-lobby: "ID"   # Join-to-Create Lobby — User joint hier, kriegt eigenen Channel
   radio: "ID"         # Voice-Channel für Music-Passive-Mode (Bot lebt hier)
   help: "ID"          # Help-Hub-Channel (Embed wird auto-gepostet)
+  suggestions: "ID"   # Vorschlags-Board (/suggestion submit postet hier)
+  starboard: "ID"     # ⭐ Starboard Output-Channel
+  levelup: ""         # Level-Up-Karten ("" = gleicher Kanal, "dm" = DM, oder Channel-ID)
 
 # Rollen-IDs — alle hier eintragen
 roles:
@@ -135,6 +138,11 @@ Die `addons:`-Sektion steuert welche Module aktiv sind:
 | `music` | Music | Internet-Radio im Voice-Channel (Interactive + Passive) |
 | `help` | Help | Help-Hub-Channel mit Modul-Dropdown |
 | `customcmd` | CustomCmd | Admin-definierte `/cmd`-Commands |
+| `reactionroles` | ReactionRoles | Self-Service Rollen-Panels via Button/Dropdown |
+| `leveling` | Leveling | XP, Rang-Karten, Leaderboard, Rollen-Belohnungen |
+| `suggestions` | Suggestions | Vorschlagsystem mit 👍/👎 und Status-Management |
+| `polls` | Polls | Live-Abstimmungen mit Buttons |
+| `starboard` | Starboard | ⭐ Beste Nachrichten hervorheben |
 
 ---
 
@@ -179,10 +187,20 @@ Pro Modul gibt es eine eigene YAML-Datei für feature-spezifische Settings:
 | `configs/modules/voice.yml` | Lobby-/Category-IDs, Name-Template, Auto-Delete-Timer, Channel-Limits |
 | `configs/modules/music.yml` | Radio-Stationen (Presets), Volume, Auto-Leave, Passive-Mode |
 | `configs/modules/help.yml` | Help-Embed-Inhalt, Quick-Action-Buttons, optionale Modul-Beschreibungen |
+| `configs/modules/reactionroles.yml` | Standard-Farbe für neue Panels |
+| `configs/modules/leveling.yml` | XP-Bereich, Cooldown, Voice-XP/min, Level-Up-Kanal, Rollen-Belohnungen, Akzentfarbe |
+| `configs/modules/suggestions.yml` | Kanal, Cooldown, Min/Max-Länge, Vote-Emojis, Staff-Rollen |
+| `configs/modules/polls.yml` | Max-Laufzeit in Stunden |
+| `configs/modules/starboard.yml` | Emoji, Threshold, Ausgeschlossene Channels, Self-Star |
 
 > CustomCmd hat **keine YAML** — Commands werden komplett über `/cc add` in der DB verwaltet.
 
-> Alle YAMLs werden beim ersten Start aus den `*.example.yml`-Vorlagen erzeugt.
+> Alle YAMLs werden beim ersten Start automatisch mit Defaults erzeugt.
+
+> **Fallback-Kette für Modul-Channels:** Ist `channelId` in der Modul-YAML leer, fällt der Bot auf den entsprechenden Eintrag in `config.yml` zurück:
+> - `suggestions.yml: channelId` → `channels.suggestions`
+> - `starboard.yml: channelId` → `channels.starboard`
+> - `leveling.yml: levelUp.channel` → `channels.levelup`
 
 ---
 

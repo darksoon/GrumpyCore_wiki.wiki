@@ -5,15 +5,22 @@
 - [Installation](Installation)
 - [Configuration](Configuration)
 
-**🔧 Module**
+**🔧 Core-Module**
 - [Welcome](GrumpyWelcome)
 - [Moderation](GrumpyMod)
 - [Tickets](GrumpyTickets)
 - [News](GrumpyNews)
 - [Voice](GrumpyVoice)
-- [Music](GrumpyMusic)
+- [Music / Radio](GrumpyMusic)
 - [Help](GrumpyHelp)
 - [Custom Commands](GrumpyCommands)
+
+**🆕 Neue Module**
+- [Reaction Roles](GrumpyReactionRoles)
+- [Leveling](GrumpyLeveling)
+- [Suggestions](GrumpySuggestions)
+- [Polls](GrumpyPolls)
+- [Starboard](GrumpyStarboard)
 
 **💬 Commands**
 - [Mod-Commands](Mod-Commands)
