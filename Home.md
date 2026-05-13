@@ -89,3 +89,97 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 ## 📞 Support
 
 Bei Fragen an **darksoon** wenden.
+
+---
+
+# GrumpyCore — Wiki (English)
+
+Welcome to the official wiki for **GrumpyCore**, the Discord bot for Minetechworld.de.
+
+> Developed by **darksoon** · [GitHub](https://github.com/darksoon/GrumpyCore)
+
+---
+
+## 🚀 Quick Start
+
+1. Upload files to the Pelican server
+2. Fill in `configs/config.yml` → [Configuration](Configuration)
+3. Start the bot — verify and ticket panels are **posted automatically**
+4. Done!
+
+> No `.env` needed, no message IDs to copy by hand —
+> everything runs via `configs/config.yml` and the database.
+
+---
+
+## 🛠️ Tech Stack
+
+| What | With |
+|---|---|
+| Framework | [Sapphire.js](https://sapphirejs.dev) 5.5 |
+| Database | Prisma 7 — SQLite (default) / MySQL / MariaDB / PostgreSQL |
+| Validation | Zod 4 |
+| Discord | discord.js 14 |
+| Node.js | 20+ |
+| Languages | German 🇩🇪 / English 🇬🇧 |
+
+---
+
+## 📚 Table of Contents
+
+### ⚙️ Setup
+- [Installation](Installation) — Pelican Panel, starting the bot, console commands
+- [Configuration](Configuration) — config.yml, entering all IDs
+
+### 🔧 Core Modules
+- [Welcome](GrumpyWelcome-EN) — Welcome banners, verification, leave messages
+- [Moderation](GrumpyMod-EN) — Mod tools, auto-mod, anti-nuke, reports, **server audit logger**
+- [Tickets](GrumpyTickets-EN) — Multi-panel system, forms, auto-close, reopen
+- [News](GrumpyNews) — Post news via DM
+- [Voice](GrumpyVoice-EN) — Join-to-create voice channels with owner permissions
+- [Music / Radio](GrumpyMusic-EN) — Internet radio (TechnoBase.FM & more) in voice channels
+- [Help](GrumpyHelp-EN) — Auto-deployed help hub with module dropdown
+- [Custom Commands](GrumpyCommands-EN) — Admin-defined slash commands (`/cc add`, `/cmd`)
+
+### 🆕 New Modules
+- [Reaction Roles](GrumpyReactionRoles-EN) — Self-service roles via buttons & dropdowns
+- [Leveling](GrumpyLeveling-EN) — XP, rank cards, leaderboard, role rewards
+- [Suggestions](GrumpySuggestions-EN) — Suggestion system with 👍/👎 voting & status management
+- [Polls](GrumpyPolls-EN) — Live voting with up to 10 options & bar charts
+- [Starboard](GrumpyStarboard-EN) — ⭐ Automatically highlight the best messages
+
+### 💬 Command Reference
+- [Mod Commands](Mod-Commands) — `/mod warn` · `kick` · `ban` · `softban` · `note` · `mute` · `history` · …
+- [Ticket Commands](Ticket-Commands) — `/tickets` & `/ticket` (close, claim, transfer, reopen, …)
+- [Voice Commands](Voice-Commands) — `/voice rename` · `lock` · `limit` · `kick` · `trust` · `transfer` · `claim` · …
+- [Preview Commands](Preview-Commands) — Welcome / Leave / Verify / CAPTCHA previews
+
+### 👥 For Staff
+- [Permissions](Permissions) — Who can do what
+- [Mod Workflow](Workflow) — Typical process for rule violations
+
+---
+
+## ✨ Highlights of the Current Version
+
+### New Modules (2026)
+- **Reaction Roles:** Self-service role panels — buttons or dropdowns, max selections, exclusive roles, required role. Set up via `/reactionrole panel|group|role`.
+- **Leveling:** MEE6-compatible XP system — message XP (with cooldown), voice XP (60s interval), canvas rank cards, canvas level-up cards, paginated leaderboard, role rewards.
+- **Suggestions:** Suggestion system with 👍/👎, 5 status states, admin DM notification, cooldown, staff role config.
+- **Polls:** Live voting with buttons, vote switching/withdrawal, bar charts on close.
+- **Starboard:** Automatic highlighting of popular messages, self-star protection, live counter.
+
+### Core Features
+- **Music module:** Internet radio in voice channels — 7 pre-configured stations, interactive and passive mode, now-playing status directly below the channel name
+- **Configurable presence:** Rotating custom activities instead of Discord's auto "In voice chat"
+- **File logging:** Minecraft-style log rotation (`logs/latest.log` → `.log.gz`), configurable retention
+- **Config auto-heal:** On startup, the bot adds missing addon toggles and channel fields to `config.yml`
+- **Auto-deployment:** Verify, ticket, and help panels are automatically (re-)posted
+- **Server audit logger:** Channel, role, member, profile, and message events in mod-log
+- **Console commands:** `stop` / `exit` / `quit` / `help` in the Pelican console
+
+---
+
+## 📞 Support
+
+For questions, contact **darksoon**.

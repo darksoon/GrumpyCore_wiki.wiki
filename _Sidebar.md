@@ -31,3 +31,39 @@
 **👥 Staff**
 - [Permissions](Permissions)
 - [Workflow](Workflow)
+
+---
+
+## GrumpyCore Wiki (English)
+
+**⚙️ Setup**
+- [Home](Home)
+- [Installation](Installation)
+- [Configuration](Configuration)
+
+**🔧 Core Modules**
+- [Welcome](GrumpyWelcome-EN)
+- [Moderation](GrumpyMod-EN)
+- [Tickets](GrumpyTickets-EN)
+- [News](GrumpyNews)
+- [Voice](GrumpyVoice-EN)
+- [Music / Radio](GrumpyMusic-EN)
+- [Help](GrumpyHelp-EN)
+- [Custom Commands](GrumpyCommands-EN)
+
+**🆕 New Modules**
+- [Reaction Roles](GrumpyReactionRoles-EN)
+- [Leveling](GrumpyLeveling-EN)
+- [Suggestions](GrumpySuggestions-EN)
+- [Polls](GrumpyPolls-EN)
+- [Starboard](GrumpyStarboard-EN)
+
+**💬 Commands**
+- [Mod Commands](Mod-Commands)
+- [Ticket Commands](Ticket-Commands)
+- [Voice Commands](Voice-Commands)
+- [Preview Commands](Preview-Commands)
+
+**👥 Staff**
+- [Permissions](Permissions)
+- [Workflow](Workflow)
