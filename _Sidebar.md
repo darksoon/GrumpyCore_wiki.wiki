@@ -38,8 +38,8 @@
 
 **⚙️ Setup**
 - [Home](Home)
-- [Installation](Installation)
-- [Configuration](Configuration)
+- [Installation](Installation-EN)
+- [Configuration](Configuration-EN)
 
 **🔧 Core Modules**
 - [Welcome](GrumpyWelcome-EN)
@@ -59,11 +59,11 @@
 - [Starboard](GrumpyStarboard-EN)
 
 **💬 Commands**
-- [Mod Commands](Mod-Commands)
-- [Ticket Commands](Ticket-Commands)
-- [Voice Commands](Voice-Commands)
-- [Preview Commands](Preview-Commands)
+- [Mod Commands](Mod-Commands-EN)
+- [Ticket Commands](Ticket-Commands-EN)
+- [Voice Commands](Voice-Commands-EN)
+- [Preview Commands](Preview-Commands-EN)
 
 **👥 Staff**
-- [Permissions](Permissions)
-- [Workflow](Workflow)
+- [Permissions](Permissions-EN)
+- [Workflow](Workflow-EN)
