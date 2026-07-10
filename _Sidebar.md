@@ -21,6 +21,19 @@
 - [Suggestions](GrumpySuggestions)
 - [Polls](GrumpyPolls)
 - [Starboard](GrumpyStarboard)
+- [Text-Trigger](GrumpyTriggers)
+
+**🔔 Benachrichtigungen & Utility**
+- [Reminders](GrumpyReminders)
+- [Birthdays](GrumpyBirthdays)
+- [RSS](GrumpyRss)
+- [Giveaways](GrumpyGiveaways)
+- [Serverstats](GrumpyServerstats)
+- [Announcements](GrumpyAnnouncements)
+- [Events](GrumpyEvents)
+- [Settings](GrumpySettings)
+- [YouTube](GrumpyYoutube)
+- [Twitch](GrumpyTwitch)
 
 **💬 Commands**
 - [Mod-Commands](Mod-Commands)
@@ -57,6 +70,19 @@
 - [Suggestions](GrumpySuggestions-EN)
 - [Polls](GrumpyPolls-EN)
 - [Starboard](GrumpyStarboard-EN)
+- [Text Triggers](GrumpyTriggers-EN)
+
+**🔔 Notifications & Utility**
+- [Reminders](GrumpyReminders-EN)
+- [Birthdays](GrumpyBirthdays-EN)
+- [RSS](GrumpyRss-EN)
+- [Giveaways](GrumpyGiveaways-EN)
+- [Serverstats](GrumpyServerstats-EN)
+- [Announcements](GrumpyAnnouncements-EN)
+- [Events](GrumpyEvents-EN)
+- [Settings](GrumpySettings-EN)
+- [YouTube](GrumpyYoutube-EN)
+- [Twitch](GrumpyTwitch-EN)
 
 **💬 Commands**
 - [Mod Commands](Mod-Commands-EN)

@@ -1,59 +1,111 @@
 # Moderation
 
-Zuständig für Auto-Mod, Anti-Nuke, manuelle Moderation, Reports — und den **Server-Audit-Logger**.
+Zuständig für Auto-Mod, Anti-Nuke, manuelle Moderation, Reports, Message-Log — und den **Server-Audit-Logger**.
 
 ---
 
 ## Auto-Mod
 
-Jede Nachricht wird gegen die konfigurierten Filter geprüft (in dieser Reihenfolge — der **erste Treffer** wendet seine Aktion an: `warn` · `delete` · `timeout` · `nothing`).
+Jede Nachricht wird gegen die konfigurierten Filter geprüft — in dieser **festen Reihenfolge** (nicht
+konfigurierbar), der **erste Treffer** wendet seine Aktion an: `warn` · `delete` · `timeout` · `nothing`.
 
-| Check | Was er macht | Default |
-|---|---|---|
-| **antiAd** | Discord-Invites blockieren; optional alle URLs (mit Allow-List) | `warn` + delete |
-| **antiFlood** | Zu viele User-/Rollen-Mentions in einer Nachricht | `warn` + delete |
-| **antiCaps** | Mehr als N% Großbuchstaben | `delete` |
-| **wordFilter** | Konfigurierte Wörter (exact / substring) | `warn` + delete |
-| **antiRepeat** | Gleiche Nachricht N-mal hintereinander | `warn` + delete |
-| **antiSpam** | N+ Nachrichten in Y Sekunden | `warn` + delete |
+| Reihenfolge | Check | Was er macht | Default-Aktion |
+|---|---|---|---|
+| 1 | **antiPhishing** | Fake-Nitro/Steam-Links + externer Bedrohungsfeed (siehe unten) | `timeout` 60 Min + delete |
+| 2 | **antiAd** | Discord-Invites blockieren; optional alle URLs (mit Allow-List) | `warn` + delete |
+| 3 | **antiFlood** | Zu viele User-/Rollen-Mentions in einer Nachricht | `warn` + delete |
+| 4 | **antiCaps** | Mehr als N% Großbuchstaben (ab Mindestlänge) | `delete` |
+| 5 | **wordFilter** | Konfigurierte Wörter (exact / substring) | aus (leer) |
+| 6 | **antiRepeat** | Gleiche Nachricht N-mal hintereinander | `warn` + delete |
+| 7 | **antiSpam** | N+ Nachrichten in Y Sekunden | `warn` + delete |
 
-**Whitelisting:** Rollen in `whitelistRoleIds` und Channels in `whitelistChannelIds` sind komplett ausgenommen.
+antiPhishing steht bewusst ganz vorne — ein Phishing-Treffer soll nie von einem schwächeren Check (z.B.
+antiCaps) überdeckt werden.
 
-**Eskalation:** Erreicht ein User einen `escalation`-Threshold an *aktiven* Warns, wird die zugehörige Aktion automatisch ausgelöst (höchster passender Threshold gewinnt).
+**Whitelisting:** Rollen in `whitelistRoleIds` und Channels in `whitelistChannelIds` sind komplett ausgenommen — von ALLEN Checks.
+
+**Eskalation:** Erreicht ein User einen `escalation`-Threshold an *aktiven* Warns, wird die zugehörige Aktion
+automatisch ausgelöst (höchster passender Threshold gewinnt, siehe Konfigurationsbeispiel unten).
+
+---
+
+## Anti-Phishing — Schutz vor Fake-Nitro-Links & Scam-Seiten
+
+Erkennt z.B. gefälschte "Kostenloses Discord Nitro"-Links (Muster: `dlscord-nitro.com`,
+`steam-community-gg.tk`). Zwei unabhängige Erkennungswege, beide gleichzeitig aktiv:
+
+**a) Eingebaute Heuristik** (`useBuiltinHeuristics`, rein lokal):
+- **Marken-Impersonation** — erkennt `discord`/`nitro`/`steam` als eigenständigen Namensteil einer Domain,
+  aber NICHT die echten Domains (`discord.com`, `steamcommunity.com` usw. sind immer sicher). Ein Link wie
+  `steamworks.dev` löst NICHT aus, obwohl "steam" vorkommt — nur bei klar abgegrenztem Namensteil.
+- **Verdächtige TLD + Köder-Wort** — `.tk`/`.ml`/`.ga`/`.cf`/`.gq`/`.zip`/`.mov` lösen NUR aus, wenn die
+  Nachricht zusätzlich ein Köder-Wort enthält (`free`, `gratis`, `nitro`, `gift`, `geschenk`, `airdrop`,
+  `claim`, `giveaway`) — ein normaler `.tk`-Link allein wird nicht blockiert.
+
+**b) URLhaus-Bedrohungsfeed** (`useUrlhaus`) — externe, stündlich aktualisierte Liste bekannter
+Malware-/Phishing-URLs von [abuse.ch](https://urlhaus.abuse.ch/) (kostenlos, kein API-Key). Aktuell ca. 15.000
+Einträge, lokal gecacht (`cache/urlhaus-urls.txt`) — der Check pro Nachricht ist dadurch ein reiner
+Speicher-Abgleich, kein Netzwerk-Aufruf während des Chattens. Erkennt bekannte, bereits gemeldete bösartige
+URLs weltweit — nicht nur Marken-Fakes, sondern jede Art von gemeldeter Malware-/Phishing-Seite.
+
+**c) Eigene Sperrliste** (`customBlocklist`) — feste Domains, die IMMER blockiert werden (inkl. Subdomains).
+
+**Beispiel:** `Kostenloses Nitro: dlscord-glft.tk 🎁` → Marken-Impersonation greift sofort (erkennt "dlscord").
+Eine URL ohne erkennbaren Markennamen, die aber schon in der URLhaus-Datenbank gemeldet ist, wird trotzdem
+erkannt — auch wenn Check (a) nichts findet.
+
+---
+
+## Message-Log — Inhalt gelöschter/bearbeiteter Nachrichten
+
+Discords eigenes Audit-Log (siehe Server-Audit-Logger unten) zeigt **nie den Nachrichteninhalt** und erfasst
+**nur Löschungen durch Moderatoren an fremden Nachrichten** — löscht ein User seine eigene Nachricht selbst,
+taucht das dort gar nicht auf. Bearbeitungen werden von Discord überhaupt nicht protokolliert.
+
+Message-Log schließt diese Lücke: postet bei **jeder** Löschung/Bearbeitung (egal wer sie ausgelöst hat) eine
+Nachricht mit dem echten Inhalt in `channels.mod-log`:
+
+- **Löschung:** Autor, Kanal, kompletter Text, Anhänge
+- **Bearbeitung:** Autor, Kanal, Link zur Nachricht, Text vorher **und** nachher
+- **Massenlöschung:** Kanal, Anzahl, bis zu 10 Beispiel-Nachrichten mit Inhalt
+
+**Grenze:** War eine Nachricht schon vor dem letzten Bot-Neustart da oder ist sie älter als die letzten ~200
+Nachrichten im Kanal, kennt der Bot ihren Inhalt nicht — dann wird bewusst nichts gepostet (Discord hat den
+Inhalt dem Bot nie mitgeteilt, das ist keine Einschränkung von GrumpyCore).
 
 ---
 
 ## Anti-Nuke
 
-Erkennt koordinierte oder versehentliche Server-Zerstörung in Echtzeit.
+Erkennt koordinierte oder versehentliche Server-Zerstörung in Echtzeit. **Fest im Code, nicht über YAML
+konfigurierbar** — läuft automatisch mit, sobald `addons.mod: true`.
 
-**Auslöser:**
-- Massenhafte Channel-Löschungen (Default 3 in 10 Sek)
-- Massenhafte Bans (Default 5 in 10 Sek)
-- Massenhafte Rollen-Löschungen (Default 3 in 10 Sek)
+**Auslöser (10-Sekunden-Fenster):**
+- Massenhafte Channel-Löschungen (3)
+- Massenhafte Bans (5)
+- Massenhafte Rollen-Löschungen (3)
 
 **Reaktion:**
-1. Dem Verursacher werden sofort **alle Rollen entzogen**
-2. Im `alert`-Channel erscheint eine Benachrichtigung
-3. Die `alert-ping`-Rolle wird gepingt (falls konfiguriert)
-
-Mit Double-Fire-Prevention — derselbe Trigger wird nicht zweimal verarbeitet.
+1. Dem Verursacher werden sofort **alle Rollen entzogen** (ein einziger API-Call, kein Rate-Limit-Risiko)
+2. Im `alert`-Channel erscheint eine Benachrichtigung (optional mit `alert-ping`-Rollen-Ping)
+3. 60-Sekunden-Cooldown verhindert doppeltes Neutralisieren desselben Verursachers
+4. Der Server-Owner ist von der Rollen-Entfernung ausgenommen
 
 ---
 
-## Server-Audit-Logger
+## `/mod nuke` — Channel komplett zurücksetzen
 
-Der Bot loggt automatisch eine breite Palette an Server-Events in den `mod-log`-Channel — als strukturierte Embeds mit Kategorie-Badge, Executor (`Von:`), Target und Details.
+`/mod clear` und `/mod purge` können **keine Nachrichten löschen, die älter als 14 Tage sind** — eine feste
+Grenze von Discords eigener API. `/mod nuke` umgeht das: der Channel wird **geklont** (identischer Name,
+Rechte, Position) und der alte danach **komplett gelöscht** — betrifft wirklich jede Nachricht, egal wie alt.
+Danach postet der Bot ein Embed im frischen Channel ("☢️ CHANNEL NUKED").
 
-| Kategorie | Events |
-|---|---|
-| **Channels** | `CHANNEL_CREATE` · `CHANNEL_DELETE` · `CHANNEL_UPDATE` |
-| **Roles** | `ROLE_CREATE` · `ROLE_DELETE` · `ROLE_UPDATE` |
-| **Members** | `ROLE_ADD` · `ROLE_REMOVE` · `MEMBER_UPDATE` · `MEMBER_KICK` · `MEMBER_BAN` · `MEMBER_UNBAN` |
-| **Profil** | `NICKNAME_UPDATE` · `USERNAME_CHANGE` · `DISPLAY_NAME_CHANGE` · `AVATAR_CHANGE` |
-| **Sonstige** | `INVITE_CREATE/DELETE` · `WEBHOOK_CREATE/DELETE` · `EMOJI_CREATE/DELETE` · `MESSAGE_DELETE` · `MESSAGE_BULK_DELETE` |
+**Nicht rückgängig zu machen.** Braucht extra `Manage Channels` (nicht nur `Manage Messages` wie
+`clear`/`purge`), damit ein normaler Nachrichten-Mod das nicht versehentlich auslöst.
 
-Channel via `channels.mod-log` in `configs/config.yml` setzen — kein zusätzliches Setup.
+```
+/mod nuke
+```
 
 ---
 
@@ -65,62 +117,147 @@ Jede Mod-Aktion bekommt eine eindeutige **P-#-ID** und wird in der Datenbank ges
 - Einzelne Warn deaktivieren: `/mod unwarn <id>`
 - Volle Befehlsliste: [[Mod-Commands]]
 
-**Neue Punishment-Typen:**
+**Punishment-Typen:**
 - **Note** (`/mod note`) — Staff-Notiz ohne Strafe, taucht in `/mod history` auf
 - **Softban** (`/mod softban`) — Kick + Lösch-Cleanup (Ban+Unban) ohne permanenten Ban
+- **Tempban** (`/mod tempban`) — normaler Ban mit Ablaufzeit, wird automatisch vom Auto-Unban-Runner (60s-Takt) aufgehoben
 
 ---
 
 ## Report-System
 
 ```
-/report @User <Grund>
+/report user:@Jemand reason:"Grund hier"
 ```
 
-- Cooldown: 5 Min zwischen Reports
-- Limit: 3 Reports pro Tag
-- Mods/Admins können nicht gemeldet werden
-- Staff sieht den Report im konfigurierten `mod-log`-Channel
-- Reporter-Tracker pruned stündlich (kein Memory-Leak mehr)
+- Cooldown: 60 Sek zwischen Reports pro Melder
+- Limit: 10 Reports pro Tag pro Melder
+- Selbst-Report und Bot-Report nicht möglich
+- Staff sieht den Report im konfigurierten Ziel-Kanal mit Buttons: Deny / Warn / Timeout / Kick / Ban
+- Klick-Berechtigung: `Moderate Members` oder Rolle aus `roles.support` (Basis), für Timeout/Kick/Ban zusätzlich die jeweils passende Discord-Permission
 
 ---
 
-## Konfiguration (Auszug)
+## Konfiguration (`configs/modules/mod.yml`)
 
 ```yaml
-# configs/modules/mod.yml
-autoMod:
-  antiSpam:
-    enabled: true
-    threshold: 5
-    windowSeconds: 5
-    action: "warn"
-  antiAd:
-    enabled: true
-    blockAllUrls: false
-    allowedDomains: ["youtube.com", "github.com"]
-  antiCaps:
-    enabled: true
-    minLength: 8
-    percentageThreshold: 70
+enabled: true
+reportChannelId: "0"             # Fallback-Zielkanal für /report
 
-antiNuke:
-  enabled: true
-  channelDeleteThreshold: 3
-  banThreshold: 5
-  roleDeleteThreshold: 3
-  windowSeconds: 10
+whitelistRoleIds: []              # Rollen, die Auto-Mod komplett umgehen
+whitelistChannelIds: []           # Kanäle, die Auto-Mod komplett umgehen
 
 escalation:
-  - warns: 3
-    action: "timeout"
-    durationMinutes: 10
-  - warns: 5
-    action: "kick"
-  - warns: 7
-    action: "ban"
+  - threshold: 3                  # ab 3 aktiven Warns
+    action: mute
+    durationMinutes: 60
+  - threshold: 5
+    action: kick
+  - threshold: 7
+    action: ban
 
-reports:
-  cooldownSeconds: 300
-  maxPerDay: 3
+autoMod:
+  antiPhishing:
+    enabled: true
+    useBuiltinHeuristics: true    # Marken-Impersonation + TLD-Heuristik
+    useUrlhaus: true              # externer Bedrohungsfeed (abuse.ch)
+    customBlocklist: []           # eigene, fest gesperrte Domains
+    action: timeout
+    timeoutMinutes: 60
+    deleteMessages: true
+
+  antiAd:
+    enabled: true
+    blockInvites: true
+    blockAllLinks: false
+    allowedDomains: []
+    action: warn
+    deleteMessages: true
+
+  antiFlood:
+    enabled: true
+    maxMentions: 5
+    action: warn
+    timeoutMinutes: 10
+    deleteMessages: true
+
+  antiCaps:
+    enabled: true
+    threshold: 0.7                # 70% Großbuchstaben-Anteil
+    minLength: 10
+    action: delete
+    deleteMessages: true
+
+  wordFilter:
+    enabled: false
+    words: []
+    substring: false
+    action: warn
+    deleteMessages: true
+
+  antiRepeat:
+    enabled: true
+    repeats: 3
+    windowSeconds: 60
+    action: warn
+    deleteMessages: true
+
+  antiSpam:
+    enabled: true
+    messages: 5
+    windowSeconds: 5
+    action: warn
+    timeoutMinutes: 5
+    deleteMessages: true
+
+report:
+  enabled: true
+  cooldownSeconds: 60
+  dailyLimit: 10
+
+messageLog:
+  enabled: true
+  logEdits: true
+  logDeletes: true
+  ignoreBots: true                # Bot-eigene Nachrichten nicht protokollieren
+
+nuke:
+  gifUrl: ""                      # optionales Bild/GIF für die Nuke-Nachricht, leer = nur Text
 ```
+
+Fehlt nach einem Bot-Update ein neuer Schlüssel in einer bestehenden `mod.yml`, wird er beim nächsten Neustart
+automatisch mit seinem Default ergänzt — bestehende Einstellungen bleiben dabei unangetastet.
+
+---
+
+## Server-Audit-Logger
+
+Loggt automatisch eine breite Palette an Server-Events in den `mod-log`-Channel — strukturierte Embeds mit
+Kategorie-Badge, Executor (`Von:`), Target und Details. Deckt sich NICHT mit Message-Log oben (das zeigt
+Inhalt, das Audit-Log nicht).
+
+| Kategorie | Events |
+|---|---|
+| **Channels** | `CHANNEL_CREATE` · `CHANNEL_DELETE` · `CHANNEL_UPDATE` |
+| **Roles** | `ROLE_CREATE` · `ROLE_DELETE` · `ROLE_UPDATE` |
+| **Members** | `ROLE_ADD` · `ROLE_REMOVE` · `MEMBER_UPDATE` · `MEMBER_KICK` · `MEMBER_BAN` · `MEMBER_UNBAN` |
+| **Sonstige** | `INVITE_CREATE/DELETE` · `WEBHOOK_CREATE/DELETE` · `EMOJI_CREATE/DELETE` |
+
+Channel via `channels.mod-log` in `configs/config.yml` setzen — kein zusätzliches Setup.
+
+---
+
+## Berechtigungen im Überblick
+
+| Command / Aktion | Benötigte Discord-Permission |
+|---|---|
+| `/mod` (Basis) | `Moderate Members` |
+| `/mod kick` | + `Kick Members` |
+| `/mod ban`/`tempban`/`softban`/`unban` | + `Ban Members` |
+| `/mod clear`/`purge` | + `Manage Messages` |
+| `/mod slowmode` | + `Manage Channels` |
+| `/mod nuke` | + `Manage Channels` |
+| `/mod reload` | `Manage Guild` |
+| `/report` | keine (außer Selbst-/Bot-/Mod-Ausschluss) |
+
+Volle Befehlsliste: [[Mod-Commands]]

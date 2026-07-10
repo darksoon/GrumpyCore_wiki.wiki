@@ -1,132 +1,189 @@
 # Welcome
 
-Handles welcome and leave messages, verification with CAPTCHA, and raid protection.
+Handles welcome and leave messages, CAPTCHA verification, raid protection, boost announcements, and sticky
+roles.
 
 ---
 
 ## Modes: Banner · Embed · Text
 
-Both **join** (welcome) and **leave** messages support three modes with identical configuration:
+**Join** supports `embed` and `banner`, **Leave** additionally supports `text`:
 
 | Mode | Description |
 |---|---|
-| `banner` *(Default)* | Canvas-rendered image (900×300), custom colors, optional background |
-| `embed` | Fully configurable Discord embed (author, thumbnail, footer, fields, timestamp) |
-| `text` | Simple text post |
+| `banner` | Canvas-rendered image, custom colors, optional background (cover-fit, any aspect ratio) |
+| `embed` | Fully configurable Discord embed (title, description, color, thumbnail, footer, timestamp) |
+| `text` *(leave only)* | Random text message from a list |
+
+**Target channel** comes from `channels.welcome` in `configs/config.yml` (NOT from the module YAML) — the
+same channel is used for join, leave, and boost.
 
 **In `configs/modules/welcome.yml`:**
 
 ```yaml
 join:
   enabled: true
-  mode: banner            # banner | embed | text
-  channel: "CHANNEL_ID"
+  mode: banner                # embed | banner
+  contentMessage: "%user_mention% Welcome to **%guild_name%**!"
+  embed:
+    title: "Welcome to %guild_name%!"
+    description: "Hey %user_mention%, glad you made it.\nYou are member **#%guild_members%**."
+    color: "#57F287"
+    thumbnail: "%user_avatar%"
+    footer:
+      text: "Joined %now_relative%"
+    timestamp: true
   banner:
     backgroundColor: "#1a1a2e"
     accentColor: "#ff6b35"
     textColor: "#ffffff"
-    backgroundUrl: ""     # Optional: custom background image (https://...)
-                          # Cover-fit — any aspect ratio works
+    backgroundUrl: ""         # custom background image (https://...), empty = gradient
+    label: "· WELCOME ·"
 
 leave:
   enabled: true
-  mode: banner            # banner | embed | text
-  channel: "CHANNEL_ID"
+  mode: banner                # text | embed | banner
+  messages:
+    - "👋 **%user_name%** has left the server."
+    - "👋 **%user_name%** is gone."
+  embed:
+    title: "Goodbye 👋"
+    description: "**%user_name%** has left the server."
+    color: "#ED4245"
   banner:
-    subText: "Goodbye!"
-    backgroundColor: "#2a1010"
-    accentColor: "#ff3333"
+    backgroundColor: "#2a1a1a"
+    accentColor: "#ed4245"
     textColor: "#ffffff"
+    label: "· GOODBYE ·"
+    subText: "Goodbye!"
 ```
 
-> Banner default size is 900×300. Custom background images are fitted with cover-fit — the aspect ratio does not need to match.
+Placeholders (`%user_mention%`, `%guild_name%`, `%user_avatar%`, `%guild_members%` etc.) are replaced in text,
+embed, and banner fields.
 
 ---
 
 ## Verification
 
 **Flow:**
-1. New member joins → gets the `unverified` role (can only see #verify)
-2. Bot pings them briefly in #verify (auto-deletes after 10 sec)
-3. User clicks **📋 Verify**
-4. Bot sends a CAPTCHA via DM (math problem or image CAPTCHA)
-5. Correct answer → `unverified` role removed, `member` role added
+1. A new member joins → gets `roles.unverified` (from `configs/config.yml`)
+2. A **persistent** panel with a button hangs in the `channels.verify` channel, automatically re-posted on bot
+   startup if the stored message is missing
+3. The user clicks the button
+4. The bot sends a CAPTCHA via DM — default is an **image CAPTCHA**, alternatively `math` (a text math
+   problem)
+5. Answered correctly → `unverified` role removed, `roles.member` role added
 
-**If DMs are disabled:** Bot shows instructions on how to enable DMs.
+**If DMs are closed:** the bot shows instructions on how to enable DMs for the server.
 
-**3 failed attempts** → User is automatically kicked.
-
-### Verify Panel with Full Embed Schema Support
-
-The verify panel is no longer a simple title/description embed — it supports the full embed schema:
+**Failed attempts/timeout:** `maxAttempts` (default 3), `timeoutSeconds` (default 300). What happens
+afterward is controlled by `failAction`: `kick` (default), `ban`, or `nothing`.
 
 ```yaml
 verification:
   enabled: true
-  channelId: "CHANNEL_ID"
+  logChannelId: "0"           # optional, log verify events separately
+  captcha:
+    type: image                # image | math
+    timeoutSeconds: 300
+    maxAttempts: 3
+    sessionCooldownSeconds: 60
+  panel:
+    embed:
+      title: "✅ Verification"
+      description: "Welcome! Click below to verify."
+      color: "#5865F2"
+    buttonLabel: "Accept Rules & Verify"
+    buttonStyle: "Primary"
+    buttonEmoji: "📜"
+  failAction: kick
+```
+
+---
+
+## Fake/Alt Account Protection & Raid Protection
+
+Blocks the start of verification even **before** the CAPTCHA:
+
+```yaml
+verification:
+  protection:
+    minAccountAgeDays: 7           # 0 = disabled
+    requireAvatar: false           # true = reject accounts without a custom avatar
+    blockedUsernamePatterns: []    # regex patterns for blocked names
+    raid:
+      enabled: true
+      joinThreshold: 5             # at X joins ...
+      windowSeconds: 30            # ... within Y seconds ...
+      lockdownSeconds: 600         # ... triggers Z seconds of lockdown
+      onJoinDuringLockdown: nothing  # nothing | kick | ban
+```
+
+End a lockdown manually: `/welcome clear-lockdown`.
+
+---
+
+## Boost Announcements
+
+When a member starts boosting the server, the bot posts a **one-off** thank-you message in the welcome
+channel. This is different from the pure boost **counter** in the [Serverstats module](GrumpyServerstats-EN)
+(which just shows "currently X boosts" as a channel name) — this is the actual message posted at the moment
+of the event.
+
+```yaml
+boost:
+  enabled: true
   embed:
-    title: "Verification"
-    description: |
-      Welcome to the server! Please verify yourself:
-      1. Click **Verify** below
-      2. You will receive a CAPTCHA via DM
-      3. Reply with the solution
-    color: "#5865F2"
-    author:
-      name: "Minetechworld"
-      iconUrl: "https://..."
-    thumbnail: "https://..."
-    footer:
-      text: "GrumpyCore"
-      iconUrl: "https://..."
-    timestamp: false
-    fields: []
-  buttonLabel: "Verify"
-  buttonEmoji: "📋"
+    title: "💜 New Boost!"
+    description: "%user_mention% boosted **%guild_name%**! Thanks for the support!"
+    color: "#F47FFF"
+    thumbnail: "%user_avatar%"
+    timestamp: true
 ```
 
-### Auto-Deployment
-
-On bot start, the verify panel is **automatically** posted to the configured channel. The bot tracks the message ID in the database (`WelcomeState`). If the panel is manually deleted, the bot posts a new one on the next start. To redeploy manually: `/welcome setup-verify`.
+Posts nothing if `channels.welcome` isn't set (no error, just silently skipped).
 
 ---
 
-## Anti-Alt Account Check
+## Sticky Roles — Automatically Restore Roles on Rejoin
 
-New members are checked for suspiciously young account age. Accounts below the minimum are kicked and receive a DM explaining why.
+If someone leaves the server and rejoins later, they **automatically get their previous roles back** without
+a mod having to reassign them manually.
+
+**NOT restored:**
+- `@everyone` (everyone has it anyway)
+- **Managed roles** (owned by an integration/another bot, e.g. a Twitch sub role) — that integration reassigns
+  it itself
+- Roles that have since been deleted
+- Roles that now sit above the bot's own highest role (Discord forbids this outright) — only that one role is
+  skipped, the rest is still restored
+
+**Time window:** Only within `maxAgeDays` (default 30 days) after leaving. After that, the role history is
+considered too stale/no longer relevant.
 
 ```yaml
-verification:
-  minAccountAgeDays: 7    # 0 = disabled
-```
-
----
-
-## Raid Protection
-
-During a mass join event, the module detects the unusual activity.
-
-```yaml
-raidProtection:
+stickyRoles:
   enabled: true
-  joinThreshold: 10       # Joins to trigger an alert
-  windowSeconds: 10       # Time window
-  action: "kick"          # "kick" or "alert"
+  maxAgeDays: 30
 ```
-
-To end lockdown manually: `/welcome clear-lockdown`.
 
 ---
 
-## Preview Commands
+## /welcome — Admin Commands (`Manage Guild`)
 
 | Command | Function |
 |---|---|
-| `/welcome preview` | Preview your own welcome banner / embed / text |
-| `/welcome preview-leave` | Preview a leave message with your own name |
-| `/welcome preview-verify` | Preview the verify embed + button |
-| `/welcome preview-captcha` | Example image CAPTCHA with solution |
+| `/welcome preview` | Welcome embed/banner using your own avatar |
+| `/welcome preview-leave` | Random leave message |
+| `/welcome preview-verify` | Verify panel preview |
+| `/welcome preview-captcha` | Example image CAPTCHA |
+| `/welcome setup-verify` | Re-posts the verify panel and saves the message ID |
+| `/welcome force-verify <user>` | Skips the CAPTCHA, verifies immediately |
+| `/welcome reset <user>` | Resets a user's active CAPTCHA session/cooldown |
+| `/welcome clear-lockdown` | Manually ends an active raid lockdown |
+| `/welcome set-channel feature:verify-log channel:<#channel>` | Sets the verify log channel |
+| `/welcome toggle feature:<join\|leave\|verification> enabled:<bool>` | Toggles a feature on/off |
+| `/welcome show` | Shows a summary of current settings |
+| `/welcome reload` | Reloads `configs/modules/welcome.yml` |
 
-**Permission:** Manage Server
-
-→ See also [[Preview-Commands]]
+→ See also [[Preview-Commands-EN]]
