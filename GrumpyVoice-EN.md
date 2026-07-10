@@ -99,7 +99,7 @@ These only work **inside** your own voice channel.
 | `/voice claim` | Claim an abandoned channel — only works if the owner is **no longer in it** |
 | `/voice info` | Show channel details |
 
-See the [Voice Commands](Voice-Commands) page for more details.
+See the [Voice Commands](Voice-Commands-EN) page for more details.
 
 ---
 

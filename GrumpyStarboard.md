@@ -96,6 +96,45 @@ Gesamt-Reaktionen
 
 ---
 
+## Commands
+
+### `/starboard top [timeframe] [limit]`
+
+Zeigt die meist-gestarrten Nachrichten als Rangliste.
+
+| Option | Beschreibung |
+|---|---|
+| `timeframe` | `all-time` oder `this month` |
+| `limit` | Wie viele angezeigt werden (Standard 10, max. 25) |
+
+```
+/starboard top
+/starboard top timeframe: this-month limit: 5
+```
+
+### `/starboard stats [user]`
+
+Statistik server-weit, oder für einen bestimmten User (dann nur dessen eigene gestarrte Nachrichten).
+
+```
+/starboard stats
+/starboard stats user: @Jonas
+```
+
+### `/starboard remove <message-id>`
+
+Admin-Befehl: entfernt eine Nachricht manuell aus dem Starboard-Tracking (übersteuert die automatische
+Schwellenwert-Logik). **Wichtig:** Es wird die ID der **ursprünglichen** Nachricht erwartet, nicht die ID des
+Starboard-Posts selbst.
+
+```
+/starboard remove message-id: 1234567890123456789
+```
+
+**Berechtigung:** `top` und `stats` für jeden nutzbar, `remove` erfordert `Manage Guild`.
+
+---
+
 ## Custom-Emoji
 
 Für ein Server-eigenes Emoji als Starboard-Emoji in `starboard.yml` den Emoji-Mention eintragen:

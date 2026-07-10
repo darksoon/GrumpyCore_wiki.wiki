@@ -82,6 +82,20 @@ Letzte 15 Vorschläge anzeigen, optional nach Status filtern.
 
 ---
 
+### `/suggestion top [limit]`
+
+Zeigt die meistgevoteten (aktuellen) Vorschläge, sortiert nach 👍-Reaktionen.
+
+- **Berechtigung:** Jeder
+- **`limit`:** wie viele angezeigt werden (Standard 10, max. 25)
+
+```
+/suggestion top
+/suggestion top limit: 5
+```
+
+---
+
 ## Vorschlags-Embed
 
 ```

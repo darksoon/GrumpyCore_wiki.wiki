@@ -112,16 +112,29 @@ regular message moderator can't trigger it by accident.
 
 ## Punishment System
 
-Every mod action receives a unique **P-#-ID** and is stored in the database.
+Every mod action receives a unique **P-#-ID** and is stored in the database. `active` controls whether an
+entry still counts toward escalation / is still in effect — default active status: `warn`/`mute`/`ban` →
+active; `kick`/`note`/`softban`/`unmute`/`unban`/`unwarn` → inactive.
 
-- View history: `/mod history @user`
+- View history: `/mod history @user` (up to 25 entries, 🟢 active / ⚫ inactive, moderator, timestamp, expiry if any)
 - Deactivate a single warn: `/mod unwarn <id>`
+- Remove a timeout: `/mod unmute @user`
 - Full command list: [[Mod-Commands-EN]]
 
 **Punishment types:**
 - **Note** (`/mod note`) — staff note without punishment, appears in `/mod history`
 - **Softban** (`/mod softban`) — kick + message cleanup (ban+unban) without a permanent ban
 - **Tempban** (`/mod tempban`) — a normal ban with an expiry, automatically lifted by the auto-unban runner (60s interval)
+
+**Searching & exporting the history:**
+
+| Command | Filters | Description |
+|---|---|---|
+| `/mod modlog-search` | `user`/`moderator`/`type` (warn/kick/ban/softban/mute/note)/`days` (1–3650), all optional | Shows up to 25 matches as an embed, footer states match count vs. total |
+| `/mod modlog-export` | `user`/`type`/`days`, all optional (no `moderator` filter) | CSV attachment (`id,type,userId,moderatorId,reason,active,createdAt,expiresAt`) |
+
+`modlog-export` is protected against CSV formula injection (a leading `=`, `+`, `-`, `@`, tab, or CR in the
+reason field is neutralized with a leading `'`).
 
 ---
 

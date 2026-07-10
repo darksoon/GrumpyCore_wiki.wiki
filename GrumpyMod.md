@@ -112,15 +112,28 @@ Danach postet der Bot ein Embed im frischen Channel ("☢️ CHANNEL NUKED").
 ## Punishment-System
 
 Jede Mod-Aktion bekommt eine eindeutige **P-#-ID** und wird in der Datenbank gespeichert.
+`active` steuert, ob der Eintrag zur Eskalation zählt bzw. noch läuft — Default-Aktiv-Status: `warn`/`mute`/`ban`
+→ aktiv; `kick`/`note`/`softban`/`unmute`/`unban`/`unwarn` → inaktiv.
 
-- History anzeigen: `/mod history @user`
+- History anzeigen: `/mod history @user` (bis zu 25 Einträge, 🟢 aktiv / ⚫ inaktiv, Moderator, Zeitstempel, ggf. Ablaufzeit)
 - Einzelne Warn deaktivieren: `/mod unwarn <id>`
+- Timeout aufheben: `/mod unmute @user`
 - Volle Befehlsliste: [[Mod-Commands]]
 
 **Punishment-Typen:**
 - **Note** (`/mod note`) — Staff-Notiz ohne Strafe, taucht in `/mod history` auf
 - **Softban** (`/mod softban`) — Kick + Lösch-Cleanup (Ban+Unban) ohne permanenten Ban
 - **Tempban** (`/mod tempban`) — normaler Ban mit Ablaufzeit, wird automatisch vom Auto-Unban-Runner (60s-Takt) aufgehoben
+
+**Verlauf durchsuchen & exportieren:**
+
+| Command | Filter | Beschreibung |
+|---|---|---|
+| `/mod modlog-search` | `user`/`moderator`/`type` (warn/kick/ban/softban/mute/note)/`days` (1–3650), alle optional | Zeigt bis zu 25 Treffer als Embed, Footer nennt Trefferzahl vs. Gesamtzahl |
+| `/mod modlog-export` | `user`/`type`/`days`, alle optional (kein `moderator`-Filter) | CSV-Anhang (`id,type,userId,moderatorId,reason,active,createdAt,expiresAt`) |
+
+`modlog-export` ist gegen CSV-Formel-Injection abgesichert (`=`, `+`, `-`, `@`, Tab, CR am Zeilenanfang im
+Grund-Feld werden mit führendem `'` entschärft).
 
 ---
 

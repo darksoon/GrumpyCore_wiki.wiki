@@ -123,9 +123,21 @@ Zeigt die Canvas-Rang-Karte (900×280 px) mit:
 
 ---
 
-### `/leaderboard [page]`
+### `/leaderboard [timeframe] [page]`
 
 XP-Rangliste des Servers — 10 User pro Seite mit ◀▶-Navigation. Zeigt Level und Gesamt-XP.
+
+| Timeframe | Beschreibung |
+|---|---|
+| `all` *(Default)* | Gesamt-XP seit jeher |
+| `week` | Nur XP dieser Woche |
+| `month` | Nur XP dieses Monats |
+
+```
+/leaderboard
+/leaderboard timeframe: week
+/leaderboard timeframe: month page: 2
+```
 
 ---
 
@@ -141,6 +153,41 @@ Admin-Verwaltung der XP. Löst Level-Up-Karte aus wenn nötig.
 | `reset @user` | Alles auf 0 zurücksetzen |
 
 **Berechtigung:** Manage Guild
+
+---
+
+### `/xp boost` — Server-weiter temporärer XP-Multiplikator
+
+Startet einen zeitlich befristeten XP-Boost für den ganzen Server (z.B. für ein Event-Wochenende).
+
+```
+/xp boost multiplier: 2 duration: 2h
+```
+
+| Option | Beschreibung |
+|---|---|
+| `multiplier` | Faktor, z.B. `2` für doppelte XP (erlaubt 0.1–10) |
+| `duration` | Dauer, z.B. `2h`, `1d`, `30m` |
+
+Weitere Befehle:
+
+| Command | Funktion |
+|---|---|
+| `/xp boost-status` | Zeigt den aktuell aktiven Boost (Multiplikator, verbleibende Zeit) |
+| `/xp boost-stop` | Beendet einen aktiven Boost vorzeitig |
+
+---
+
+### `/xp season-reset <timeframe>`
+
+Setzt die Wochen- oder Monats-Rangliste zurück (`week` oder `month`) — postet vorher automatisch eine
+Abschluss-Top-10 als Embed, damit die letzte Rangliste nicht einfach verschwindet.
+
+```
+/xp season-reset timeframe: week
+```
+
+**Berechtigung für alle `/xp`-Befehle:** Manage Guild
 
 ---
 

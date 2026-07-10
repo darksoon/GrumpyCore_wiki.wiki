@@ -18,6 +18,7 @@ Zwei Command-Sets:
 | `/tickets reopen <id>` | Server verwalten | Geschlossenes Ticket wieder öffnen — Channel wird neu erstellt |
 | `/tickets set-channel <feature> <channel>` | Server verwalten | `log` oder `transcript` Channel setzen |
 | `/tickets show` | Server verwalten | Embed-Übersicht aller Ticket-Settings |
+| `/tickets stats [days]` | Server verwalten | Statistik: Anzahl, Ø-Bewertung, Ø-Zeit bis Claim/Close (optional nur letzte N Tage) |
 | `/tickets reload` | Server verwalten | `tickets.yml` neu laden |
 
 ---

@@ -82,6 +82,20 @@ Show the last 15 suggestions, optionally filtered by status.
 
 ---
 
+### `/suggestion top [limit]`
+
+Shows the most upvoted (current) suggestions, sorted by 👍 reactions.
+
+- **Permission:** Everyone
+- **`limit`:** how many to show (default 10, max 25)
+
+```
+/suggestion top
+/suggestion top limit: 5
+```
+
+---
+
 ## Suggestion Embed
 
 ```

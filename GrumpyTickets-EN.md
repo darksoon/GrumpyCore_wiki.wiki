@@ -170,4 +170,16 @@ Shows all tickets for a user (newest first, 🟢 open / ⚫ closed) with categor
 
 ---
 
-→ [[Ticket-Commands]]
+## Statistics
+
+```
+/tickets stats
+/tickets stats days: 30
+```
+
+Shows total count, average rating, and average time to claim and to close — optionally limited to the last N
+days instead of the full history.
+
+---
+
+→ [[Ticket-Commands-EN]]

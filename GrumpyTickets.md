@@ -170,4 +170,16 @@ Zeigt alle Tickets eines Users (neueste zuerst, 🟢 offen / ⚫ geschlossen) mi
 
 ---
 
+## Statistiken
+
+```
+/tickets stats
+/tickets stats days: 30
+```
+
+Zeigt Gesamtzahl, Durchschnittsbewertung sowie Ø-Zeit bis Claim und bis Close — optional nur für die letzten N
+Tage statt der gesamten Historie.
+
+---
+
 → [[Ticket-Commands]]

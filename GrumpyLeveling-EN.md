@@ -123,9 +123,21 @@ Displays the canvas rank card (900×280 px) with:
 
 ---
 
-### `/leaderboard [page]`
+### `/leaderboard [timeframe] [page]`
 
 The server's XP leaderboard — 10 users per page with ◀▶ navigation. Shows level and total XP.
+
+| Timeframe | Description |
+|---|---|
+| `all` *(default)* | All-time total XP |
+| `week` | Only this week's XP |
+| `month` | Only this month's XP |
+
+```
+/leaderboard
+/leaderboard timeframe: week
+/leaderboard timeframe: month page: 2
+```
 
 ---
 
@@ -141,6 +153,41 @@ Admin management of XP. Triggers the level-up card when appropriate.
 | `reset @user` | Reset everything to 0 |
 
 **Permission:** Manage Guild
+
+---
+
+### `/xp boost` — Server-Wide Temporary XP Multiplier
+
+Starts a time-limited XP boost for the whole server (e.g. for an event weekend).
+
+```
+/xp boost multiplier: 2 duration: 2h
+```
+
+| Option | Description |
+|---|---|
+| `multiplier` | Factor, e.g. `2` for double XP (allowed range 0.1–10) |
+| `duration` | Duration, e.g. `2h`, `1d`, `30m` |
+
+Additional commands:
+
+| Command | Function |
+|---|---|
+| `/xp boost-status` | Shows the currently active boost (multiplier, time remaining) |
+| `/xp boost-stop` | Ends an active boost early |
+
+---
+
+### `/xp season-reset <timeframe>`
+
+Resets the weekly or monthly leaderboard (`week` or `month`) — automatically posts a final top-10 embed first
+so the last leaderboard doesn't just disappear.
+
+```
+/xp season-reset timeframe: week
+```
+
+**Permission for all `/xp` commands:** Manage Guild
 
 ---
 

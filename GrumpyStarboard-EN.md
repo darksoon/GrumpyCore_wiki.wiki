@@ -96,6 +96,44 @@ Total reactions
 
 ---
 
+## Commands
+
+### `/starboard top [timeframe] [limit]`
+
+Shows the most-starred messages as a leaderboard.
+
+| Option | Description |
+|---|---|
+| `timeframe` | `all-time` or `this month` |
+| `limit` | How many to show (default 10, max 25) |
+
+```
+/starboard top
+/starboard top timeframe: this-month limit: 5
+```
+
+### `/starboard stats [user]`
+
+Server-wide statistics, or for a specific user (then only their own starred messages).
+
+```
+/starboard stats
+/starboard stats user: @Jonas
+```
+
+### `/starboard remove <message-id>`
+
+Admin command: manually removes a message from starboard tracking (overrides the automatic threshold logic).
+**Important:** it expects the ID of the **original** message, not the ID of the starboard post itself.
+
+```
+/starboard remove message-id: 1234567890123456789
+```
+
+**Permission:** `top` and `stats` are usable by anyone, `remove` requires `Manage Guild`.
+
+---
+
 ## Custom Emoji
 
 To use a server emoji as the starboard emoji, add the emoji mention in `starboard.yml`:

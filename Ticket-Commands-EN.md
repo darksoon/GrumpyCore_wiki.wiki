@@ -18,6 +18,7 @@ Two command sets:
 | `/tickets reopen <id>` | Manage Guild | Re-open a closed ticket — channel is recreated |
 | `/tickets set-channel <feature> <channel>` | Manage Guild | Set the `log` or `transcript` channel |
 | `/tickets show` | Manage Guild | Embed overview of all ticket settings |
+| `/tickets stats [days]` | Manage Guild | Statistics: count, avg. rating, avg. time to claim/close (optionally last N days only) |
 | `/tickets reload` | Manage Guild | Reload `tickets.yml` |
 
 ---
