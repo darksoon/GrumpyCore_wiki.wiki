@@ -1,6 +1,27 @@
 # Embed Builder — Build Embeds Without Hand-Written JSON
 
-GrumpyEmbed starts an interactive session with buttons and forms (modals) to assemble a classic Discord embed — title, text, author, footer, images, fields. No config file, no YAML — just an ephemeral preview that updates live after every change.
+GrumpyEmbed starts an interactive session with buttons and forms (modals) to assemble a classic Discord embed — title, text, author, footer, images, fields. No YAML config needed — just an ephemeral preview (visible only to you) that updates live after every change.
+
+---
+
+## Example Scenario (Step by Step)
+
+Sven wants to post a nice announcement with an image in the `#news` channel, but doesn't know embed JSON.
+
+1. Run this in the `#news` channel:
+   ```
+   /embed build
+   ```
+   → The bot replies (visible only to Sven) with an empty preview and the buttons.
+2. Click **📝 Title & Text** → a form opens → fill in:
+   - Title: `🎉 New Update is Live!`
+   - Description: `The new leveling system is now live on the server.`
+   - Color: `#5865F2`
+   → Submit → the preview immediately shows the embed with title + text.
+3. Click **🖼️ Images** → enter an image URL (e.g. a Discord-uploaded image link) → Submit → the preview now also shows the image.
+4. Click **➕ Field +** → field name `What's new?`, field value `XP boosts, weekly leaderboard, new role rewards` → Submit → appears as an extra field in the embed.
+5. Preview looks good? Click **✅ Send** → the finished embed is posted immediately to `#news` (publicly visible to everyone).
+6. Want to post the same or a slightly modified embed again later? Click **📋 Export JSON** first, copy the text, and save it as a reusable custom command via `/cc add type:embed`.
 
 ---
 

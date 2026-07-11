@@ -4,6 +4,38 @@ GrumpyInvites automatically detects which invite link (including the server's va
 
 ---
 
+## Example Scenario (Step by Step)
+
+Sven wants to know who his most active "recruiters" are, and give them a special role for it — without counting anything by hand.
+
+1. Add a reward tier to `configs/modules/invites.yml` (copy the role ID from Discord first — right-click the role → "Copy ID", Developer Mode must be enabled in Discord for this):
+   ```yaml
+   rewardRoles:
+     - invites: 5
+       roleId: "123456789012345678"   # e.g. role "🌟 Server Recruiter"
+   ```
+   Then run `/invites reload` so the change applies without a bot restart.
+2. Jonas creates his own invite link via Discord's built-in feature (channel → Invite) and shares it.
+3. Five new members join via Jonas's link. The bot detects this automatically on every join — nothing else to do.
+4. Once the fifth join counts (non-fake, still in the server), the bot **automatically** grants the `🌟 Server Recruiter` role to Jonas.
+5. Check how Jonas is doing:
+   ```
+   /invites stats user:@Jonas
+   ```
+   → shows e.g. Total: 5, Regular: 5, Bonus: 0, Left again: 0, Suspicious: 0
+6. Show the server-wide leaderboard:
+   ```
+   /invites leaderboard
+   ```
+
+**Special case — giveaway prize:** Someone won a contest and should get 3 extra invites credited without actually having invited 3 people:
+```
+/invites bonus user:@Jonas amount:3
+```
+These count toward role rewards exactly like "real" invites.
+
+---
+
 ## Activation
 
 In `configs/config.yml`:

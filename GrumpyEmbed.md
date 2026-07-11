@@ -1,6 +1,27 @@
 # Embed-Builder — Embeds bauen ohne JSON von Hand zu schreiben
 
-GrumpyEmbed startet eine interaktive Session mit Buttons und Formularen (Modals), um klassische Discord-Embeds zusammenzuklicken — Titel, Text, Autor, Footer, Bilder, Felder. Keine Slash-Command-Konfiguration, keine Berechtigung, keine YAML — nur eine ephemere Vorschau, die sich nach jeder Änderung live aktualisiert.
+GrumpyEmbed startet eine interaktive Session mit Buttons und Formularen (Modals), um klassische Discord-Embeds zusammenzuklicken — Titel, Text, Autor, Footer, Bilder, Felder. Keine YAML-Konfiguration nötig — nur eine ephemere Vorschau (nur für dich sichtbar), die sich nach jeder Änderung live aktualisiert.
+
+---
+
+## Beispiel-Szenario (Schritt für Schritt)
+
+Sven will eine hübsche Ankündigung mit Bild für den `#news`-Channel posten, kennt sich aber mit Embed-JSON nicht aus.
+
+1. Im `#news`-Channel ausführen:
+   ```
+   /embed build
+   ```
+   → Der Bot antwortet (nur für Sven sichtbar) mit einer leeren Vorschau und den Buttons.
+2. **📝 Titel & Text** klicken → Formular öffnet sich → eintragen:
+   - Titel: `🎉 Neues Update ist da!`
+   - Beschreibung: `Ab sofort gibt's das neue Leveling-System auf dem Server.`
+   - Farbe: `#5865F2`
+   → Absenden → die Vorschau zeigt sofort das Embed mit Titel + Text.
+3. **🖼️ Bilder** klicken → Bild-URL eintragen (z.B. ein hochgeladenes Bild-Link aus Discord) → Absenden → Vorschau zeigt jetzt das Bild mit an.
+4. **➕ Feld +** klicken → Feldname `Was ist neu?`, Feldwert `XP-Boosts, Wochen-Rangliste, neue Rollen-Belohnungen` → Absenden → erscheint als zusätzliches Feld im Embed.
+5. Vorschau sieht gut aus? **✅ Senden** klicken → das fertige Embed wird sofort im `#news`-Channel gepostet (öffentlich sichtbar für alle).
+6. Embed soll später nochmal genauso oder leicht abgewandelt gepostet werden? Vorher **📋 JSON exportieren** klicken, den Text kopieren und mit `/cc add type:embed` als wiederverwendbaren Custom-Command speichern.
 
 ---
 

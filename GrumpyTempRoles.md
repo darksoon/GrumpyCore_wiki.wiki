@@ -4,6 +4,29 @@ GrumpyTempRoles vergibt eine Rolle für eine feste Dauer — nach Ablauf wird si
 
 ---
 
+## Beispiel-Szenario (Schritt für Schritt)
+
+Sven veranstaltet ein Wochenend-Event und will allen Teilnehmern für die Dauer eine besondere Rolle `@Event-Gast` geben, die danach von selbst wieder verschwindet — ohne dass er sich am Montag daran erinnern muss, sie manuell zu entfernen.
+
+1. Rolle `@Event-Gast` auf dem Server anlegen (normale Discord-Server-Einstellungen, kein Bot-Schritt).
+2. Für jeden Teilnehmer:
+   ```
+   /temprole add user:@Jonas role:@Event-Gast duration:2d
+   ```
+   → Jonas bekommt die Rolle sofort, und der Bot merkt sich: "in 2 Tagen wieder entziehen".
+3. Zwischendurch nachsehen, wer aktuell die Rolle hat und wie lange noch:
+   ```
+   /temprole list
+   ```
+   → zeigt z.B. `@Jonas — @Event-Gast · noch 1d 4h`
+4. Event endet früher als gedacht? Rolle sofort entziehen, ohne auf den Ablauf zu warten:
+   ```
+   /temprole remove user:@Jonas role:@Event-Gast
+   ```
+5. Ansonsten: nichts weiter tun. Nach 2 Tagen entfernt der Bot die Rolle automatisch — spätestens eine Minute nach Ablauf, auch wenn der Bot zwischendurch mal neu gestartet wurde.
+
+---
+
 ## Aktivierung
 
 In `configs/config.yml`:

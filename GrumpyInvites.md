@@ -4,6 +4,38 @@ GrumpyInvites erkennt automatisch, welcher Invite-Link (auch der Server-Vanity-L
 
 ---
 
+## Beispiel-Szenario (Schritt für Schritt)
+
+Sven will wissen, wer seine aktivsten "Werber" sind, und ihnen dafür eine besondere Rolle geben — ganz ohne händisch mitzuzählen.
+
+1. In `configs/modules/invites.yml` eine Belohnungsstufe eintragen (Rollen-ID vorher aus Discord kopieren — Rechtsklick auf die Rolle → "ID kopieren", Entwicklermodus muss dafür in Discord aktiviert sein):
+   ```yaml
+   rewardRoles:
+     - invites: 5
+       roleId: "123456789012345678"   # z.B. Rolle "🌟 Server-Booster-Werber"
+   ```
+   Danach `/invites reload`, damit die Änderung ohne Bot-Neustart greift.
+2. Jonas erstellt einen eigenen Invite-Link über Discords Bordmittel (Kanal → Einladen) und teilt ihn.
+3. Fünf neue Mitglieder treten über Jonas' Link bei. Der Bot erkennt das automatisch bei jedem Beitritt — nichts weiter zu tun.
+4. Sobald der fünfte Beitritt zählt (nicht-fake, noch auf dem Server), vergibt der Bot **automatisch** die Rolle `🌟 Server-Booster-Werber` an Jonas.
+5. Nachsehen, wie Jonas dasteht:
+   ```
+   /invites stats user:@Jonas
+   ```
+   → zeigt z.B. Gesamt: 5, Regulär: 5, Bonus: 0, Wieder verlassen: 0, Verdächtig: 0
+6. Serverweite Bestenliste anzeigen:
+   ```
+   /invites leaderboard
+   ```
+
+**Sonderfall Giveaway-Gewinn:** Hat jemand einen Wettbewerb gewonnen und soll dafür 3 Extra-Invites bekommen, ohne dass er wirklich 3 Personen eingeladen hat:
+```
+/invites bonus user:@Jonas amount:3
+```
+Diese zählen genauso für die Rollen-Belohnung wie "echte" Invites.
+
+---
+
 ## Aktivierung
 
 In `configs/config.yml`:

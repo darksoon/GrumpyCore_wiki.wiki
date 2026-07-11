@@ -4,6 +4,29 @@ GrumpyTempRoles grants a role for a fixed duration — once it expires, it's aut
 
 ---
 
+## Example Scenario (Step by Step)
+
+Sven is running a weekend event and wants every participant to get a special `@Event-Guest` role for the duration — one that disappears on its own afterward, without him having to remember to remove it manually on Monday.
+
+1. Create the `@Event-Guest` role on the server (normal Discord server settings, not a bot step).
+2. For each participant:
+   ```
+   /temprole add user:@Jonas role:@Event-Guest duration:2d
+   ```
+   → Jonas gets the role immediately, and the bot remembers: "remove again in 2 days".
+3. Check in between who currently has the role and how much time is left:
+   ```
+   /temprole list
+   ```
+   → shows e.g. `@Jonas — @Event-Guest · 1d 4h left`
+4. Event ends earlier than planned? Remove the role immediately instead of waiting for it to expire:
+   ```
+   /temprole remove user:@Jonas role:@Event-Guest
+   ```
+5. Otherwise: do nothing else. After 2 days the bot removes the role automatically — within a minute of expiry at the latest, even if the bot was restarted in between.
+
+---
+
 ## Activation
 
 In `configs/config.yml`:
