@@ -23,6 +23,7 @@
 - [Starboard](GrumpyStarboard)
 - [Text-Trigger](GrumpyTriggers)
 - [Invites](GrumpyInvites)
+- [Embed-Builder](GrumpyEmbed)
 
 **🔔 Benachrichtigungen & Utility**
 - [Reminders](GrumpyReminders)
@@ -73,6 +74,7 @@
 - [Starboard](GrumpyStarboard-EN)
 - [Text Triggers](GrumpyTriggers-EN)
 - [Invites](GrumpyInvites-EN)
+- [Embed Builder](GrumpyEmbed-EN)
 
 **🔔 Notifications & Utility**
 - [Reminders](GrumpyReminders-EN)
