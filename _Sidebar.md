@@ -24,6 +24,7 @@
 - [Text-Trigger](GrumpyTriggers)
 - [Invites](GrumpyInvites)
 - [Embed-Builder](GrumpyEmbed)
+- [Temp Roles](GrumpyTempRoles)
 
 **🔔 Benachrichtigungen & Utility**
 - [Reminders](GrumpyReminders)
@@ -75,6 +76,7 @@
 - [Text Triggers](GrumpyTriggers-EN)
 - [Invites](GrumpyInvites-EN)
 - [Embed Builder](GrumpyEmbed-EN)
+- [Temp Roles](GrumpyTempRoles-EN)
 
 **🔔 Notifications & Utility**
 - [Reminders](GrumpyReminders-EN)
