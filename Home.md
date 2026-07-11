@@ -54,6 +54,7 @@ Willkommen im offiziellen Wiki für **GrumpyCore**, den Discord-Bot von Minetech
 - [Polls](GrumpyPolls) — Live-Abstimmungen mit bis zu 10 Optionen & Balkendiagramm
 - [Starboard](GrumpyStarboard) — ⭐ Beste Nachrichten automatisch hervorheben
 - [Text-Trigger ("Tags")](GrumpyTriggers) — Automatische Antworten auf Stichwörter, ohne Befehl nötig
+- [Invites](GrumpyInvites) — Invite-Tracking, Rangliste & Rollen-Belohnungen ab X Invites
 
 ### 🔔 Benachrichtigungen & Utility
 - [Reminders](GrumpyReminders) — Persönliche Erinnerungen (`/remind`)
@@ -169,6 +170,7 @@ Welcome to the official wiki for **GrumpyCore**, the Discord bot for Minetechwor
 - [Polls](GrumpyPolls-EN) — Live voting with up to 10 options & bar charts
 - [Starboard](GrumpyStarboard-EN) — ⭐ Automatically highlight the best messages
 - [Text Triggers ("Tags")](GrumpyTriggers-EN) — Automatic replies to keywords, no command needed
+- [Invites](GrumpyInvites-EN) — Invite tracking, leaderboard & role rewards at X invites
 
 ### 🔔 Notifications & Utility
 - [Reminders](GrumpyReminders-EN) — Personal reminders (`/remind`)

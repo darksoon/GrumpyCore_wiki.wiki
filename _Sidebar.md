@@ -22,6 +22,7 @@
 - [Polls](GrumpyPolls)
 - [Starboard](GrumpyStarboard)
 - [Text-Trigger](GrumpyTriggers)
+- [Invites](GrumpyInvites)
 
 **🔔 Benachrichtigungen & Utility**
 - [Reminders](GrumpyReminders)
@@ -71,6 +72,7 @@
 - [Polls](GrumpyPolls-EN)
 - [Starboard](GrumpyStarboard-EN)
 - [Text Triggers](GrumpyTriggers-EN)
+- [Invites](GrumpyInvites-EN)
 
 **🔔 Notifications & Utility**
 - [Reminders](GrumpyReminders-EN)
