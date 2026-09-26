@@ -28,6 +28,10 @@ Mitglieder tragen ihren Geburtstag ein. Am Tag selbst postet Grumpy einen Glück
 3. Optional **Geburtstagsrolle** wählen (leer = keine Rolle).
 4. **Glückwunsch-Text** anpassen und speichern.
 
+![Geburtstagsliste, nächster zuerst](images/dashboard/geburtstage.webp)
+
+*Beispieldaten: Geburtstagsliste, nächster zuerst*
+
 Unter **Mitglieder & Moderation → Geburtstage** siehst du alle eingetragenen Geburtstage, sortiert nach dem nächsten („heute 🎂“, „morgen“, „in N Tagen“). Mit „Server verwalten“ kannst du dort Einträge löschen.
 
 ### Per Befehl

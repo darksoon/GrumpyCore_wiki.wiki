@@ -28,6 +28,10 @@ The menu group **Inhalte & Automationen** (content & automations) bundles everyt
 
 Build an embed with **Titel** (title), **Beschreibung** (description), **Farbe** (colour), **Titel-Link** (title link), **Bild-URL** (image URL), **Vorschaubild-URL** (thumbnail URL), **Fußzeile** (footer), **Autor** (author), **Felder** (fields: name, value, "nebeneinander" = inline) and **Zeitstempel anzeigen** (show timestamp). A preview is shown on the right. **Senden** (send) posts it to the chosen channel. The same checks apply as for `/embed` ([Embed builder](GrumpyEmbed-EN)).
 
+![“Inhalte erstellen” → send embed, with preview](images/dashboard/erstellen-embed.webp)
+
+*Sample data: “Inhalte erstellen” → send embed, with preview*
+
 ### Ankündigungen (announcements)
 
 **Neue Ankündigung** (new announcement): channel, text (up to 1800 characters), optional ping role, time and **Wiederholung** (repeat: einmalig/once, täglich/daily, wöchentlich/weekly, monatlich/monthly). Scheduled announcements can be edited or cancelled (**Abbrechen**). See [Announcements](GrumpyAnnouncements-EN).
@@ -46,6 +50,10 @@ Build an embed with **Titel** (title), **Beschreibung** (description), **Farbe**
 
 "Mitglieder wählen ihre Rollen über Schaltflächen oder Auswahlmenüs selbst." (members pick their roles via buttons or select menus)
 
+![Self-assignable roles: panel with a button group and a select-menu group](images/dashboard/reaction-roles.webp)
+
+*Sample data: Self-assignable roles: panel with a button group and a select-menu group*
+
 1. **Neues Panel** (new panel): channel, title, description, colour.
 2. **Gruppe hinzufügen** (add group): display **Buttons** or **Auswahlmenü** (select menu), heading, **Max. Auswahl (0 = unbegrenzt)** (max selections), **Pflicht-Rolle** (required role – only members with it may choose), menu placeholder.
 3. **Rolle hinzufügen** (add role): role, label, emoji, description (select menu only), button colour (blue, grey, green, red).
@@ -57,6 +65,10 @@ Editing requires "Manage Roles". Without it you can only view the panels. Roles 
 ## Commands & triggers
 
 "Eigene /cmd-Befehle und automatische Antworten auf Stichwörter." (own /cmd commands and automatic replies to keywords)
+
+![Custom commands with text, embed and role-toggle commands](images/dashboard/befehle-trigger.webp)
+
+*Sample data: Custom commands with text, embed and role-toggle commands*
 
 ### Tab "Eigene Befehle" (custom commands)
 
@@ -80,6 +92,10 @@ Only members with "Manage Roles" may create a **Rolle an/aus** command. The role
 
 "Neue Beiträge, Videos und Livestreams automatisch posten." (post new articles, videos and live streams automatically)
 
+![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds.webp)
+
+*Sample data: Feeds for RSS, YouTube and Twitch*
+
 | Kind | Input |
 |---|---|
 | RSS / Atom | feed URL, channel, ping role |
@@ -95,6 +111,10 @@ Twitch requires `twitchClientId` and `twitchClientSecret` in the [configuration]
 ## Server counters
 
 "Kanalnamen als Live-Zähler (z. B. Mitglieder oder Minecraft-Spieler). Aktualisierung alle 10 Minuten." (channel names as live counters, updated every 10 minutes)
+
+![Server counters for members and Minecraft players](images/dashboard/zaehler.webp)
+
+*Sample data: Server counters for members and Minecraft players*
 
 **Zähler anhängen** (attach counter): pick a voice or text channel, then **Was wird gezählt?** (what is counted?) and the **Vorlage** (template; `{count}` is replaced, max. 90 characters).
 

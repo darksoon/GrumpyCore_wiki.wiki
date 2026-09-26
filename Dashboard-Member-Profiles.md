@@ -21,9 +21,17 @@ Die Seite gibt es auf **jedem** Server, die Daten sind je Server getrennt.
 - Sortiert nach Anzeigename, 50 pro Seite.
 - Findet die Suche niemanden: „Niemand gefunden. Tipp: Die Suche findet Anzeige- und Nutzernamen ab zwei Buchstaben, oder eine komplette ID.“
 
+![Mitgliederliste mit höchster Rolle und Beitrittsdatum](images/dashboard/mitglieder.webp)
+
+*Beispieldaten: Mitgliederliste mit höchster Rolle und Beitrittsdatum*
+
 ## Das Profil
 
 Ein Klick auf eine Person – in der Liste oder auf einen Namen irgendwo im Dashboard – öffnet das Profil. **Zurück zur Liste** führt zurück.
+
+![Mitgliederprofil mit Rollen, Level, Einladungen, Fällen und Tickets](images/dashboard/mitgliederprofil.webp)
+
+*Beispieldaten: Mitgliederprofil mit Rollen, Level, Einladungen, Fällen und Tickets*
 
 ### Kopf
 

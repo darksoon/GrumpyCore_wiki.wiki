@@ -28,6 +28,10 @@ Private support through ticket channels: members pick a category in the panel, o
 3. Save – changes apply immediately.
 4. **Manage → Tickets → Ticket panels → Repost** to put the panel into its channel.
 
+![Ticket list with status, rating and ticket panels](images/dashboard/tickets.webp)
+
+*Sample data: Ticket list with status, rating and ticket panels*
+
 ### With commands
 
 1. Edit `configs/modules/tickets.yml` (created on first start with a sample panel `support`).

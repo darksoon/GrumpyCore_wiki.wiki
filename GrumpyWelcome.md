@@ -31,6 +31,10 @@ Alle Funktionen arbeiten nur auf dem **Hauptserver** (`guildId`).
 2. **Module → Willkommen:** Begrüßungsart, Texte, Farben und Verifizierung einstellen. Embeds zeigen eine Discord-ähnliche Vorschau, Banner eine echte Bildvorschau mit den noch nicht gespeicherten Werten.
 3. Das Verifizierungs-Panel postet Grumpy beim nächsten Start automatisch in `channels.verify`, wenn noch keines existiert. Sofort geht es mit `/welcome setup-verify`.
 
+![Embed-Gruppe der Begrüßung mit Live-Vorschau](images/dashboard/einstellungen-welcome-embed.webp)
+
+*Beispieldaten: Embed-Gruppe der Begrüßung mit Live-Vorschau*
+
 ### Per Befehl
 
 1. Kanäle und Rollen mit `/settings channel` bzw. in `config.yml` eintragen (siehe [Einstellungen](GrumpySettings)).

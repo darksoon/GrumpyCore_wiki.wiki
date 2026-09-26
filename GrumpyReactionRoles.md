@@ -34,6 +34,10 @@ Pro Gruppe gehen bis zu **25 Rollen**. Zusätzlich kannst du pro Gruppe festlege
 4. **Rolle hinzufügen**: Rolle, Beschriftung, Emoji, Beschreibung (nur Auswahlmenü), Button-Farbe (Blau, Grau, Grün, Rot). Gruppen und Rollen lassen sich mit „Nach oben/Nach unten“ sortieren.
 5. **Posten** klicken. Nach Änderungen zeigt das Dashboard „Aktualisieren“ – dann wird die bestehende Nachricht angepasst.
 
+![Selbst wählbare Rollen: Panel mit Button- und Auswahlmenü-Gruppe](images/dashboard/reaction-roles.webp)
+
+*Beispieldaten: Selbst wählbare Rollen: Panel mit Button- und Auswahlmenü-Gruppe*
+
 ### Per Befehl
 
 1. `/reactionrole panel create channel:#rollen title:"Wähle deine Rollen"`

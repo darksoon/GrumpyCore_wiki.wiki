@@ -43,6 +43,10 @@ Joins via the **vanity link** (custom server URL) are detected but not attribute
 2. Under **Members & moderation → Invites** you see the leaderboard (regular, bonus, total) and can grant bonus invites (positive = credit, negative = remove, max. ±10,000). You cannot credit a positive bonus to yourself there (except as the server owner).
 3. Newly entered reward roles must be below your highest role and may not carry staff permissions (unless you are an administrator) – otherwise nothing is saved.
 
+![Invite leaderboard with real and bonus invites](images/dashboard/einladungen.webp)
+
+*Sample data: Invite leaderboard with real and bonus invites*
+
 ### Via commands
 
 1. Edit `configs/modules/invites.yml`.

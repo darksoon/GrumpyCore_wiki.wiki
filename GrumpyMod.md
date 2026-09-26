@@ -30,6 +30,10 @@ AutoMod, Anti-Nuke und die Protokolle arbeiten nur auf dem **Hauptserver** (`gui
 2. **Module → Moderation:** AutoMod-Filter, Eskalation, Meldungen und Nachrichten-Log einstellen. Gespeichert wird sofort, ein Neustart ist nicht nötig.
 3. **Verwalten → Fallhistorie:** Fälle eines Nutzers suchen, Verwarnungen aufheben und Mod-Aktionen (Verwarnen, Timeout, Kick, Bann, Tempbann) ausführen – mit denselben Rechte- und Hierarchie-Prüfungen wie die Slash-Befehle. Siehe [Mitglieder & Moderation](Dashboard-Members).
 
+![Dialog „Moderationsaktion ausführen“ mit Timeout](images/dashboard/faelle-aktion.webp)
+
+*Beispieldaten: Dialog „Moderationsaktion ausführen“ mit Timeout*
+
 ### Per Befehl
 
 1. Kanäle mit `/settings channel` setzen (siehe [Einstellungen](GrumpySettings)) oder direkt in `config.yml`.

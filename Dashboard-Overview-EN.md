@@ -17,6 +17,10 @@ Shortcuts that only appear if you may open the respective area:
 | Module einstellen (configure modules) | [Modules](Dashboard-Settings-EN) (main server only) |
 | Minecraft prüfen (check Minecraft) | [Minecraft](Dashboard-Minecraft-EN) (on other servers instead of "configure modules") |
 
+![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht.webp)
+
+*Sample data: Dashboard overview with quick actions, key figures, trends and recent activity*
+
 ## Key figures
 
 | Tile | What it shows |
@@ -37,6 +41,14 @@ The **Entwicklung** chart shows how your server is developing:
 - Time range **7**, **14**, **30** or **90 days** (default 30)
 - Tiles **Beitritte (7 Tage)** (joins), **Austritte (7 Tage)** (leaves), **Befehle (7 Tage)** (commands), **Nachrichten (7 Tage)** (messages), each compared with the previous week and with a small sparkline
 - "Mitglieder diese Woche" (members this week) as a change
+
+![“Entwicklung” card with weekly tiles and a 30-day chart](images/dashboard/uebersicht-trends.webp)
+
+*Sample data: “Entwicklung” card with weekly tiles and a 30-day chart*
+
+![Key figures and trends on a smartphone](images/dashboard/mobil-trends.webp)
+
+*Sample data: Key figures and trends on a smartphone*
 
 ### Where the numbers come from
 
@@ -66,6 +78,10 @@ The last 20 events, newest first:
 - Tickets opened and closed
 - Giveaways started and ended
 - Dashboard changes ("*name* hat im Dashboard *area* geändert") – see [audit log](Dashboard-Audit-Log-EN)
+
+![“Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet.webp)
+
+*Sample data: “Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes*
 
 You only see what you could see anyway: mod actions only with access to "Moderation und Fälle", tickets only with "Tickets", giveaways only with "Verlosungen", dashboard changes only as an administrator. Names are resolved, former members are marked. If nothing has happened yet: "Noch keine Aktivität — …" (no activity yet – new tickets, moderation actions, giveaways and dashboard changes appear here).
 

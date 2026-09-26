@@ -41,6 +41,10 @@ The UI is built as part of `npm run build`. If it has not been built, the dashbo
 2. Discord asks for the `identify` and `guilds` scopes (your name/avatar and your server list). Grumpy does not store any Discord token.
 3. You stay signed in for up to **7 days** – if you don't use the dashboard for **3 days**, the session ends earlier. To sign out, open your account menu in the top right → **Abmelden** (sign out); **Überall abmelden** (log out everywhere) ends all your sessions on all devices.
 
+![Grumpy dashboard sign-in page with “Mit Discord anmelden” (sign in with Discord)](images/dashboard/login.webp)
+
+*Sample data: Grumpy dashboard sign-in page with “Mit Discord anmelden” (sign in with Discord)*
+
 Only people who share at least one server with Grumpy can sign in (if `dashboard.allowedGuildIds` is set: one of the allowed ones). Each person has at most **5** concurrent sessions; a sixth sign-in ends the one unused for the longest time.
 
 Login messages:
@@ -55,6 +59,10 @@ Login messages:
 ## Choosing a server
 
 **Server auswählen** (choose server) lists every server where Grumpy is present **and** you have dashboard access (if `dashboard.allowedGuildIds` is set, only those servers). The server set as `guildId` in `config.yml` carries the **Hauptserver** (main server) badge.
+
+![Server selection with the main server and a second server](images/dashboard/server-auswahl.webp)
+
+*Sample data: Server selection with the main server and a second server*
 
 At the top of the sidebar you can switch servers at any time via **Server wechseln** (switch server).
 
@@ -84,6 +92,14 @@ The sidebar only shows what you are allowed to see:
 - **Inhalte & Automationen** (content & automations): Inhalte erstellen (create content), Selbst wählbare Rollen (self-assignable roles), Befehle & Trigger (commands & triggers), Feeds, Server-Zähler (server counters)
 - **Mitglieder & Moderation** (members & moderation): Mitglieder (members, [Dashboard: members](Dashboard-Member-Profiles-EN)), Rollen (roles, [Dashboard: roles](Dashboard-Roles-EN)), Level & XP, Rollen auf Zeit (temporary roles), Einladungen (invites), Sternwand (starboard), Vorschläge (suggestions), Geburtstage (birthdays), Radio
 
+![Overview on a smartphone](images/dashboard/mobil-uebersicht.webp)
+
+*Sample data: Overview on a smartphone*
+
+![Opened navigation menu on a smartphone](images/dashboard/mobil-menue.webp)
+
+*Sample data: Opened navigation menu on a smartphone*
+
 If an area is read-only for you, the page shows: "Dieser Bereich ist für dich zum Lesen freigegeben. Änderungen erfordern Bearbeitungsrechte; für manche Aktionen sind zusätzlich Discord-Rechte nötig." (read access only; changes need edit rights, some actions additionally need Discord permissions).
 
 The top right shows whether the bot is **Online** or **Offline**. The account menu there contains **Abmelden** (sign out) and **Überall abmelden** (log out everywhere).
@@ -91,6 +107,10 @@ The top right shows whether the bot is **Online** or **Offline**. The account me
 ## Dashboard access (area permissions)
 
 Who may open the dashboard is configured under **Dashboard-Zugriff** (main server only, server owners and administrators only). The rules are stored in `config.yml` under `dashboard.access` and take effect immediately.
+
+![Dashboard access with per-role area permissions](images/dashboard/dashboard-zugriff.webp)
+
+*Sample data: Dashboard access with per-role area permissions*
 
 ### Without role rules (default)
 

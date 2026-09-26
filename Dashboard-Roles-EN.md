@@ -42,6 +42,10 @@ All roles are listed from top (highest position) to bottom. For each role you se
 - A **lock** if the role is above your or Grumpy's highest role – view only.
 - Buttons for **members**, **position** (enter a number, **Verschieben** – move), **edit** (pencil) and **delete** (bin) – each only if you may perform the action.
 
+![Role list with team-permission and dashboard-access badges](images/dashboard/rollen.webp)
+
+*Sample data: Role list with team-permission and dashboard-access badges*
+
 Above the list: "Höhere Position = mehr Gewicht … Grumpy steht auf *N*." (higher position = more weight: whoever has a higher role can manage members with lower roles; Grumpy is at *N*).
 
 ## Creating a role
@@ -62,6 +66,10 @@ Above the list: "Höhere Position = mehr Gewicht … Grumpy steht auf *N*." (hig
 ## Editing a role
 
 The pencil lets you change name, colour, display, mentionability, permissions and – from server boost level 2 – a **Symbol (Emoji)** next to the name ("Rollen-Symbole gibt es erst ab Server-Boost-Stufe 2."). The rules above apply; nothing is saved if nothing changed.
+
+![“Rolle bearbeiten” dialog with permission groups](images/dashboard/rollen-bearbeiten.webp)
+
+*Sample data: “Rolle bearbeiten” dialog with permission groups*
 
 ## Moving a role
 

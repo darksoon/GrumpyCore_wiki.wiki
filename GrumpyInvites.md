@@ -43,6 +43,10 @@ Beitritte über den **Vanity-Link** (eigene Server-URL) werden erkannt, aber kei
 2. Unter **Mitglieder & Moderation → Einladungen** siehst du die Rangliste (Echt, Bonus, Gesamt) und kannst Bonus-Einladungen vergeben (positiv = gutschreiben, negativ = abziehen, max. ±10 000). Dir selbst kannst du dort keinen positiven Bonus gutschreiben (außer als Serverinhaber).
 3. Neu eingetragene Belohnungsrollen müssen unter deiner höchsten Rolle liegen und dürfen keine Team-Rechte haben (außer du bist Administrator) – sonst wird nicht gespeichert.
 
+![Einladungs-Rangliste mit echten und Bonus-Einladungen](images/dashboard/einladungen.webp)
+
+*Beispieldaten: Einladungs-Rangliste mit echten und Bonus-Einladungen*
+
 ### Per Befehl
 
 1. `configs/modules/invites.yml` bearbeiten.

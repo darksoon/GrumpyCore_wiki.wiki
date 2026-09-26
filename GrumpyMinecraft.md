@@ -40,6 +40,10 @@ Alle Meldungen eines Ausfalls landen in **einer** Discord-Nachricht, die fortlau
 4. Bot neu starten, damit neue Server in der Auswahl von `/mc status` auftauchen und geänderte Intervalle greifen.
 5. Ankündigungs- und Live-Status-Kanal per Befehl setzen (siehe unten).
 
+![Minecraft-Seite mit Serverstatus, Spielern und Power-Knöpfen](images/dashboard/minecraft.webp)
+
+*Beispieldaten: Minecraft-Seite mit Serverstatus, Spielern und Power-Knöpfen*
+
 Die Seite **Verwalten → Minecraft** zeigt Status, Spieler, MOTD und Server-Icons. Details: [Minecraft im Dashboard](Dashboard-Minecraft).
 
 ### Per Befehl

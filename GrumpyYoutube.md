@@ -33,6 +33,10 @@ Du brauchst die **Kanal-ID** (beginnt mit `UC`, 24 Zeichen). Du findest sie auf 
 2. „YouTube-Kanal-ID (UC…) oder Kanal-Link“ eintragen (ein Link `youtube.com/channel/UC…` wird akzeptiert), optional „Anzeigename“, Zielkanal und Ping-Rolle wählen.
 3. Bestehende Einträge kannst du dort ändern (Kanal, Ping-Rolle, Anzeigename) oder entfernen.
 
+![Feeds für RSS, YouTube und Twitch](images/dashboard/feeds.webp)
+
+*Beispieldaten: Feeds für RSS, YouTube und Twitch*
+
 Das Dashboard prüft Kanalrechte (Grumpy und du müssen dort schreiben dürfen) und ob du die Ping-Rolle selbst erwähnen dürftest – beim Bearbeiten auch die bereits eingetragene, wenn du sie nicht änderst.
 
 ### Per Befehl

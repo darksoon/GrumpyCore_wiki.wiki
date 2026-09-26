@@ -23,6 +23,10 @@ Tip: create a dedicated category "📊 Stats" with locked voice channels (nobody
 
 **Content & automations → Server counters → Attach counter**: choose a "voice or text channel", select "what is counted" and optionally adjust the template. Templates can be changed later; changes apply on the next run.
 
+![Server counters for members and Minecraft players](images/dashboard/zaehler.webp)
+
+*Sample data: Server counters for members and Minecraft players*
+
 Counters rename channels. That is why attaching, changing and removing a counter in the dashboard requires "Manage Channels" yourself (when attaching, also in the chosen channel), in addition to the **Counters: Edit** area. Without it you see "Zähler benennen Kanäle um — dafür brauchst du „Kanäle verwalten“." (counters rename channels – you need Manage Channels).
 
 ### With commands

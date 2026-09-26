@@ -27,6 +27,10 @@ Mitglieder reichen Vorschläge per Slash-Befehl ein, die Community stimmt mit Re
 3. Lege bei **Team-Rollen** fest, wer außer „Server verwalten“ den Status ändern darf.
 4. Speichern – die Änderung wirkt sofort.
 
+![Vorschläge mit Status und Notizen](images/dashboard/vorschlaege.webp)
+
+*Beispieldaten: Vorschläge mit Status und Notizen*
+
 Eingereichte Vorschläge verwaltest du unter **Mitglieder & Moderation → Vorschläge**: nach Status filtern, Status ändern, Notiz mitgeben. Der Autor wird genauso benachrichtigt wie beim Befehl.
 
 ### Per Befehl

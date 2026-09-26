@@ -23,6 +23,10 @@ One card per server:
 | MOTD | message of the day |
 | Player list | the names the server includes in its status |
 
+![Minecraft page with server status, players and power buttons](images/dashboard/minecraft.webp)
+
+*Sample data: Minecraft page with server status, players and power buttons*
+
 If a server does not respond, the card says "Der Server antwortet gerade nicht." (not responding). With no servers configured: "Keine Server konfiguriert (Minecraft-Modul)."
 
 > **"Startet" and "Fährt herunter"** (starting/stopping) are only available with a Pelican connection. Without a panel key Grumpy only knows online/offline (via server list ping).

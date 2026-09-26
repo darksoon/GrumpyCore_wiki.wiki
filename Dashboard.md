@@ -39,6 +39,10 @@ Die Oberfläche wird bei `npm run build` mitgebaut. Ist sie nicht gebaut, antwor
 2. Discord fragt nach den Berechtigungen `identify` und `guilds` (dein Name/Avatar und deine Serverliste). Grumpy speichert keinen Discord-Token.
 3. Nach der Anmeldung bleibst du bis zu **7 Tage** angemeldet – nutzt du das Dashboard **3 Tage** lang nicht, endet die Sitzung früher. Abmelden geht oben rechts über dein Konto-Menü → **Abmelden**; **Überall abmelden** beendet alle deine Sitzungen auf allen Geräten.
 
+![Anmeldeseite des Grumpy-Dashboards mit „Mit Discord anmelden“](images/dashboard/login.webp)
+
+*Beispieldaten: Anmeldeseite des Grumpy-Dashboards mit „Mit Discord anmelden“*
+
 Anmelden kann sich nur, wer mindestens einen Server mit Grumpy teilt (bei gesetztem `dashboard.allowedGuildIds`: einen der erlaubten). Pro Person gibt es höchstens **5** gleichzeitige Sitzungen; eine sechste Anmeldung beendet die am längsten unbenutzte.
 
 Meldungen beim Login:
@@ -53,6 +57,10 @@ Meldungen beim Login:
 ## Server auswählen
 
 Unter **Server auswählen** siehst du alle Server, auf denen Grumpy ist **und** du Dashboard-Zugriff hast (bei gesetztem `dashboard.allowedGuildIds` nur diese Server). Der Server aus `guildId` in der `config.yml` trägt das Abzeichen **Hauptserver**.
+
+![Server-Auswahl mit Hauptserver und weiterem Server](images/dashboard/server-auswahl.webp)
+
+*Beispieldaten: Server-Auswahl mit Hauptserver und weiterem Server*
 
 Oben in der Seitenleiste wechselst du jederzeit über **Server wechseln** zu einem anderen Server.
 
@@ -82,6 +90,14 @@ Die Seitenleiste zeigt nur, was du sehen darfst:
 - **Inhalte & Automationen**: Inhalte erstellen, Selbst wählbare Rollen, Befehle & Trigger, Feeds, Server-Zähler
 - **Mitglieder & Moderation**: Mitglieder ([Dashboard: Mitglieder](Dashboard-Member-Profiles)), Rollen ([Dashboard: Rollen](Dashboard-Roles)), Level & XP, Rollen auf Zeit, Einladungen, Sternwand, Vorschläge, Geburtstage, Radio
 
+![Übersicht auf dem Smartphone](images/dashboard/mobil-uebersicht.webp)
+
+*Beispieldaten: Übersicht auf dem Smartphone*
+
+![Aufgeklapptes Menü auf dem Smartphone](images/dashboard/mobil-menue.webp)
+
+*Beispieldaten: Aufgeklapptes Menü auf dem Smartphone*
+
 Ist ein Bereich für dich nur zum Lesen freigegeben, zeigt die Seite den Hinweis „Dieser Bereich ist für dich zum Lesen freigegeben. Änderungen erfordern Bearbeitungsrechte; für manche Aktionen sind zusätzlich Discord-Rechte nötig.“
 
 Oben rechts siehst du, ob der Bot **Online** oder **Offline** ist. Im Konto-Menü dort findest du **Abmelden** und **Überall abmelden**.
@@ -89,6 +105,10 @@ Oben rechts siehst du, ob der Bot **Online** oder **Offline** ist. Im Konto-Men�
 ## Dashboard-Zugriff (Bereichsrechte)
 
 Wer das Dashboard öffnen darf, regelst du unter **Dashboard-Zugriff** (nur Hauptserver, nur Serverinhaber und Administratoren). Die Regeln werden in `config.yml` unter `dashboard.access` gespeichert und gelten sofort.
+
+![Dashboard-Zugriff mit Bereichsrechten je Rolle](images/dashboard/dashboard-zugriff.webp)
+
+*Beispieldaten: Dashboard-Zugriff mit Bereichsrechten je Rolle*
 
 ### Ohne Rollenregeln (Standard)
 

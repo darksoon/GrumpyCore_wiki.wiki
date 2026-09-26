@@ -40,6 +40,10 @@ All announcements of one outage go into **one** Discord message that is edited a
 4. Restart the bot so new servers appear in the `/mc status` choices and changed intervals take effect.
 5. Set the announcement and live status channels by command (see below).
 
+![Minecraft page with server status, players and power buttons](images/dashboard/minecraft.webp)
+
+*Sample data: Minecraft page with server status, players and power buttons*
+
 The page **Verwalten → Minecraft** shows status, players, MOTD and server icons. Details: [Minecraft in the dashboard](Dashboard-Minecraft-EN).
 
 ### Via command

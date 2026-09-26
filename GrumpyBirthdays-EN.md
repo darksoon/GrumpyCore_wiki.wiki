@@ -28,6 +28,10 @@ Members save their birthday. On the day itself Grumpy posts a congratulation and
 3. Optionally choose the **Geburtstagsrolle** (birthday role; empty = no role).
 4. Adjust **Glückwunsch-Text** (message text) and save.
 
+![Birthday list, next one first](images/dashboard/geburtstage.webp)
+
+*Sample data: Birthday list, next one first*
+
 Under **Mitglieder & Moderation → Geburtstage** you see all saved birthdays, sorted by the next one ("today 🎂", "tomorrow", "in N days"). With "Manage Server" you can delete entries there.
 
 ### Via command

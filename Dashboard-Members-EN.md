@@ -48,6 +48,18 @@ Every action ends up in the [audit log](Dashboard-Audit-Log-EN) and – for mode
 
 "Alle Tickets, die du sehen darfst …" (all tickets you may see – with the form answers on opening, the rating at the end and the stored conversation)
 
+![Ticket list with status, rating and ticket panels](images/dashboard/tickets.webp)
+
+*Sample data: Ticket list with status, rating and ticket panels*
+
+![Open ticket with actions and form answers](images/dashboard/ticket-offen-aktionen.webp)
+
+*Sample data: Open ticket with actions and form answers*
+
+![Closed ticket with rating and embedded transcript](images/dashboard/ticket-transkript.webp)
+
+*Sample data: Closed ticket with rating and embedded transcript*
+
 - Filter **Alle / Offen / Geschlossen** (all / open / closed) and search by "#number, name, ID or close reason".
 - The detail view shows **Ersteller** (creator), **Kategorie** (category), **Status**, **Erstellt** (created), **Geschlossen** (closed), **Übernommen von** (claimed by), **Schließgrund** (close reason), **Bewertung** (rating), **Formular-Antworten** (form answers) and the **Transkript** (transcript).
 - You only see tickets whose ticket channel or transcript channel you can see in Discord. Administrators see all.
@@ -67,6 +79,14 @@ Module: [Tickets](GrumpyTickets-EN).
 
 "Jede Verwarnung, jeder Timeout, Kick und Bann mit Grund und Moderator …" (every warning, timeout, kick and ban with reason and moderator; search for a person to see their history, or run an action directly)
 
+![Case history with warnings, timeouts, kicks and bans](images/dashboard/faelle.webp)
+
+*Sample data: Case history with warnings, timeouts, kicks and bans*
+
+![“Moderationsaktion ausführen” dialog with a timeout](images/dashboard/faelle-aktion.webp)
+
+*Sample data: “Moderationsaktion ausführen” dialog with a timeout*
+
 - Search by username or Discord ID, filter by type (**Verwarnung** warning, **Timeout**, **Kick**, **Bann** ban, **Entbannung** unban, **Timeout beendet** timeout ended, **Verwarnung aufgehoben** warning revoked) and by active/inactive.
 - Every case has an ID like `P-42`. Inactive cases are marked "(inaktiv)", time-limited ones "bis *date*" (until).
 - **Aufheben** (revoke) on a warning is the same as `/mod unwarn` and requires "Moderate Members". Without it the page says you can view the cases but need "Moderate Members" to revoke warnings.
@@ -78,6 +98,10 @@ Module: [Moderation](GrumpyMod-EN).
 ### Giveaways
 
 "Laufende und vergangene Verlosungen …" (running and past giveaways; you can end one early or draw new winners for an ended one)
+
+![Giveaways: new giveaway, running and ended ones](images/dashboard/verlosungen.webp)
+
+*Sample data: Giveaways: new giveaway, running and ended ones*
 
 - Lists **Laufend** (running) and **Beendet** (ended, the last 50) with prize, channel, number of winners, entries, end time and "Gestartet von" (started by).
 - **Neue Verlosung** (new giveaway): channel, **Preis** (prize), **Anzahl Gewinner** (1–20 winners), **Ende** (end), optionally **Nur mit Rolle** (role required).
@@ -93,6 +117,10 @@ Module: [Giveaways](GrumpyGiveaways-EN).
 
 "Wer wie viel XP gesammelt hat …" (who collected how much XP, adjust XP by hand, start a server-wide XP boost and define which role is granted from which level)
 
+![Level & XP: leaderboard, XP adjustment, XP boost and reward roles](images/dashboard/leveling-rangliste.webp)
+
+*Sample data: Level & XP: leaderboard, XP adjustment, XP boost and reward roles*
+
 - **Leaderboard** with time range **Gesamt** (all time), **Woche** (week) or **Monat** (month) and member search.
 - **XP anpassen** (adjust XP): **Hinzufügen** (give), **Abziehen** (take), **Setzen auf** (set to) or **Zurücksetzen** (reset) – like `/xp give|take|set|reset`. If someone levels up that way, they get the level-up message and the reward roles due; if they drop, they lose reward roles they no longer earn. Afterwards you see the new total and the level change. The dashboard refuses **Hinzufügen** (give) and **Setzen auf** (set to) for your own account ("Dein eigenes Konto kannst du hier nicht begünstigen – das muss jemand anderes tun." – you can't favour your own account, someone else has to do it), unless you are the server owner.
 - **XP-Boost**: **Faktor (0,1–10)** (multiplier) and duration, **Boost starten** / **Boost beenden** – like `/xp boost` and `/xp boost-stop`. The boost multiplies the XP of **all** members (messages and voice) for a limited time and is multiplied with channel and role factors; channels with factor 0 stay at 0. Only one boost runs at a time – a new one replaces the old. Example: factor 2 turns a message worth 20 XP into 40 XP.
@@ -104,6 +132,10 @@ Module: [Levels & XP](GrumpyLeveling-EN).
 
 "Rollen, die nach einer festen Zeit automatisch wieder entfernt werden …" (roles removed automatically after a fixed time, e.g. "event winner" for 7 days; same person and same role extends the duration; same rules as /temprole)
 
+![Temporary roles with expiry date](images/dashboard/temp-rollen.webp)
+
+*Sample data: Temporary roles with expiry date*
+
 - List of all active temporary roles with member, role, **Läuft ab** (expires) and reason.
 - **Rolle vergeben / verlängern** (grant / extend): member, role, duration, reason. Granting the same role again extends it.
 - **Entziehen** (revoke) removes the role immediately.
@@ -114,6 +146,10 @@ Module: [Temporary roles](GrumpyTempRoles-EN).
 
 "Wer wie viele Mitglieder eingeladen hat …" (who invited how many members; "Echt" (real) only counts invitees who are still there and don't have a suspiciously new account; "Bonus" are points granted by hand)
 
+![Invite leaderboard with real and bonus invites](images/dashboard/einladungen.webp)
+
+*Sample data: Invite leaderboard with real and bonus invites*
+
 - Leaderboard (top 100) with **Echt** (real), **Bonus** and **Gesamt** (total).
 - **Bonus-Einladungen vergeben** (grant bonus invites): positive = credit, negative = deduct (max. ±10,000). The bonus counts like real invites – including invite reward roles – like `/invites bonus`. You cannot give yourself a positive bonus here (except as the server owner).
 
@@ -122,6 +158,10 @@ Module: [Invites](GrumpyInvites-EN).
 ### Sternwand (starboard)
 
 "Nachrichten mit genug ⭐-Reaktionen landen automatisch auf der Sternwand …" (messages with enough ⭐ reactions land on the starboard automatically; here you see the most popular and can block entries permanently)
+
+![Starboard with statistics and entries](images/dashboard/sternwand.webp)
+
+*Sample data: Starboard with statistics and entries*
 
 - Time range **Gesamt** (all time), **30 Tage** or **7 Tage**, key figures (entries, stars, top author) and the top 50 with an **Öffnen** (open) link.
 - **Entfernen** (remove): the entry is blocked permanently and the starboard message deleted. New stars will not re-post it – like `/starboard remove`.
@@ -132,6 +172,10 @@ Module: [Starboard](GrumpyStarboard-EN).
 
 "Vorschläge aus der Community sichten und beantworten …" (review and answer community suggestions; on a status change the suggestion message is updated and the author notified by DM)
 
+![Suggestions with status and notes](images/dashboard/vorschlaege.webp)
+
+*Sample data: Suggestions with status and notes*
+
 - Filter by status: **Offen** (pending), **Angenommen** (approved), **Abgelehnt** (denied), **In Arbeit** (in progress), **Umgesetzt** (implemented).
 - **Status ändern** (change status) with optional note – like `/suggestion status`.
 
@@ -141,11 +185,19 @@ Module: [Suggestions](GrumpySuggestions-EN).
 
 "Alle per /birthday eingetragenen Geburtstage, der nächste zuerst …" (all birthdays entered via /birthday, the next one first; on the day Grumpy congratulates in the configured channel), with "heute" (today), "morgen" (tomorrow) or "in N Tagen" (in N days). **Entfernen** (remove) deletes a member's entry.
 
+![Birthday list, next one first](images/dashboard/geburtstage.webp)
+
+*Sample data: Birthday list, next one first*
+
 Module: [Birthdays](GrumpyBirthdays-EN).
 
 ### Radio
 
 "Was gerade läuft, Sender wechseln, das Dauerradio einrichten und eigene Sender hinzufügen." (what's playing, switch station, set up the permanent radio and add your own stations)
+
+![Radio: current station, permanent radio and station list](images/dashboard/radio.webp)
+
+*Sample data: Radio: current station, permanent radio and station list*
 
 - **Läuft gerade** (now playing): station, channel, listener count, state (playing, paused, "paused (nobody listening)", buffering, waiting) and whether it is the **Dauerradio** (permanent radio) or "Gestartet per /radio" (started via /radio).
 - **Sender wechseln** (switch station) for the current playback. Since 2.2.1 Grumpy checks the new station first (address, safety check, response, audio). If it is not reachable, the current station keeps playing and you see e.g. "… ist gerade nicht erreichbar: die Stream-Adresse existiert nicht mehr (Sender eingestellt oder umgezogen?). Der bisherige Sender läuft weiter." (not reachable: the stream address no longer exists; the current station keeps playing) – then fix the URL under **Sender** (stations) or delete the station.
@@ -156,6 +208,10 @@ Module: [Birthdays](GrumpyBirthdays-EN).
 #### Custom stations
 
 The **Sender** (stations) box: "Diese Sender stehen bei /radio start, beim Dauerradio und beim Senderwechsel zur Auswahl …" (these stations are available in /radio start, the permanent radio and the station switch; new stations are available everywhere immediately).
+
+![Editing a station with a successful “Stream testen” (test stream)](images/dashboard/radio-sender-test.webp)
+
+*Sample data: Editing a station with a successful “Stream testen” (test stream)*
 
 - The list shows every station with name, short ID, description and colour. **Standard** marks the bundled stations (TechnoBase.FM, HardBase.FM, HouseTime.FM, TranceBase.FM), **Dauerradio** the station the permanent radio plays.
 - **Sender hinzufügen** (add station) / the pencil icon opens the form:

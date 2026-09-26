@@ -88,6 +88,10 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 | [Members](Dashboard-Member-Profiles-EN) | Member list with search and profile (level, invites, cases, tickets, temporary roles, birthday) | “Mitglieder & Moderation → Mitglieder” | – |
 | [Server backup](Dashboard-Backup-EN) | Export and import the server structure | “Server-Backup” | – |
 
+![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht.webp)
+
+*Sample data: Dashboard overview with quick actions, key figures, trends and recent activity*
+
 ### Minecraft
 
 | Module | Purpose | Dashboard | Key command |

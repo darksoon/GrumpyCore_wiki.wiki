@@ -23,6 +23,10 @@ Build embeds interactively without writing JSON by hand: `/embed build` opens a 
 
 **Content & automations → Create content → Send embed**: pick a channel, fill in title, description, colour, link, author, footer, thumbnail, large image, fields (with "display inline") and timestamp. On the right you see a Discord-style preview; **Send** posts the embed.
 
+![“Inhalte erstellen” → send embed, with preview](images/dashboard/erstellen-embed.webp)
+
+*Sample data: “Inhalte erstellen” → send embed, with preview*
+
 ### With commands
 
 1. Go to the target channel and run `/embed build`.

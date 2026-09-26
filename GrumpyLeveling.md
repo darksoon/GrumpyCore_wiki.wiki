@@ -48,6 +48,10 @@ Der Wert `dm` schickt die Meldung stattdessen per Direktnachricht.
 2. XP-Bereich, Cooldown, Voice-XP und Level-Up-Text einstellen. Die Rang-Karte siehst du dort direkt als Vorschau mit deiner Akzentfarbe.
 3. Unter **Mitglieder & Moderation → Level & XP** Belohnungsrollen pflegen, XP einzelner Mitglieder anpassen oder einen XP-Boost starten. XP **geben** oder **setzen** auf dein eigenes Konto geht dort nicht (außer als Serverinhaber) – das muss jemand anderes tun, sonst könntest du dir selbst Belohnungsrollen verschaffen.
 
+![Einstellungs-Editor „Level & XP“ mit Rang-Karten-Vorschau und Hilfetexten](images/dashboard/einstellungen-leveling.webp)
+
+*Beispieldaten: Einstellungs-Editor „Level & XP“ mit Rang-Karten-Vorschau und Hilfetexten*
+
 ### Per Befehl
 
 1. `configs/modules/leveling.yml` bearbeiten (wird beim ersten Start mit Standardwerten angelegt).

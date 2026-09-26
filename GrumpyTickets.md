@@ -28,6 +28,10 @@ Privater Support per Ticket-Kanal: Mitglieder wählen im Panel eine Kategorie, f
 3. Speichern – Änderungen wirken sofort.
 4. **Verwalten → Tickets → Ticket-Panels → Neu posten**, um das Panel in seinen Kanal zu stellen.
 
+![Ticketliste mit Status, Bewertung und Ticket-Panels](images/dashboard/tickets.webp)
+
+*Beispieldaten: Ticketliste mit Status, Bewertung und Ticket-Panels*
+
 ### Per Befehl
 
 1. `configs/modules/tickets.yml` bearbeiten (wird beim ersten Start mit einem Beispiel-Panel `support` angelegt).

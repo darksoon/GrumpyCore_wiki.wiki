@@ -26,6 +26,10 @@ Die Ablaufprüfung läuft alle 30 Sekunden. Verlosungen, die während eines Neus
 
 **Verwalten → Verlosungen** zeigt laufende und beendete Verlosungen mit Teilnehmerzahl, Ende und wer sie gestartet hat.
 
+![Verlosungen: neue Verlosung, laufende und beendete](images/dashboard/verlosungen.webp)
+
+*Beispieldaten: Verlosungen: neue Verlosung, laufende und beendete*
+
 - **Neue Verlosung:** Kanal, **Preis**, **Anzahl Gewinner** (1–20), **Ende** (Datum/Uhrzeit) und optional **Nur mit Rolle** ausfüllen, erstellen.
 - **Jetzt beenden:** zieht sofort die Gewinner.
 - **Neu auslosen:** bei beendeten Verlosungen, zieht neue Gewinner.

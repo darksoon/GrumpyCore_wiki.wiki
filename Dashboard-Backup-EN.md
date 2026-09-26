@@ -38,6 +38,10 @@ Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN). Since 
 4. Tick "Ich habe die Vorschau geprüft. Grumpy darf die angezeigten Rollen, Kanäle und Bot-Zuordnungen erstellen oder ändern." (I have checked the preview …).
 5. **Import ausführen** (run import). At the end you see what was created, changed and skipped, and any errors.
 
+![Server backup with import preview](images/dashboard/server-backup.webp)
+
+*Sample data: Server backup with import preview*
+
 ### How Grumpy matches entries
 
 - **Same server:** matching by ID – ideal for restoring an older state.

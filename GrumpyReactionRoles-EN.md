@@ -34,6 +34,10 @@ Each group holds up to **25 roles**. Per group you can also set:
 4. **Add role**: role, label, emoji, description (select menu only), button colour (blue, grey, green, red). Groups and roles can be reordered with "up/down".
 5. Click **Post**. After changes the dashboard shows "Update" – the existing message is then edited.
 
+![Self-assignable roles: panel with a button group and a select-menu group](images/dashboard/reaction-roles.webp)
+
+*Sample data: Self-assignable roles: panel with a button group and a select-menu group*
+
 ### Via commands
 
 1. `/reactionrole panel create channel:#roles title:"Pick your roles"`

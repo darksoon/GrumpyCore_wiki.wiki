@@ -24,6 +24,10 @@ Im Unterschied zu [Eigenen Befehlen](GrumpyCommands) muss niemand etwas eintippe
 
 **Inhalte & Automationen → Befehle & Trigger → Text-Trigger → Neuer Trigger**: Stichwort, „Auslösen bei“ (genau diesem Text / Text enthält Stichwort), Antwort-Art (Text oder Embed) und Antwort. Das Dashboard zeigt „x von 50 Triggern“.
 
+![Eigene Befehle mit Text-, Embed- und Rollen-Befehl](images/dashboard/befehle-trigger.webp)
+
+*Beispieldaten: Eigene Befehle mit Text-, Embed- und Rollen-Befehl*
+
 ### Per Befehl
 
 ```

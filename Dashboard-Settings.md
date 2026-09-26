@@ -18,6 +18,10 @@ Benötigte Bereiche: **Module und Einstellungen** für die Modul-Schalter, **Kan
 
 Unter **Module** siehst du jedes Modul als Kachel mit Name, Kurzbeschreibung und Schalter.
 
+![Modul-Kacheln mit Schaltern und Links zu den Einstellungen](images/dashboard/module.webp)
+
+*Beispieldaten: Modul-Kacheln mit Schaltern und Links zu den Einstellungen*
+
 - Oben: „x von y eingeschaltet“, Suche (**Module suchen …**) und Filter **Alle / Ein / Aus**.
 - Der Schalter setzt `addons.<modul>` in `config.yml`.
 - **Einstellungen** auf der Kachel öffnet den Editor – nur bei Modulen mit eigener YAML-Datei.
@@ -48,6 +52,10 @@ Diese Module haben einen Einstellungs-Editor:
 | Einladungen | `invites.yml` | Einladungen | [Einladungen](GrumpyInvites) |
 | Minecraft | `minecraft.yml` | nur Administratoren | [Minecraft](GrumpyMinecraft) |
 
+![Einstellungs-Editor „Level & XP“ mit Rang-Karten-Vorschau und Hilfetexten](images/dashboard/einstellungen-leveling.webp)
+
+*Beispieldaten: Einstellungs-Editor „Level & XP“ mit Rang-Karten-Vorschau und Hilfetexten*
+
 Alle anderen Module speichern ihre Daten in der Datenbank und werden über Befehle bzw. die Bereiche unter [Inhalte & Automationen](Dashboard-Content) und [Mitglieder & Moderation](Dashboard-Members) gepflegt.
 
 ### So funktioniert der Editor
@@ -58,6 +66,10 @@ Alle anderen Module speichern ihre Daten in der Datenbank und werden über Befeh
 - Farben haben einen Farbwähler, freie Strukturen ein JSON-Feld (mit Prüfung „Ungültiges JSON“).
 - Hast du ungespeicherte Änderungen, erscheint unten die Leiste „Du hast ungespeicherte Änderungen.“ mit **Verwerfen** und **Speichern**.
 
+![Einstellungs-Editor „Willkommen“ mit aufklappbaren Gruppen](images/dashboard/einstellungen-welcome.webp)
+
+*Beispieldaten: Einstellungs-Editor „Willkommen“ mit aufklappbaren Gruppen*
+
 ### Live-Vorschau
 
 | Wo | Vorschau |
@@ -65,6 +77,14 @@ Alle anderen Module speichern ihre Daten in der Datenbank und werden über Befeh
 | Embed-Gruppen (z. B. Begrüßungs-Embed, Ticket-Willkommen) | Discord-ähnliche Embed-Vorschau direkt im Browser |
 | Banner-Gruppen (Willkommen/Abschied) | Vom Server gerendertes PNG-Banner mit den **noch nicht gespeicherten** Werten |
 | Level & XP | „Vorschau Rank-Karte (mit deinen XP)“ mit der gewählten Akzentfarbe |
+
+![Embed-Gruppe der Begrüßung mit Live-Vorschau](images/dashboard/einstellungen-welcome-embed.webp)
+
+*Beispieldaten: Embed-Gruppe der Begrüßung mit Live-Vorschau*
+
+![Banner-Gruppe der Begrüßung mit serverseitig gerenderter Vorschau](images/dashboard/einstellungen-welcome-banner.webp)
+
+*Beispieldaten: Banner-Gruppe der Begrüßung mit serverseitig gerenderter Vorschau*
 
 Ein Hintergrundbild für das Banner lädt die Vorschau nur von öffentlichen `http(s)`-Adressen. Sonst erscheint „Hintergrundbild ignoriert: nur öffentliche http(s)-Adressen werden geladen.“ Die Vorschauen sind auf 20 Aufrufe pro Minute begrenzt.
 
@@ -99,6 +119,10 @@ Bereits gepostete Panels (Verifizierung, Tickets, Hilfe) werden durch eine Einst
 ## Kanäle & Rollen
 
 Die Seite **Kanäle & Rollen** („Die Grundeinstellungen, auf die mehrere Module zurückgreifen: z. B. Log-, Willkommens- und Radio-Kanal sowie Team- und Verifizierungsrollen. Gilt für den ganzen Bot.“) bearbeitet die Blöcke `channels:` und `roles:` der `config.yml`.
+
+![Seite „Kanäle & Rollen“ mit Kanal- und Rollenzuordnungen](images/dashboard/kanaele-rollen.webp)
+
+*Beispieldaten: Seite „Kanäle & Rollen“ mit Kanal- und Rollenzuordnungen*
 
 **Kanäle:** `welcome`, `verify`, `mod-log`, `alert`, `staff`, `support`, `ticket-log`, `news`, `voice-lobby`, `help`, `radio`, `suggestions`, `starboard`, `levelup`. Bei `levelup` gibt es zusätzlich **DM (Direktnachricht)**.
 

@@ -21,9 +21,17 @@ The page exists on **every** server; data is kept separate per server.
 - Sorted by display name, 50 per page.
 - If the search finds nobody: "Niemand gefunden. Tipp: …" (nobody found; tip: the search finds display and user names from two letters on, or a complete ID).
 
+![Member list with highest role and join date](images/dashboard/mitglieder.webp)
+
+*Sample data: Member list with highest role and join date*
+
 ## The profile
 
 Clicking a person – in the list or on a name anywhere in the dashboard – opens the profile. **Zurück zur Liste** (back to the list) returns.
+
+![Member profile with roles, level, invites, cases and tickets](images/dashboard/mitgliederprofil.webp)
+
+*Sample data: Member profile with roles, level, invites, cases and tickets*
 
 ### Header
 

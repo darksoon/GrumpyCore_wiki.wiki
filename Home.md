@@ -88,6 +88,10 @@ Alle Befehle auf einen Blick: [Befehlsübersicht](Command-Reference). Wenn etwas
 | [Mitglieder](Dashboard-Member-Profiles) | Mitgliederliste mit Suche und Profil (Level, Einladungen, Fälle, Tickets, Rollen auf Zeit, Geburtstag) | Mitglieder & Moderation → Mitglieder | – |
 | [Server-Backup](Dashboard-Backup) | Serverstruktur exportieren und importieren | Server-Backup | – |
 
+![Dashboard-Übersicht mit Schnellzugriffen, Kennzahlen, Entwicklung und letzter Aktivität](images/dashboard/uebersicht.webp)
+
+*Beispieldaten: Dashboard-Übersicht mit Schnellzugriffen, Kennzahlen, Entwicklung und letzter Aktivität*
+
 ### Minecraft
 
 | Modul | Zweck | Dashboard | Wichtigster Befehl |

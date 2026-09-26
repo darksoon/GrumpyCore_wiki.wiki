@@ -23,6 +23,10 @@ Embeds interaktiv bauen, ohne JSON von Hand zu schreiben: `/embed build` öffnet
 
 **Inhalte & Automationen → Inhalte erstellen → Embed senden**: Kanal wählen, Titel, Beschreibung, Farbe, Link, Autor, Footer, Vorschaubild, großes Bild, Felder (mit „Nebeneinander anzeigen“) und Zeitstempel ausfüllen. Rechts siehst du eine Vorschau im Discord-Look; **Senden** postet das Embed.
 
+![„Inhalte erstellen“ → Embed senden, mit Vorschau](images/dashboard/erstellen-embed.webp)
+
+*Beispieldaten: „Inhalte erstellen“ → Embed senden, mit Vorschau*
+
 ### Per Befehl
 
 1. In den Zielkanal gehen und `/embed build` ausführen.

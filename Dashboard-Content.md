@@ -28,6 +28,10 @@ Die Menügruppe **Inhalte & Automationen** bündelt alles, was Grumpy postet ode
 
 Baue ein Embed mit **Titel**, **Beschreibung**, **Farbe**, **Titel-Link**, **Bild-URL**, **Vorschaubild-URL**, **Fußzeile**, **Autor**, **Felder** (Name, Wert, „nebeneinander“) und **Zeitstempel anzeigen**. Rechts siehst du eine Vorschau. **Senden** postet es in den gewählten Kanal. Es gelten dieselben Prüfungen wie bei `/embed` ([Embed-Builder](GrumpyEmbed)).
 
+![„Inhalte erstellen“ → Embed senden, mit Vorschau](images/dashboard/erstellen-embed.webp)
+
+*Beispieldaten: „Inhalte erstellen“ → Embed senden, mit Vorschau*
+
 ### Ankündigungen
 
 **Neue Ankündigung**: Kanal, Text (bis 1800 Zeichen), optionale Ping-Rolle, Zeitpunkt und **Wiederholung** (einmalig, täglich, wöchentlich, monatlich). Geplante Ankündigungen kannst du bearbeiten oder **Abbrechen**. Siehe [Ankündigungen](GrumpyAnnouncements).
@@ -46,6 +50,10 @@ Baue ein Embed mit **Titel**, **Beschreibung**, **Farbe**, **Titel-Link**, **Bil
 
 „Mitglieder wählen ihre Rollen über Schaltflächen oder Auswahlmenüs selbst.“
 
+![Selbst wählbare Rollen: Panel mit Button- und Auswahlmenü-Gruppe](images/dashboard/reaction-roles.webp)
+
+*Beispieldaten: Selbst wählbare Rollen: Panel mit Button- und Auswahlmenü-Gruppe*
+
 1. **Neues Panel**: Kanal, Titel, Beschreibung, Farbe.
 2. **Gruppe hinzufügen**: Darstellung **Buttons** oder **Auswahlmenü**, Überschrift, **Max. Auswahl (0 = unbegrenzt)**, **Pflicht-Rolle** (nur wer sie hat, darf wählen), Platzhalter im Menü.
 3. **Rolle hinzufügen**: Rolle, Beschriftung, Emoji, Beschreibung (nur Auswahlmenü), Button-Farbe (Blau, Grau, Grün, Rot).
@@ -57,6 +65,10 @@ Bearbeiten braucht „Rollen verwalten“. Ohne dieses Recht kannst du die Panel
 ## Befehle & Trigger
 
 „Eigene /cmd-Befehle und automatische Antworten auf Stichwörter.“
+
+![Eigene Befehle mit Text-, Embed- und Rollen-Befehl](images/dashboard/befehle-trigger.webp)
+
+*Beispieldaten: Eigene Befehle mit Text-, Embed- und Rollen-Befehl*
 
 ### Reiter „Eigene Befehle“
 
@@ -80,6 +92,10 @@ Bearbeiten braucht „Rollen verwalten“. Ohne dieses Recht kannst du die Panel
 
 „Neue Beiträge, Videos und Livestreams automatisch posten.“
 
+![Feeds für RSS, YouTube und Twitch](images/dashboard/feeds.webp)
+
+*Beispieldaten: Feeds für RSS, YouTube und Twitch*
+
 | Art | Eingabe |
 |---|---|
 | RSS / Atom | Feed-URL, Kanal, Ping-Rolle |
@@ -95,6 +111,10 @@ Für Twitch müssen `twitchClientId` und `twitchClientSecret` in der [Konfigurat
 ## Server-Zähler
 
 „Kanalnamen als Live-Zähler (z. B. Mitglieder oder Minecraft-Spieler). Aktualisierung alle 10 Minuten.“
+
+![Server-Zähler für Mitglieder und Minecraft-Spieler](images/dashboard/zaehler.webp)
+
+*Beispieldaten: Server-Zähler für Mitglieder und Minecraft-Spieler*
 
 **Zähler anhängen**: einen Sprach- oder Textkanal wählen, dann **Was wird gezählt?** und die **Vorlage** (`{count}` wird ersetzt, max. 90 Zeichen).
 

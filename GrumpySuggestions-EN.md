@@ -27,6 +27,10 @@ Members submit suggestions via slash command, the community votes with reactions
 3. Use **Team-Rollen** (staff roles) to define who may change the status besides "Manage Server".
 4. Save – the change applies immediately.
 
+![Suggestions with status and notes](images/dashboard/vorschlaege.webp)
+
+*Sample data: Suggestions with status and notes*
+
 Manage submitted suggestions under **Mitglieder & Moderation → Vorschläge**: filter by status, change the status, add a note. The author is notified exactly as with the command.
 
 ### Via command

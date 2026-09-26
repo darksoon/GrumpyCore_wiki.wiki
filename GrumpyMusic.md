@@ -37,6 +37,14 @@ Grumpy kann pro Server nur in **einem** Kanal gleichzeitig spielen.
 2. **Eigene Sender** legst du am einfachsten unter **Mitglieder & Moderation → Radio → Sender** an – mit Formular und **Stream testen** (Details: [Dashboard: Mitglieder & Moderation](Dashboard-Members#eigene-sender)). Neue Sender sind sofort in `/radio start`, `/radio list`, beim Dauerradio und beim Senderwechsel verfügbar.
 3. **Mitglieder & Moderation → Radio**: Sieh, was gerade läuft (Sender, Kanal, Hörer, Zustand), **Sender wechseln** oder das **Dauerradio** mit Sprachkanal und Sender **einrichten & starten** bzw. **abschalten**. Steuern darfst du dort mit „Server verwalten“. Beim **Sender wechseln** prüft Grumpy den neuen Sender vorher (Adresse auflösbar, kein internes Ziel, Server antwortet, es kommt Audio). Ist er nicht erreichbar, läuft der bisherige Sender weiter und du bekommst eine Meldung wie „**TechnoBase.FM** ist gerade nicht erreichbar: die Stream-Adresse existiert nicht mehr (Sender eingestellt oder umgezogen?). Der bisherige Sender läuft weiter.“
 
+![Radio: laufender Sender, Dauerradio und Senderliste](images/dashboard/radio.webp)
+
+*Beispieldaten: Radio: laufender Sender, Dauerradio und Senderliste*
+
+![Sender bearbeiten mit erfolgreichem „Stream testen“](images/dashboard/radio-sender-test.webp)
+
+*Beispieldaten: Sender bearbeiten mit erfolgreichem „Stream testen“*
+
 Ein interaktives Radio *starten* geht nur per `/radio start`, weil Grumpy dafür deinen aktuellen Sprachkanal braucht.
 
 ### Per Befehl

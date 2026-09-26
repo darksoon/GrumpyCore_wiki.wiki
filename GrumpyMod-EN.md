@@ -30,6 +30,10 @@ AutoMod, anti-nuke and the logs only run on the **main server** (`guildId` in `c
 2. **Modules → Moderation:** configure AutoMod filters, escalation, reports and the message log. Changes apply immediately, no restart needed.
 3. **Manage → Case history:** look up a user's cases, lift warnings and run mod actions (warn, timeout, kick, ban, tempban) – with the same permission and hierarchy checks as the slash commands. See [Members & moderation](Dashboard-Members-EN).
 
+![“Moderationsaktion ausführen” dialog with a timeout](images/dashboard/faelle-aktion.webp)
+
+*Sample data: “Moderationsaktion ausführen” dialog with a timeout*
+
 ### Via commands
 
 1. Set channels with `/settings channel` (see [Settings](GrumpySettings-EN)) or directly in `config.yml`.

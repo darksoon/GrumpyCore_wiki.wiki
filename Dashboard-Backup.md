@@ -38,6 +38,10 @@ Das Erstellen wird im [Audit-Log](Dashboard-Audit-Log) vermerkt. Seit 2.1.1 ist 
 4. Häkchen bei „Ich habe die Vorschau geprüft. Grumpy darf die angezeigten Rollen, Kanäle und Bot-Zuordnungen erstellen oder ändern.“ setzen.
 5. **Import ausführen**. Am Ende siehst du, was erstellt, geändert, übersprungen wurde und welche Fehler auftraten.
 
+![Server-Backup mit Import-Vorschau](images/dashboard/server-backup.webp)
+
+*Beispieldaten: Server-Backup mit Import-Vorschau*
+
 ### So ordnet Grumpy zu
 
 - **Derselbe Server:** Zuordnung über die IDs – ideal, um einen alten Stand wiederherzustellen.

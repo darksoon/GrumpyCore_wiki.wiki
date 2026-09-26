@@ -12,6 +12,10 @@ Every change made through the dashboard is logged. That way you always know **wh
 | Mod log channel (`channels.mod-log`) | Embed **"🖥️ Dashboard-Änderung"** with the fields **Von** (by), **Bereich** (area) and **Änderung** (change) |
 | [Overview](Dashboard-Overview-EN) → **Letzte Aktivität** | "*name* hat im Dashboard *target* geändert" |
 
+![“Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet.webp)
+
+*Sample data: “Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes*
+
 The embed only goes to the mod log **of the same server**: changes on another server are stored in the database but don't appear in the main server's mod log (other people read along there). If no valid mod log channel is set, only the embed is skipped – the database entry is still written. The embed pings nobody.
 
 There is no separate audit log menu in the dashboard. Older entries can be found in the mod log channel or directly in the database.

@@ -23,6 +23,10 @@ Pro Server eine Karte:
 | MOTD | Nachricht des Tages |
 | Spielerliste | die Namen, die der Server im Status mitliefert |
 
+![Minecraft-Seite mit Serverstatus, Spielern und Power-Knöpfen](images/dashboard/minecraft.webp)
+
+*Beispieldaten: Minecraft-Seite mit Serverstatus, Spielern und Power-Knöpfen*
+
 Antwortet ein Server nicht, steht dort „Der Server antwortet gerade nicht.“ Ist kein Server eingetragen: „Keine Server konfiguriert (Minecraft-Modul).“
 
 > **„Startet“ und „Fährt herunter“** gibt es nur mit einer Pelican-Verbindung. Ohne Panel-Schlüssel kennt Grumpy nur online/offline (per Server-List-Ping).

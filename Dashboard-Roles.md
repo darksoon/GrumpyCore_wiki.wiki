@@ -42,6 +42,10 @@ Alle Rollen stehen von oben (höchste Position) nach unten. Pro Rolle siehst du:
 - Ein **Schloss**, wenn die Rolle über deiner oder Grumpys höchster Rolle liegt – „nur ansehen“.
 - Knöpfe für **Mitglieder**, **Position** (Zahl eingeben, **Verschieben**), **Bearbeiten** (Stift) und **Löschen** (Papierkorb) – jeweils nur, wenn du die Aktion ausführen darfst.
 
+![Rollenliste mit Hinweisen auf Team-Rechte und Dashboard-Zugriff](images/dashboard/rollen.webp)
+
+*Beispieldaten: Rollenliste mit Hinweisen auf Team-Rechte und Dashboard-Zugriff*
+
 Über der Liste steht: „Höhere Position = mehr Gewicht: Wer eine höhere Rolle hat, kann Mitglieder mit niedrigeren Rollen verwalten. Grumpy steht auf *N*.“
 
 ## Rolle anlegen
@@ -62,6 +66,10 @@ Alle Rollen stehen von oben (höchste Position) nach unten. Pro Rolle siehst du:
 ## Rolle bearbeiten
 
 Über den Stift änderst du Name, Farbe, Anzeige, Erwähnbarkeit, Rechte und – ab Server-Boost-Stufe 2 – ein **Symbol (Emoji)** neben dem Namen („Rollen-Symbole gibt es erst ab Server-Boost-Stufe 2.“). Es gelten die Regeln oben; ohne Änderung wird nichts gespeichert.
+
+![Dialog „Rolle bearbeiten“ mit Rechtegruppen](images/dashboard/rollen-bearbeiten.webp)
+
+*Beispieldaten: Dialog „Rolle bearbeiten“ mit Rechtegruppen*
 
 ## Rolle verschieben
 

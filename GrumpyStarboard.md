@@ -26,6 +26,10 @@ Nachrichten, die genug ⭐-Reaktionen sammeln, landen automatisch als Kopie auf 
 2. **Starboard-Kanal** wählen (oder leer lassen und unter **Kanäle & Rollen** den Kanal `starboard` setzen).
 3. **Benötigte Reaktionen** und ggf. Emoji anpassen, speichern.
 
+![Sternwand mit Statistik und Einträgen](images/dashboard/sternwand.webp)
+
+*Beispieldaten: Sternwand mit Statistik und Einträgen*
+
 Unter **Mitglieder & Moderation → Sternwand** siehst du die meistgesternten Nachrichten (Zeitraum: Gesamt, 30 Tage, 7 Tage), Einträge, Sterne und Top-Autor. Mit „Nachrichten verwalten“ kannst du dort einen Eintrag dauerhaft entfernen.
 
 ### Per Befehl

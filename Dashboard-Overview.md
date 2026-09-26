@@ -17,6 +17,10 @@ Schnellzugriffe, die nur erscheinen, wenn du den jeweiligen Bereich öffnen darf
 | Module einstellen | [Module](Dashboard-Settings) (nur Hauptserver) |
 | Minecraft prüfen | [Minecraft](Dashboard-Minecraft) (auf weiteren Servern statt „Module einstellen“) |
 
+![Dashboard-Übersicht mit Schnellzugriffen, Kennzahlen, Entwicklung und letzter Aktivität](images/dashboard/uebersicht.webp)
+
+*Beispieldaten: Dashboard-Übersicht mit Schnellzugriffen, Kennzahlen, Entwicklung und letzter Aktivität*
+
 ## Kennzahlen
 
 | Kachel | Was sie zeigt |
@@ -37,6 +41,14 @@ Das Diagramm **Entwicklung** zeigt, wie sich dein Server entwickelt:
 - Zeitraum **7**, **14**, **30** oder **90 Tage** (Standard 30)
 - Kacheln **Beitritte (7 Tage)**, **Austritte (7 Tage)**, **Befehle (7 Tage)**, **Nachrichten (7 Tage)** jeweils mit Vergleich zur Vorwoche und Mini-Verlauf
 - „Mitglieder diese Woche“ als Veränderung
+
+![Karte „Entwicklung“ mit Wochenkacheln und 30-Tage-Verlauf](images/dashboard/uebersicht-trends.webp)
+
+*Beispieldaten: Karte „Entwicklung“ mit Wochenkacheln und 30-Tage-Verlauf*
+
+![Kennzahlen und Entwicklung auf dem Smartphone](images/dashboard/mobil-trends.webp)
+
+*Beispieldaten: Kennzahlen und Entwicklung auf dem Smartphone*
 
 ### Woher die Zahlen kommen
 
@@ -66,6 +78,10 @@ Die letzten 20 Ereignisse, neueste zuerst:
 - Tickets geöffnet und geschlossen
 - Verlosungen gestartet und beendet
 - Änderungen im Dashboard („*Name* hat im Dashboard *Bereich* geändert“) – siehe [Audit-Log](Dashboard-Audit-Log)
+
+![„Letzte Aktivität“ mit Tickets, Moderation, Verlosungen und Dashboard-Änderungen](images/dashboard/audit-aktivitaet.webp)
+
+*Beispieldaten: „Letzte Aktivität“ mit Tickets, Moderation, Verlosungen und Dashboard-Änderungen*
 
 Du siehst nur, was du auch sonst sehen dürftest: Mod-Aktionen nur mit Zugriff auf „Moderation und Fälle“, Tickets nur mit „Tickets“, Verlosungen nur mit „Verlosungen“, Dashboard-Änderungen nur als Administrator. Namen werden aufgelöst, Ehemalige sind gekennzeichnet. Ist noch nichts passiert: „Noch keine Aktivität — hier erscheinen neue Tickets, Moderationsaktionen, Verlosungen und Änderungen im Dashboard.“
 

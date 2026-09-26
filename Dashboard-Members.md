@@ -48,6 +48,18 @@ Jede Aktion landet im [Audit-Log](Dashboard-Audit-Log) und – bei Moderationsak
 
 „Alle Tickets, die du sehen darfst — mit den Formularantworten beim Öffnen, der Bewertung am Ende und dem gespeicherten Gesprächsverlauf.“
 
+![Ticketliste mit Status, Bewertung und Ticket-Panels](images/dashboard/tickets.webp)
+
+*Beispieldaten: Ticketliste mit Status, Bewertung und Ticket-Panels*
+
+![Offenes Ticket mit Aktionen und Formularantworten](images/dashboard/ticket-offen-aktionen.webp)
+
+*Beispieldaten: Offenes Ticket mit Aktionen und Formularantworten*
+
+![Geschlossenes Ticket mit Bewertung und eingeblendetem Transkript](images/dashboard/ticket-transkript.webp)
+
+*Beispieldaten: Geschlossenes Ticket mit Bewertung und eingeblendetem Transkript*
+
 - Filter **Alle / Offen / Geschlossen** und Suche nach „#Nummer, Name, ID oder Schließgrund“.
 - Die Detailansicht zeigt **Ersteller**, **Kategorie**, **Status**, **Erstellt**, **Geschlossen**, **Übernommen von**, **Schließgrund**, **Bewertung**, **Formular-Antworten** und das **Transkript**.
 - Du siehst nur Tickets, deren Ticket-Kanal oder Transkript-Kanal du in Discord sehen darfst. Administratoren sehen alle.
@@ -67,6 +79,14 @@ Modul: [Tickets](GrumpyTickets).
 
 „Jede Verwarnung, jeder Timeout, Kick und Bann mit Grund und Moderator. Suche nach einer Person, um ihre Vorgeschichte zu sehen, oder führe direkt eine Aktion aus.“
 
+![Fallhistorie mit Verwarnungen, Timeouts, Kicks und Banns](images/dashboard/faelle.webp)
+
+*Beispieldaten: Fallhistorie mit Verwarnungen, Timeouts, Kicks und Banns*
+
+![Dialog „Moderationsaktion ausführen“ mit Timeout](images/dashboard/faelle-aktion.webp)
+
+*Beispieldaten: Dialog „Moderationsaktion ausführen“ mit Timeout*
+
 - Suche nach Nutzername oder Discord-ID, Filter nach Art (**Verwarnung**, **Timeout**, **Kick**, **Bann**, **Entbannung**, **Timeout beendet**, **Verwarnung aufgehoben**) und nach aktiv/inaktiv.
 - Jeder Fall hat eine ID wie `P-42`. Inaktive Fälle sind mit „(inaktiv)“ markiert, befristete mit „bis *Datum*“.
 - **Aufheben** bei einer Verwarnung entspricht `/mod unwarn` und braucht „Mitglieder moderieren“. Ohne dieses Recht steht dort „Du kannst die Fälle ansehen. Zum Aufheben von Verwarnungen brauchst du „Mitglieder moderieren“.“
@@ -78,6 +98,10 @@ Modul: [Moderation](GrumpyMod).
 ### Verlosungen
 
 „Laufende und vergangene Verlosungen. Du kannst eine Verlosung vorzeitig beenden oder für eine beendete neue Gewinner ziehen.“
+
+![Verlosungen: neue Verlosung, laufende und beendete](images/dashboard/verlosungen.webp)
+
+*Beispieldaten: Verlosungen: neue Verlosung, laufende und beendete*
 
 - Liste **Laufend** und **Beendet** (die letzten 50) mit Preis, Kanal, Gewinnerzahl, Teilnehmern, Ende und „Gestartet von“.
 - **Neue Verlosung**: Kanal, **Preis**, **Anzahl Gewinner** (1–20), **Ende**, optional **Nur mit Rolle**.
@@ -93,6 +117,10 @@ Modul: [Verlosungen](GrumpyGiveaways).
 
 „Wer wie viel XP gesammelt hat, XP von Hand anpassen, einen serverweiten XP-Boost starten und festlegen, welche Rolle es ab welchem Level gibt.“
 
+![Level & XP: Rangliste, XP anpassen, XP-Boost und Belohnungsrollen](images/dashboard/leveling-rangliste.webp)
+
+*Beispieldaten: Level & XP: Rangliste, XP anpassen, XP-Boost und Belohnungsrollen*
+
 - **Rangliste** mit Zeitraum **Gesamt**, **Woche** oder **Monat** und Suche nach Mitgliedern.
 - **XP anpassen**: **Hinzufügen**, **Abziehen**, **Setzen auf** oder **Zurücksetzen** – wie `/xp give|take|set|reset`. Steigt jemand dadurch auf, gibt es die Level-Up-Nachricht und die fälligen Belohnungsrollen; fällt er ab, verliert er Belohnungsrollen, die er nicht mehr verdient. Danach siehst du den neuen Stand und den Level-Wechsel. **Hinzufügen** und **Setzen auf** für dein eigenes Konto lehnt das Dashboard ab („Dein eigenes Konto kannst du hier nicht begünstigen – das muss jemand anderes tun.“), außer du bist Serverinhaber.
 - **XP-Boost**: **Faktor (0,1–10)** und Dauer, **Boost starten** / **Boost beenden** – wie `/xp boost` und `/xp boost-stop`. Der Boost vervielfacht für begrenzte Zeit die XP **aller** Mitglieder (Nachrichten und Sprachkanal) und wird mit Kanal- und Rollen-Faktoren multipliziert; Kanäle mit Faktor 0 bleiben bei 0. Es läuft immer nur ein Boost – ein neuer ersetzt den alten. Beispiel: Faktor 2 macht aus einer Nachricht mit 20 XP 40 XP.
@@ -104,6 +132,10 @@ Modul: [Level & XP](GrumpyLeveling).
 
 „Rollen, die nach einer festen Zeit automatisch wieder entfernt werden (z. B. „Event-Gewinner“ für 7 Tage). Gleiche Person und gleiche Rolle verlängert die Laufzeit. Es gelten dieselben Regeln wie bei /temprole.“
 
+![Rollen auf Zeit mit Ablaufdatum](images/dashboard/temp-rollen.webp)
+
+*Beispieldaten: Rollen auf Zeit mit Ablaufdatum*
+
 - Liste aller aktiven Temp-Rollen mit Mitglied, Rolle, **Läuft ab** und Grund.
 - **Rolle vergeben / verlängern**: Mitglied, Rolle, Dauer, Grund. Vergibst du dieselbe Rolle erneut, wird die Laufzeit verlängert.
 - **Entziehen** nimmt die Rolle sofort weg.
@@ -114,6 +146,10 @@ Modul: [Rollen auf Zeit](GrumpyTempRoles).
 
 „Wer wie viele Mitglieder eingeladen hat. „Echt“ zählt nur Eingeladene, die noch da sind und kein verdächtig neues Konto haben; „Bonus“ sind von Hand vergebene Punkte.“
 
+![Einladungs-Rangliste mit echten und Bonus-Einladungen](images/dashboard/einladungen.webp)
+
+*Beispieldaten: Einladungs-Rangliste mit echten und Bonus-Einladungen*
+
 - Rangliste (Top 100) mit **Echt**, **Bonus** und **Gesamt**.
 - **Bonus-Einladungen vergeben**: positiv = gutschreiben, negativ = abziehen (max. ±10 000). Der Bonus zählt wie echte Einladungen – auch für Einladungs-Belohnungsrollen – wie `/invites bonus`. Dir selbst kannst du hier keinen positiven Bonus geben (außer als Serverinhaber).
 
@@ -122,6 +158,10 @@ Modul: [Einladungen](GrumpyInvites).
 ### Sternwand
 
 „Nachrichten mit genug ⭐-Reaktionen landen automatisch auf der Sternwand. Hier siehst du die beliebtesten und kannst Einträge dauerhaft sperren.“
+
+![Sternwand mit Statistik und Einträgen](images/dashboard/sternwand.webp)
+
+*Beispieldaten: Sternwand mit Statistik und Einträgen*
 
 - Zeitraum **Gesamt**, **30 Tage** oder **7 Tage**, Kennzahlen (Einträge, Sterne, Top-Autor) und die Top 50 mit Link **Öffnen**.
 - **Entfernen**: Der Eintrag wird dauerhaft gesperrt und die Nachricht auf der Sternwand gelöscht. Neue Sterne posten ihn nicht erneut – wie `/starboard remove`.
@@ -132,6 +172,10 @@ Modul: [Sternwand](GrumpyStarboard).
 
 „Vorschläge aus der Community sichten und beantworten. Beim Statuswechsel wird die Vorschlagsnachricht aktualisiert und der Autor per Privatnachricht benachrichtigt.“
 
+![Vorschläge mit Status und Notizen](images/dashboard/vorschlaege.webp)
+
+*Beispieldaten: Vorschläge mit Status und Notizen*
+
 - Filter nach Status: **Offen**, **Angenommen**, **Abgelehnt**, **In Arbeit**, **Umgesetzt**.
 - **Status ändern** mit optionaler Notiz – wie `/suggestion status`.
 
@@ -141,11 +185,19 @@ Modul: [Vorschläge](GrumpySuggestions).
 
 „Alle per /birthday eingetragenen Geburtstage, der nächste zuerst. Am Tag selbst gratuliert Grumpy im eingestellten Kanal.“ Mit „heute“, „morgen“ oder „in N Tagen“. **Entfernen** löscht den Eintrag eines Mitglieds.
 
+![Geburtstagsliste, nächster zuerst](images/dashboard/geburtstage.webp)
+
+*Beispieldaten: Geburtstagsliste, nächster zuerst*
+
 Modul: [Geburtstage](GrumpyBirthdays).
 
 ### Radio
 
 „Was gerade läuft, Sender wechseln, das Dauerradio einrichten und eigene Sender hinzufügen.“
+
+![Radio: laufender Sender, Dauerradio und Senderliste](images/dashboard/radio.webp)
+
+*Beispieldaten: Radio: laufender Sender, Dauerradio und Senderliste*
 
 - **Läuft gerade**: Sender, Kanal, Hörerzahl, Zustand (spielt, pausiert, „pausiert (niemand hört zu)“, puffert, wartet) und ob es das **Dauerradio** ist oder „Gestartet per /radio“.
 - **Sender wechseln** für die laufende Wiedergabe. Seit 2.2.1 prüft Grumpy den neuen Sender vorher (Adresse, Sicherheitsprüfung, Antwort, Audio). Ist er nicht erreichbar, läuft der bisherige Sender weiter und es erscheint z. B. „… ist gerade nicht erreichbar: die Stream-Adresse existiert nicht mehr (Sender eingestellt oder umgezogen?). Der bisherige Sender läuft weiter.“ – dann die URL unter **Sender** korrigieren oder den Sender löschen.
@@ -156,6 +208,10 @@ Radio *starten* geht nur per `/radio start` aus einem Sprachkanal. Ist das Modul
 #### Eigene Sender
 
 Der Kasten **Sender**: „Diese Sender stehen bei /radio start, beim Dauerradio und beim Senderwechsel zur Auswahl. Neue Sender sind sofort überall verfügbar.“
+
+![Sender bearbeiten mit erfolgreichem „Stream testen“](images/dashboard/radio-sender-test.webp)
+
+*Beispieldaten: Sender bearbeiten mit erfolgreichem „Stream testen“*
 
 - Die Liste zeigt alle Sender mit Name, Kürzel, Beschreibung und Farbe. **Standard** markiert die mitgelieferten Sender (TechnoBase.FM, HardBase.FM, HouseTime.FM, TranceBase.FM), **Dauerradio** den Sender, den das Dauerradio spielt.
 - **Sender hinzufügen** / Stift-Symbol öffnet das Formular:

@@ -48,6 +48,10 @@ The value `dm` sends the message as a direct message instead.
 2. Set XP range, cooldown, voice XP and level-up text. You see the rank card right there as a preview with your accent colour.
 3. Under **Members & moderation → Level & XP** maintain reward roles, adjust individual members' XP or start an XP boost. **Giving** or **setting** XP on your own account is not possible there (except for the server owner) – someone else has to do it, otherwise you could grant yourself reward roles.
 
+![“Level & XP” settings editor with rank card preview and help texts](images/dashboard/einstellungen-leveling.webp)
+
+*Sample data: “Level & XP” settings editor with rank card preview and help texts*
+
 ### Via commands
 
 1. Edit `configs/modules/leveling.yml` (created with defaults on first start).

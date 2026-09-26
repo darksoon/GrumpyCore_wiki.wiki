@@ -31,6 +31,10 @@ So arbeitet der Feed-Abruf:
 2. Feed-URL eintragen, Kanal wählen, optional Ping-Rolle, hinzufügen.
 3. Bestehende Feeds kannst du dort umhängen (Kanal, Ping-Rolle) oder entfernen.
 
+![Feeds für RSS, YouTube und Twitch](images/dashboard/feeds.webp)
+
+*Beispieldaten: Feeds für RSS, YouTube und Twitch*
+
 Das Dashboard prüft dabei, dass Grumpy im Kanal schreiben und Links einbetten darf, dass **du** dort schreiben darfst und dass du die Ping-Rolle selbst erwähnen dürftest (nicht erwähnbare Rollen nur mit „@everyone, @here und alle Rollen erwähnen“). Beim Bearbeiten gilt das auch für die bereits eingetragene Ping-Rolle, wenn du sie nicht änderst.
 
 ### Per Befehl

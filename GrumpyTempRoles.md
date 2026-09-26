@@ -25,6 +25,10 @@ Unabhängig vom Tempban-System der [Moderation](GrumpyMod).
 
 **Mitglieder & Moderation → Rollen auf Zeit**: Liste aller laufenden Zuweisungen mit „Läuft ab“. Über **Rolle vergeben / verlängern** Mitglied, Rolle und Dauer wählen; über das Entfernen-Symbol eine Rolle sofort entziehen. Es gelten dieselben Regeln wie bei `/temprole`.
 
+![Rollen auf Zeit mit Ablaufdatum](images/dashboard/temp-rollen.webp)
+
+*Beispieldaten: Rollen auf Zeit mit Ablaufdatum*
+
 ### Per Befehl
 
 ```

@@ -26,6 +26,10 @@ The expiry check runs every 30 seconds. Giveaways that became due during a resta
 
 **Verwalten → Verlosungen** shows running and ended giveaways with entrant count, end time and who started them.
 
+![Giveaways: new giveaway, running and ended ones](images/dashboard/verlosungen.webp)
+
+*Sample data: Giveaways: new giveaway, running and ended ones*
+
 - **Neue Verlosung** (new giveaway): fill in channel, **Preis** (prize), **Anzahl Gewinner** (1–20), **Ende** (date/time) and optionally **Nur mit Rolle** (required role), then create.
 - **Jetzt beenden** (end now): draws the winners immediately.
 - **Neu auslosen** (reroll): for ended giveaways, draws new winners.

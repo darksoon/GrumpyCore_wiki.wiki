@@ -25,6 +25,10 @@ Alle eigenen Befehle laufen über **einen** Slash-Befehl `/cmd` mit Autovervolls
 
 **Inhalte & Automationen → Befehle & Trigger → Eigene Befehle → Neuer Befehl**: Name, Art (Text / Embed (JSON) / Rolle an/aus), Antwort bzw. „Rolle, die umgeschaltet wird“, Beschreibung und optional „Nur für diese Rollen (leer = alle)“. Die Art lässt sich nach dem Anlegen nicht mehr ändern. Das Dashboard zeigt zu jedem Befehl, wie oft er benutzt wurde.
 
+![Eigene Befehle mit Text-, Embed- und Rollen-Befehl](images/dashboard/befehle-trigger.webp)
+
+*Beispieldaten: Eigene Befehle mit Text-, Embed- und Rollen-Befehl*
+
 ### Per Befehl
 
 ```

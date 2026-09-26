@@ -37,6 +37,14 @@ Grumpy can only play in **one** channel per server at a time.
 2. The easiest way to add **custom stations** is **Members & moderation → Radio → Sender** (stations) – with a form and **Stream testen** (test stream) (details: [Dashboard: members & moderation](Dashboard-Members-EN#custom-stations)). New stations are immediately available in `/radio start`, `/radio list`, the permanent radio and the station switch.
 3. **Members & moderation → Radio**: see what's playing (station, channel, listeners, state), **switch station** or **set up & start** / **turn off** the **permanent radio** with voice channel and station. Controlling it there requires "Manage Server". When you **switch station**, Grumpy checks the new station first (address resolves, no internal target, server responds, audio arrives). If it is not reachable, the current station keeps playing and you get a notice such as "**TechnoBase.FM** is not reachable right now: the stream address no longer exists (station discontinued or moved?). The current station keeps playing."
 
+![Radio: current station, permanent radio and station list](images/dashboard/radio.webp)
+
+*Sample data: Radio: current station, permanent radio and station list*
+
+![Editing a station with a successful “Stream testen” (test stream)](images/dashboard/radio-sender-test.webp)
+
+*Sample data: Editing a station with a successful “Stream testen” (test stream)*
+
 *Starting* an interactive radio only works via `/radio start`, because Grumpy needs your current voice channel for that.
 
 ### Via commands

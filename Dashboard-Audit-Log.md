@@ -12,6 +12,10 @@ Jede Änderung, die jemand über das Dashboard macht, wird protokolliert. So wei
 | Mod-Log-Kanal (`channels.mod-log`) | Embed **„🖥️ Dashboard-Änderung“** mit den Feldern **Von**, **Bereich** und **Änderung** |
 | [Übersicht](Dashboard-Overview) → **Letzte Aktivität** | „*Name* hat im Dashboard *Ziel* geändert“ |
 
+![„Letzte Aktivität“ mit Tickets, Moderation, Verlosungen und Dashboard-Änderungen](images/dashboard/audit-aktivitaet.webp)
+
+*Beispieldaten: „Letzte Aktivität“ mit Tickets, Moderation, Verlosungen und Dashboard-Änderungen*
+
 Das Embed landet nur im Mod-Log **desselben Servers**: Änderungen an einem anderen Server stehen in der Datenbank, erscheinen aber nicht im Mod-Log des Hauptservers (dort lesen andere Leute mit). Ist kein gültiger Mod-Log-Kanal gesetzt, entfällt nur das Embed – der Datenbank-Eintrag wird trotzdem geschrieben. Das Embed pingt niemanden.
 
 Ein eigenes Audit-Log-Menü im Dashboard gibt es nicht. Ältere Einträge findest du im Mod-Log-Kanal oder direkt in der Datenbank.

@@ -26,6 +26,10 @@ Messages that collect enough ⭐ reactions are automatically copied to the starb
 2. Choose the **Starboard-Kanal** (or leave it empty and set the `starboard` channel under **Kanäle & Rollen**).
 3. Adjust **Benötigte Reaktionen** (required reactions) and the emoji if needed, then save.
 
+![Starboard with statistics and entries](images/dashboard/sternwand.webp)
+
+*Sample data: Starboard with statistics and entries*
+
 Under **Mitglieder & Moderation → Sternwand** you see the most-starred messages (period: all-time, 30 days, 7 days), entries, stars and top author. With "Manage Messages" you can remove an entry permanently there.
 
 ### Via command

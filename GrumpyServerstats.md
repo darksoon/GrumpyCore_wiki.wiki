@@ -23,6 +23,10 @@ Tipp: Lege eine eigene Kategorie „📊 Statistik“ mit gesperrten Sprachkanä
 
 **Inhalte & Automationen → Server-Zähler → Zähler anhängen**: „Sprach- oder Textkanal“ wählen, „Was wird gezählt?“ auswählen und optional die Vorlage anpassen. Vorlagen lassen sich später ändern; Änderungen greifen beim nächsten Durchlauf.
 
+![Server-Zähler für Mitglieder und Minecraft-Spieler](images/dashboard/zaehler.webp)
+
+*Beispieldaten: Server-Zähler für Mitglieder und Minecraft-Spieler*
+
 Zähler benennen Kanäle um. Deshalb brauchst du zum Anhängen, Ändern und Entfernen im Dashboard selbst „Kanäle verwalten“ (beim Anhängen auch im gewählten Kanal), zusätzlich zum Bereich **Zähler: Bearbeiten**. Fehlt es, erscheint „Zähler benennen Kanäle um — dafür brauchst du „Kanäle verwalten“.“
 
 ### Per Befehl

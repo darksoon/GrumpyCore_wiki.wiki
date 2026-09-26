@@ -18,6 +18,10 @@ Required areas: **Module und Einstellungen** (modules and settings) for the modu
 
 **Module** shows each module as a tile with name, short description and toggle.
 
+![Module tiles with toggles and links to their settings](images/dashboard/module.webp)
+
+*Sample data: Module tiles with toggles and links to their settings*
+
 - At the top: "x von y eingeschaltet" (x of y enabled), search (**Module suchen …**) and filter **Alle / Ein / Aus** (all / on / off).
 - The toggle sets `addons.<module>` in `config.yml`.
 - **Einstellungen** (settings) on the tile opens the editor – only for modules with their own YAML file.
@@ -48,6 +52,10 @@ These modules have a settings editor:
 | Einladungen | `invites.yml` | Einladungen | [Invites](GrumpyInvites-EN) |
 | Minecraft | `minecraft.yml` | administrators only | [Minecraft](GrumpyMinecraft-EN) |
 
+![“Level & XP” settings editor with rank card preview and help texts](images/dashboard/einstellungen-leveling.webp)
+
+*Sample data: “Level & XP” settings editor with rank card preview and help texts*
+
 All other modules keep their data in the database and are managed via commands or the areas under [Content & automations](Dashboard-Content-EN) and [Members & moderation](Dashboard-Members-EN).
 
 ### How the editor works
@@ -58,6 +66,10 @@ All other modules keep their data in the database and are managed via commands o
 - Colours have a colour picker, free-form structures a JSON field (validated: "Ungültiges JSON").
 - With unsaved changes a bar appears at the bottom: "Du hast ungespeicherte Änderungen." with **Verwerfen** (discard) and **Speichern** (save).
 
+![“Willkommen” settings editor with collapsible groups](images/dashboard/einstellungen-welcome.webp)
+
+*Sample data: “Willkommen” settings editor with collapsible groups*
+
 ### Live preview
 
 | Where | Preview |
@@ -65,6 +77,14 @@ All other modules keep their data in the database and are managed via commands o
 | Embed groups (e.g. welcome embed, ticket welcome) | Discord-like embed preview right in the browser |
 | Banner groups (welcome/leave) | PNG banner rendered by the server using the **unsaved** values |
 | Level & XP | "Vorschau Rank-Karte (mit deinen XP)" – rank card preview with your XP and the chosen accent colour |
+
+![Welcome embed group with live preview](images/dashboard/einstellungen-welcome-embed.webp)
+
+*Sample data: Welcome embed group with live preview*
+
+![Welcome banner group with server-rendered preview](images/dashboard/einstellungen-welcome-banner.webp)
+
+*Sample data: Welcome banner group with server-rendered preview*
 
 A banner background image is only loaded from public `http(s)` addresses. Otherwise you see "Hintergrundbild ignoriert: nur öffentliche http(s)-Adressen werden geladen." Previews are limited to 20 requests per minute.
 
@@ -99,6 +119,10 @@ Panels that are already posted (verification, tickets, help) are not re-posted a
 ## Channels & roles
 
 The **Kanäle & Rollen** page ("Die Grundeinstellungen, auf die mehrere Module zurückgreifen …" – the basic settings several modules rely on, e.g. log, welcome and radio channel plus team and verification roles; applies to the whole bot) edits the `channels:` and `roles:` blocks of `config.yml`.
+
+![“Kanäle & Rollen” page with channel and role assignments](images/dashboard/kanaele-rollen.webp)
+
+*Sample data: “Kanäle & Rollen” page with channel and role assignments*
 
 **Channels:** `welcome`, `verify`, `mod-log`, `alert`, `staff`, `support`, `ticket-log`, `news`, `voice-lobby`, `help`, `radio`, `suggestions`, `starboard`, `levelup`. For `levelup` there is also **DM (Direktnachricht)**.
 
