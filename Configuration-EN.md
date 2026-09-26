@@ -65,7 +65,7 @@ Each module can be turned off individually. The default is `true` everywhere. A 
 
 ### `channels` – central channels
 
-All channel IDs in one place. Leave empty if you don't use the feature. In the dashboard: **Kanäle & Rollen** (channels & roles); by command: `/settings channel`.
+All channel IDs in one place. Leave empty if you don't use the feature. In the dashboard: **Channels & roles** (channels & roles); by command: `/settings channel`.
 
 | Key | Default | Used for |
 |---|---|---|
@@ -138,7 +138,7 @@ Off by default. Setup and usage: [dashboard](Dashboard-EN).
 
 If client ID or secret are missing, the dashboard does not start; the console names the reason (`[dashboard] enabled but not started: …`).
 
-The `access` block is best maintained in the dashboard under **Dashboard-Zugriff** (dashboard access, see [dashboard](Dashboard-EN)). Example:
+The `access` block is best maintained in the dashboard under **Dashboard access** (dashboard access, see [dashboard](Dashboard-EN)). Example:
 
 ```yaml
 dashboard:

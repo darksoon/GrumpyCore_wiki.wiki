@@ -39,11 +39,11 @@ Without these values the module stays idle: watches are stored but not checked. 
 
 ### 2. Add streamers – in the dashboard
 
-1. **Inhalte & Automationen → Feeds**, section **Twitch**.
-2. Enter “Twitch-Name oder Link” (Twitch name or link; `twitch.tv/name` is accepted), pick the target channel and optionally a ping role.
+1. **Content & Automations → Feeds**, section **Twitch**.
+2. Enter “Twitch name or link” (Twitch name or link; `twitch.tv/name` is accepted), pick the target channel and optionally a ping role.
 3. A streamer who is currently live is marked **LIVE** in the list. If credentials are missing, the dashboard tells you after saving.
 
-![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds.webp)
+![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds-en.webp)
 
 *Sample data: Feeds for RSS, YouTube and Twitch*
 

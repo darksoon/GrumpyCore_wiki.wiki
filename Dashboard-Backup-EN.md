@@ -2,7 +2,7 @@
 
 > 🇩🇪 [Deutsche Version](Dashboard-Backup)
 
-With **Server-Backup** you save the structure of a Discord server – roles, categories, channels and channel permissions – as a JSON file and restore it on the same or another server.
+With **Server backup** you save the structure of a Discord server – roles, categories, channels and channel permissions – as a JSON file and restore it on the same or another server.
 
 ## Who may do this?
 
@@ -21,24 +21,24 @@ So the backup does **not** replace a backup of the bot itself. How to back up th
 
 ## Creating a backup
 
-1. Open **Server-Backup**.
-2. **Backup herunterladen** (download backup) – the file is saved on your device.
+1. Open **Server backup**.
+2. **Download backup** (download backup) – the file is saved on your device.
 
 Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN). Since 2.1.1 the export is a protected action (POST with CSRF protection) instead of a plain link: it can only be triggered via the button on this page, not by opening or embedding an address.
 
 ## Importing a backup
 
-1. Under **Backup importieren** (import backup) choose the JSON file (max. 2 MB).
-2. **Vorschau erstellen** (create preview). Grumpy compares the backup with the current server and shows for **Rollen** (roles) and **Kategorien und Kanäle** (categories and channels) per entry:
-   - **Neu** (new) – will be created
-   - **Ändern** (change) – exists, with a list of differences
-   - **Unverändert** (unchanged)
-   - **Übersprungen** (skipped) – with reason (e.g. several roles with the same name, channel type mismatch)
+1. Under **Import backup** (import backup) choose the JSON file (max. 2 MB).
+2. **Create preview** (create preview). Grumpy compares the backup with the current server and shows for **Roles** (roles) and **Categories and channels** (categories and channels) per entry:
+   - **New** (new) – will be created
+   - **Change** (change) – exists, with a list of differences
+   - **Unchanged** (unchanged)
+   - **Skipped** (skipped) – with reason (e.g. several roles with the same name, channel type mismatch)
 3. In addition you see **Bot-Einstellungen** (bot settings, main server only) and warnings.
-4. Tick "Ich habe die Vorschau geprüft. Grumpy darf die angezeigten Rollen, Kanäle und Bot-Zuordnungen erstellen oder ändern." (I have checked the preview …).
-5. **Import ausführen** (run import). At the end you see what was created, changed and skipped, and any errors.
+4. Tick "I have checked the preview. Grumpy may create or change the roles, channels and bot assignments shown." (I have checked the preview …).
+5. **Run import** (run import). At the end you see what was created, changed and skipped, and any errors.
 
-![Server backup with import preview](images/dashboard/server-backup.webp)
+![Server backup with import preview](images/dashboard/server-backup-en.webp)
 
 *Sample data: Server backup with import preview*
 
@@ -55,7 +55,7 @@ Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN). Since 
 - If the server has changed since the preview, the import is rejected – create a new preview then.
 - Only one import per server can run at a time.
 - Grumpy needs **Manage Roles** and **Manage Channels**; otherwise the import stops beforehand with a notice. Roles above Grumpy's highest role cannot be edited by it.
-- **Your role hierarchy applies:** the import does not change existing roles at or above your highest role and does not move any role to or above your highest role – such entries end up as "Übersprungen" (skipped, "liegt auf oder über deiner höchsten Rolle"). Only the server owner is exempt.
+- **Your role hierarchy applies:** the import does not change existing roles at or above your highest role and does not move any role to or above your highest role – such entries end up as "Skipped" (skipped, "is at or above your highest role"). Only the server owner is exempt.
 
 ### Bot settings
 
@@ -63,18 +63,18 @@ If the backup contains bot settings and you import on the **main server**, Grump
 
 ## Example: test server modelled on the main server
 
-1. On the main server, **Backup herunterladen**.
-2. Invite Grumpy to the test server, open **Server-Backup** there and import the file.
-3. The preview shows all roles and channels as **Neu**. Bot settings are "not available" because the test server is not the main server.
+1. On the main server, **Download backup**.
+2. Invite Grumpy to the test server, open **Server backup** there and import the file.
+3. The preview shows all roles and channels as **New**. Bot settings are "not available" because the test server is not the main server.
 4. Run the import – the test server now has the same structure and channel permissions.
 
 ## Troubleshooting
 
-**"Die Datei ist kein gültiges Grumpy-Server-Backup …"** – The file was not created by the dashboard or has been modified.
+**"The file is not a valid Grumpy server backup …"** – The file was not created by the dashboard or has been modified.
 
-**"Import fehlgeschlagen. Falls sich der Server seit der Vorschau geändert hat, erstelle eine neue Vorschau."** – Do exactly that: create a new preview.
+**"Import failed. If the server changed since the preview, create a new preview."** – Do exactly that: create a new preview.
 
-**Many entries "Übersprungen"** – The target server has several roles/channels with the same name. Rename or clean up and create a new preview.
+**Many entries "Skipped"** – The target server has several roles/channels with the same name. Rename or clean up and create a new preview.
 
 ## See also
 

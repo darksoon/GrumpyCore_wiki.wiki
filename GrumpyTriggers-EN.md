@@ -24,7 +24,7 @@ Unlike [custom commands](GrumpyCommands-EN), nobody has to type a command – th
 
 **Content & automations → Commands & triggers → Text triggers → New trigger**: keyword, "trigger on" (exactly this text / text contains keyword), response type (text or embed) and response. The dashboard shows "x of 50 triggers".
 
-![Custom commands with text, embed and role-toggle commands](images/dashboard/befehle-trigger.webp)
+![Custom commands with text, embed and role-toggle commands](images/dashboard/befehle-trigger-en.webp)
 
 *Sample data: Custom commands with text, embed and role-toggle commands*
 

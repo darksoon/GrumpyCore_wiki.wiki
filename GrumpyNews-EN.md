@@ -19,8 +19,8 @@ Structured news with title, text and an optional image – no slash command, no 
 
 ### In the dashboard
 
-1. **Kanäle & Rollen** (Channels & roles): set the **News** channel (`channels.news`).
-2. **Module → News**: under “Berechtigte Nutzer (IDs)” (authorised users) enter the Discord user IDs that may post. Optionally adjust reactions and the time limit.
+1. **Channels & roles** (Channels & roles): set the **News** channel (`channels.news`).
+2. **Modules → News**: under “Authorized users (IDs)” (authorised users) enter the Discord user IDs that may post. Optionally adjust reactions and the time limit.
 
 Getting a user ID: Discord → Settings → Advanced → enable Developer Mode → right-click the user → “Copy User ID”.
 

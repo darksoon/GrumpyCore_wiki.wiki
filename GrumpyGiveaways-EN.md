@@ -24,15 +24,15 @@ The expiry check runs every 30 seconds. Giveaways that became due during a resta
 
 ### In the dashboard
 
-**Verwalten → Verlosungen** shows running and ended giveaways with entrant count, end time and who started them.
+**Manage → Giveaways** shows running and ended giveaways with entrant count, end time and who started them.
 
-![Giveaways: new giveaway, running and ended ones](images/dashboard/verlosungen.webp)
+![Giveaways: new giveaway, running and ended ones](images/dashboard/verlosungen-en.webp)
 
 *Sample data: Giveaways: new giveaway, running and ended ones*
 
-- **Neue Verlosung** (new giveaway): fill in channel, **Preis** (prize), **Anzahl Gewinner** (1–20), **Ende** (date/time) and optionally **Nur mit Rolle** (required role), then create.
-- **Jetzt beenden** (end now): draws the winners immediately.
-- **Neu auslosen** (reroll): for ended giveaways, draws new winners.
+- **New giveaway** (new giveaway): fill in channel, **Prize** (prize), **Number of winners** (1–20), **Ends** (date/time) and optionally **Required role** (required role), then create.
+- **End now** (end now): draws the winners immediately.
+- **Reroll** (reroll): for ended giveaways, draws new winners.
 
 Every action asks for confirmation first and is written to the audit log.
 
@@ -79,7 +79,7 @@ Only boosters can enter. After two days Grumpy draws the winner and pings them.
 
 ### Scenario: the winner doesn't respond
 
-After the draw the winner doesn't get in touch. `/giveaway reroll id:Nitro Classic` (pick it from autocomplete) draws a new winner – or use **Neu auslosen** in the dashboard.
+After the draw the winner doesn't get in touch. `/giveaway reroll id:Nitro Classic` (pick it from autocomplete) draws a new winner – or use **Reroll** in the dashboard.
 
 ## Troubleshooting
 

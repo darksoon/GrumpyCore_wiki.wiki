@@ -2,9 +2,9 @@
 
 > 🇩🇪 [Deutsche Version](Dashboard-Minecraft)
 
-The page **Verwalten → Minecraft** ("Ob die Minecraft-Server laufen, wer gerade spielt und wie schnell sie antworten …" – whether the Minecraft servers are running, who is playing and how fast they respond, polled regularly, by default every 15 seconds) shows every Minecraft server configured in the [Minecraft module](GrumpyMinecraft-EN) and – if set up – lets you start, stop and restart them.
+The page **Manage → Minecraft** ("Ob die Minecraft-Server laufen, wer gerade spielt und wie schnell sie antworten …" – whether the Minecraft servers are running, who is playing and how fast they respond, polled regularly, by default every 15 seconds) shows every Minecraft server configured in the [Minecraft module](GrumpyMinecraft-EN) and – if set up – lets you start, stop and restart them.
 
-Required area: **Minecraft-Status**. You add servers and their addresses under **Module → Minecraft** ([Settings](Dashboard-Settings-EN)) – since 2.1.1 only administrators and the server owner may change the Minecraft settings.
+Required area: **Minecraft status**. You add servers and their addresses under **Modules → Minecraft** ([Settings](Dashboard-Settings-EN)) – since 2.1.1 only administrators and the server owner may change the Minecraft settings.
 
 The server list is only available on the **main server**. On other servers the page stays empty because the configuration contains internal addresses.
 
@@ -16,24 +16,24 @@ One card per server:
 |---|---|
 | Name and server icon | from the configuration or the icon the server reports |
 | Address | the public domain; clicking copies it ("kopiert") |
-| Status | **Online**, **Offline**, **Startet** (starting), **Fährt herunter** (stopping) or **Unbekannt** (unknown) |
+| Status | **Online**, **Offline**, **Starting** (starting), **Shutting down** (stopping) or **Unknown** (unknown) |
 | Spieler (players) | online / maximum |
 | Version | version reported by the server |
 | Ping | response time in ms |
 | MOTD | message of the day |
 | Player list | the names the server includes in its status |
 
-![Minecraft page with server status, players and power buttons](images/dashboard/minecraft.webp)
+![Minecraft page with server status, players and power buttons](images/dashboard/minecraft-en.webp)
 
 *Sample data: Minecraft page with server status, players and power buttons*
 
-If a server does not respond, the card says "Der Server antwortet gerade nicht." (not responding). With no servers configured: "Keine Server konfiguriert (Minecraft-Modul)."
+If a server does not respond, the card says "The server is not responding right now." (not responding). With no servers configured: "Keine Server konfiguriert (Minecraft-Modul)."
 
-> **"Startet" and "Fährt herunter"** (starting/stopping) are only available with a Pelican connection. Without a panel key Grumpy only knows online/offline (via server list ping).
+> **"Starting" and "Shutting down"** (starting/stopping) are only available with a Pelican connection. Without a panel key Grumpy only knows online/offline (via server list ping).
 
 ## Start, stop, restart
 
-The buttons **Starten** (start), **Stoppen** (stop) and **Neustarten** (restart) only work if all of the following apply:
+The buttons **Start** (start), **Stop** (stop) and **Restart** (restart) only work if all of the following apply:
 
 1. You are on the **main server**.
 2. You have **Administrator** there (or are the owner).
@@ -46,14 +46,14 @@ Notices on the page:
 
 | Notice | Cause |
 |---|---|
-| "Die Serversteuerung ist nicht eingerichtet. Hinterlege einen Pelican-Zugang in den Minecraft-Einstellungen." | no Pelican key stored |
-| "Nur Administratoren des Hauptservers dürfen Minecraft-Server steuern." | other server or not an administrator |
+| "Server control is not set up. Add Pelican credentials in the Minecraft settings." | no Pelican key stored |
+| "Only administrators of the main server may control Minecraft servers." | other server or not an administrator |
 
 The key is never shown in the settings editor, only as "Gespeichert (verborgen)" (see [Settings](Dashboard-Settings-EN#secret-values)). Every power action is recorded in the [audit log](Dashboard-Audit-Log-EN).
 
 ## Troubleshooting
 
-**All servers "Unbekannt" or "Offline" although they are running** – `host`/`port` in `minecraft.yml` must be reachable from the bot's point of view (with Docker often an internal address, not the public domain). See [Minecraft](GrumpyMinecraft-EN).
+**All servers "Unknown" or "Offline" although they are running** – `host`/`port` in `minecraft.yml` must be reachable from the bot's point of view (with Docker often an internal address, not the public domain). See [Minecraft](GrumpyMinecraft-EN).
 
 **Buttons greyed out** – See the four conditions above. If only the Pelican ID is missing for a server, Grumpy rejects the action for that server.
 

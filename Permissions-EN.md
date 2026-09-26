@@ -65,7 +65,7 @@ The same check applies on save to **all settings through which Grumpy grants rol
 
 **Dangerous permissions** are: Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Manage Messages, Ban Members, Kick Members, Moderate Members, Mention @everyone/@here.
 
-**Dashboard roles count as dangerous.** Roles that receive areas under **Dashboard-Zugriff** carry no Discord permissions but allow changes to the bot. Grumpy therefore treats them everywhere like roles with dangerous permissions: no self-assignment, no reward, no sticky restore, assigning and editing by administrators only.
+**Dashboard roles count as dangerous.** Roles that receive areas under **Dashboard access** carry no Discord permissions but allow changes to the bot. Grumpy therefore treats them everywhere like roles with dangerous permissions: no self-assignment, no reward, no sticky restore, assigning and editing by administrators only.
 
 [Sticky roles](GrumpyWelcome-EN) never restore such roles – not even to former admins.
 
@@ -94,7 +94,7 @@ The dashboard re-checks your permissions against Discord on **every** request �
 | **Role rules off** (default) | Server owner, administrators and members with "Manage Server" – full access each. |
 | **Role rules on** (main server only) | Server owner and administrators keep full access. Everyone else only through assigned roles, and only for the granted areas. "Manage Server" alone is no longer enough. |
 
-You configure the role rules under **Dashboard-Zugriff** (dashboard access; only on the main server and only visible to owners/administrators). They are stored in `config.yml` under `dashboard.access` (max. 30 roles). On other servers Grumpy is in, "role rules off" always applies.
+You configure the role rules under **Dashboard access** (dashboard access; only on the main server and only visible to owners/administrators). They are stored in `config.yml` under `dashboard.access` (max. 30 roles). On other servers Grumpy is in, "role rules off" always applies.
 
 ### Areas and levels
 
@@ -128,7 +128,7 @@ Each role gets **No access**, **Read** or **Edit** per area. If someone has seve
 
 **Main server only:** modules (toggles and settings), channels & roles, dashboard access and custom radio stations. These settings apply globally to the whole bot.
 
-**Module settings per area:** since 2.1.1 a module's settings belong to its area – Tickets to "Tickets", Levels & XP to "Levelsystem", Radio to "Radio", polls and news to "Inhalte erstellen" and so on (table in [Dashboard: settings](Dashboard-Settings-EN)). Voice channels and help belong to "Module und Einstellungen". **Moderation, Welcome and Minecraft** can only be changed by owners and administrators – they cover automod/anti-nuke, verification and the Pelican access.
+**Module settings per area:** since 2.1.1 a module's settings belong to its area – Tickets to "Tickets", Levels & XP to "Leveling", Radio to "Radio", polls and news to "Create content" and so on (table in [Dashboard: settings](Dashboard-Settings-EN)). Voice channels and help belong to "Modules and settings". **Moderation, Welcome and Minecraft** can only be changed by owners and administrators – they cover automod/anti-nuke, verification and the Pelican access.
 
 ### Managing roles in the dashboard
 

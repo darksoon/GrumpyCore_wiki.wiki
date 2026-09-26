@@ -7,8 +7,8 @@ Members submit suggestions via slash command, the community votes with reactions
 | | |
 |---|---|
 | Addon toggle | `addons.suggestions` in `config.yml` |
-| Settings | `configs/modules/suggestions.yml` (dashboard: Modules → Vorschläge) |
-| Dashboard | yes – Mitglieder & Moderation → Vorschläge (review, set status) |
+| Settings | `configs/modules/suggestions.yml` (dashboard: Modules → Suggestions) |
+| Dashboard | yes – Mitglieder & Moderation → Suggestions (review, set status) |
 | Channels/roles from config.yml | `channels.suggestions` (fallback when `channelId` is empty) |
 
 ## Purpose
@@ -22,16 +22,16 @@ Members submit suggestions via slash command, the community votes with reactions
 
 ### In the dashboard
 
-1. Select the main server and open **Modules → Vorschläge**.
-2. Set **Kanal** (channel) to your suggestion channel (or leave it empty and set the `suggestions` channel under **Kanäle & Rollen**).
-3. Use **Team-Rollen** (staff roles) to define who may change the status besides "Manage Server".
+1. Select the main server and open **Modules → Suggestions**.
+2. Set **Channel** (channel) to your suggestion channel (or leave it empty and set the `suggestions` channel under **Channels & roles**).
+3. Use **Staff roles** (staff roles) to define who may change the status besides "Manage Server".
 4. Save – the change applies immediately.
 
-![Suggestions with status and notes](images/dashboard/vorschlaege.webp)
+![Suggestions with status and notes](images/dashboard/vorschlaege-en.webp)
 
 *Sample data: Suggestions with status and notes*
 
-Manage submitted suggestions under **Mitglieder & Moderation → Vorschläge**: filter by status, change the status, add a note. The author is notified exactly as with the command.
+Manage submitted suggestions under **Mitglieder & Moderation → Suggestions**: filter by status, change the status, add a note. The author is notified exactly as with the command.
 
 ### Via command
 
@@ -54,7 +54,7 @@ Manage submitted suggestions under **Mitglieder & Moderation → Vorschläge**: 
 |---|---|---|
 | `enabled` | `true` | **Suggestions active** – off = all commands reply "disabled". |
 | `channelId` | `""` | **Channel** for new suggestions. Empty = `channels.suggestions` from `config.yml`. |
-| `cooldownMinutes` | `60` | **Wartezeit (Minuten)** – waiting time (minutes) between two suggestions by the same member (0–1440, 0 = off). |
+| `cooldownMinutes` | `60` | **Cooldown (minutes)** – waiting time (minutes) between two suggestions by the same member (0–1440, 0 = off). |
 | `minLength` | `10` | **Minimum length (characters)** of a suggestion. |
 | `maxLength` | `500` | **Maximum length (characters)**. Also registered as the input limit of the slash option (max. 4000) – that limit only changes after a restart. |
 | `voteUpEmoji` | `👍` | **Upvote emoji**. |
@@ -72,7 +72,7 @@ Stored per suggestion in the database: number, author, text, status, channel, me
 
 You want the role "Community Team" to handle suggestions without having "Manage Server".
 
-1. Dashboard → **Modules → Vorschläge** → **Team-Rollen**: add "Community Team".
+1. Dashboard → **Modules → Suggestions** → **Staff roles**: add "Community Team".
 2. A member runs `/suggestion submit text:A Minecraft event channel would be cool`.
 3. Grumpy posts `#7` in the suggestion channel, adds 👍/👎 and opens a thread.
 4. The team runs `/suggestion status id:7 status:In progress note:Coming next week` – the embed shows the new status, the author gets a DM.

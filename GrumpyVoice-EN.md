@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Addon toggle | `addons.voice` in `config.yml` |
-| Settings | `configs/modules/voice.yml` (dashboard: Modules → Sprachkanäle) |
+| Settings | `configs/modules/voice.yml` (dashboard: Modules → Voice channels) |
 | Dashboard | settings only – channel control is personal and runs via `/voice` or the panel |
 | Channels/roles from config.yml | `channels.voice-lobby` (fallback for the lobby channel) |
 
@@ -34,7 +34,7 @@ If someone already owns `maxChannelsPerUser` channels, joining the lobby moves t
 ### In the dashboard
 
 1. **Channels & roles**: set the lobby channel under **Voice lobby** (`channels.voice-lobby`) – or directly in the module.
-2. **Modules → Sprachkanäle**: set category, channel name, limit, bitrate, delete delay and panel.
+2. **Modules → Voice channels**: set category, channel name, limit, bitrate, delete delay and panel.
 
 ### Via commands
 
@@ -76,7 +76,7 @@ File: `configs/modules/voice.yml`
 | `defaultLimit` | `0` | Default user limit. 0 = unlimited, max. 99. |
 | `emptyDeleteSeconds` | `30` | Delete empty channel after (seconds), 5–600. |
 | `maxChannelsPerUser` | `1` | Channels per person at the same time, 1–5. |
-| `defaultBitrate` | `64` | **Standard-Bitrate (kbit/s)** (default bitrate in kbit/s), 8–384. Capped at the maximum of the server's boost level (without boost max. 96). |
+| `defaultBitrate` | `64` | **Default bitrate (kbps)** (default bitrate in kbit/s), 8–384. Capped at the maximum of the server's boost level (without boost max. 96). |
 | `panelEnabled` | `true` | Post a control panel with buttons in the channel chat. |
 
 ## Examples

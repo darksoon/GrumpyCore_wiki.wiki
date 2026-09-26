@@ -25,7 +25,7 @@ Independent of the tempban system in [moderation](GrumpyMod-EN).
 
 **Members & moderation → Temporary roles**: list of all running assignments with "expires". Use **Grant / extend role** to pick member, role and duration; use the remove icon to revoke a role immediately. The same rules as for `/temprole` apply.
 
-![Temporary roles with expiry date](images/dashboard/temp-rollen.webp)
+![Temporary roles with expiry date](images/dashboard/temp-rollen-en.webp)
 
 *Sample data: Temporary roles with expiry date*
 

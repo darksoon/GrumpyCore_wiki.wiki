@@ -34,17 +34,17 @@ All announcements of one outage go into **one** Discord message that is edited a
 
 ### In the dashboard
 
-1. **Module → Minecraft** (editable on the main server only, see [Settings in the dashboard](Dashboard-Settings-EN)).
+1. **Modules → Minecraft** (editable on the main server only, see [Settings in the dashboard](Dashboard-Settings-EN)).
 2. Under “Server” enter per server: ID, display name, short name, internal host and port (how Grumpy reaches the server), public address, colour, optionally the Pelican ID.
-3. Optionally enter “Panel-Adresse” (panel address) and “Client-API-Schlüssel (pacc_…)”. After saving, the key is only shown masked.
+3. Optionally enter “Panel address” (panel address) and “Client API key (pacc_…)”. After saving, the key is only shown masked.
 4. Restart the bot so new servers appear in the `/mc status` choices and changed intervals take effect.
 5. Set the announcement and live status channels by command (see below).
 
-![Minecraft page with server status, players and power buttons](images/dashboard/minecraft.webp)
+![Minecraft page with server status, players and power buttons](images/dashboard/minecraft-en.webp)
 
 *Sample data: Minecraft page with server status, players and power buttons*
 
-The page **Verwalten → Minecraft** shows status, players, MOTD and server icons. Details: [Minecraft in the dashboard](Dashboard-Minecraft-EN).
+The page **Manage → Minecraft** shows status, players, MOTD and server icons. Details: [Minecraft in the dashboard](Dashboard-Minecraft-EN).
 
 ### Via command
 
@@ -62,7 +62,7 @@ Preferably as the environment variable `PELICAN_API_KEY` (a startup variable in 
 The key is bound to the panel address:
 
 - `pelican.url` must be an `https://` address.
-- If you change `pelican.url` in the dashboard, you have to enter the key again ("Nach Änderung von pelican.url muss der Schlüssel neu eingegeben werden") – the stored key is never carried over to a new address.
+- If you change `pelican.url` in the dashboard, you have to enter the key again ("After changing pelican.url, the key has to be entered again") – the stored key is never carried over to a new address.
 - Only administrators and the server owner may change the `pelican` block (and the Minecraft settings as a whole). Create the key in the panel under **Account → API Keys** with an account that can see the servers.
 
 ## Commands
@@ -72,7 +72,7 @@ The key is bound to the panel address:
 | `/mc status` | Everyone | Overview of all servers (status, players, total). With the `server` option: detail view of one server with MOTD, version, ping, address, player list and server icon. Results are cached for 10 seconds. |
 | `/mc setup ankuendigungen` | Manage Server | Sets the channel (`kanal`) for start/stop/restart announcements. Grumpy first checks that it can view the channel, send messages and embed links there. |
 | `/mc setup livestatus` | Manage Server | Posts the live status embed in `kanal` and keeps it up to date. When moved to another channel, the old message is deleted. |
-| `/mc setup aus` | Manage Server | Turns off the **announcements** (Ankündigungen) or the **live status** (Live-Status), chosen with `was`. For the live status, the status message is removed. |
+| `/mc setup aus` | Manage Server | Turns off the **announcements** (Announcements) or the **live status** (Live-Status), chosen with `was`. For the live status, the status message is removed. |
 
 If a configured channel is deleted, Grumpy turns off that feature for this server by itself.
 
@@ -87,7 +87,7 @@ File `configs/modules/minecraft.yml`:
 | `liveStatusIntervalSeconds` | `60` | Live embed refresh (seconds), 30–3600; only edited when something changed |
 | `offlineThreshold` | `2` | Failed attempts until “offline” (1–10) – protects against false alarms from short hiccups |
 | `restartWindowMinutes` | `20` | Restart window (minutes), 1–240: if a server is back this quickly it counts as a restart and everything goes into one message |
-| `pingTimeoutMs` | `5000` | **Ping-Timeout (Millisekunden)** (ping timeout in ms), 500–30000 – how long Grumpy waits before a server counts as not responding |
+| `pingTimeoutMs` | `5000` | **Ping timeout (milliseconds)** (ping timeout in ms), 500–30000 – how long Grumpy waits before a server counts as not responding |
 | `pelican.url` | panel address from the template | Panel address (base URL of your Pelican panel), `https://` only |
 | `pelican.apiKey` | empty | Client API key (`pacc_…`) – for “starting/stopping” and start/stop in the dashboard. Better set via `PELICAN_API_KEY`. |
 | `servers[].id` | – | ID: 1–32 characters, letters/digits/`-`/`_`; choice value for `/mc status` |

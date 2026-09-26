@@ -25,7 +25,7 @@ All custom commands run through **one** slash command `/cmd` with autocomplete �
 
 **Content & automations → Commands & triggers → Custom commands → New command**: name, type (Text / Embed (JSON) / Role on/off), response or "role to toggle", description and optionally "only for these roles (empty = everyone)". The type cannot be changed after creation. The dashboard shows how often each command has been used.
 
-![Custom commands with text, embed and role-toggle commands](images/dashboard/befehle-trigger.webp)
+![Custom commands with text, embed and role-toggle commands](images/dashboard/befehle-trigger-en.webp)
 
 *Sample data: Custom commands with text, embed and role-toggle commands*
 

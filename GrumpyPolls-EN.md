@@ -8,7 +8,7 @@ Polls with 2 to 10 answers, voted via buttons. The result updates live in the em
 |---|---|
 | Addon toggle | `addons.polls` in `config.yml` |
 | Settings | `configs/modules/polls.yml` (dashboard: Modules → Umfragen) |
-| Dashboard | yes – Inhalte & Automationen → Inhalte erstellen → tab "Umfragen" |
+| Dashboard | yes – Inhalte & Automationen → Inhalte erstellen → tab "Polls" |
 | Channels/roles from config.yml | none |
 
 ## Purpose
@@ -22,9 +22,9 @@ Polls with 2 to 10 answers, voted via buttons. The result updates live in the em
 
 ### In the dashboard
 
-1. **Modules → Umfragen** (main server only): set **Maximale Dauer (Stunden)** (max duration in hours).
-2. **Inhalte & Automationen → Inhalte erstellen → Umfragen**: enter channel, **Frage** (question), **Antworten (2–10)** (answers) and duration, then create.
-3. Running polls appear in the list with their vote count and can be closed there with **Beenden** (end).
+1. **Modules → Umfragen** (main server only): set **Maximum duration (hours)** (max duration in hours).
+2. **Content & Automations → Create content → Polls**: enter channel, **Question** (question), **Answers (2–10)** (answers) and duration, then create.
+3. Running polls appear in the list with their vote count and can be closed there with **End** (end).
 
 Creating and ending polls in the dashboard requires the Discord permission "Manage Messages", just like the command.
 
@@ -64,7 +64,7 @@ With `maxDurationHours: 24` the poll still only runs for 24 hours. If you want 4
 
 ### Scenario: end a poll early
 
-Right-click the poll message → **Copy Message ID** (developer mode required) → `/poll end message-id:<ID>`. In the dashboard, **Beenden** in the list is enough.
+Right-click the poll message → **Copy Message ID** (developer mode required) → `/poll end message-id:<ID>`. In the dashboard, **End** in the list is enough.
 
 ## Troubleshooting
 

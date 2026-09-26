@@ -48,9 +48,9 @@ The value `dm` sends the message as a direct message instead.
 2. Set XP range, cooldown, voice XP and level-up text. You see the rank card right there as a preview with your accent colour.
 3. Under **Members & moderation → Level & XP** maintain reward roles, adjust individual members' XP or start an XP boost. **Giving** or **setting** XP on your own account is not possible there (except for the server owner) – someone else has to do it, otherwise you could grant yourself reward roles.
 
-![“Level & XP” settings editor with rank card preview and help texts](images/dashboard/einstellungen-leveling.webp)
+![“Levels & XP” settings editor with rank card preview and help texts](images/dashboard/einstellungen-leveling-en.webp)
 
-*Sample data: “Level & XP” settings editor with rank card preview and help texts*
+*Sample data: “Levels & XP” settings editor with rank card preview and help texts*
 
 ### Via commands
 
@@ -87,17 +87,17 @@ File: `configs/modules/leveling.yml`
 | `messageXp.enabled` | `true` | Award XP for messages. |
 | `messageXp.min` | `15` | XP per message (min). 1–1000, must be ≤ maximum. |
 | `messageXp.max` | `25` | XP per message (max). 1–1000. |
-| `messageXp.cooldownSeconds` | `60` | **Wartezeit (Sekunden)** – waiting time (seconds) between two XP messages per person. 0–3600. |
+| `messageXp.cooldownSeconds` | `60` | **Cooldown (seconds)** – waiting time (seconds) between two XP messages per person. 0–3600. |
 | `messageXp.ignoredChannels` | `[]` | Channels without message XP. |
 | `voiceXp.enabled` | `true` | XP for time in voice channels. |
-| `voiceXp.xpPerMinute` | `2` | **XP pro Minute im Sprachkanal** (XP per minute in voice). 0 effectively disables voice XP. No XP while server-muted/deafened or self-deafened; only self-muted still counts. |
+| `voiceXp.xpPerMinute` | `2` | **XP per minute in voice** (XP per minute in voice). 0 effectively disables voice XP. No XP while server-muted/deafened or self-deafened; only self-muted still counts. |
 | `voiceXp.excludedChannels` | `[]` | Excluded voice channels (e.g. AFK channel). |
 | `voiceXp.soloAllowed` | `false` | Earn XP even when alone in the channel. Off = at least two non-bots required. |
 | `levelUp.channel` | `""` | Level-up channel. Empty = `channels.levelup` or the message's channel, `dm` = direct message, otherwise a channel ID. |
 | `levelUp.message` | `🎉 {user} hat **Level {level}** erreicht!` | Level-up text, max. 500 characters. Placeholders: `{user}`, `{level}`, `{xp}`. |
 | `roleRewards[].level` | – | Level from which the reward role is granted. |
 | `roleRewards[].roleId` | – | The reward role. |
-| `stackRoles` | `true` | **Rollen stapeln** (stack roles). On = earlier reward roles are kept when levelling up. Off = only the highest earned role stays, lower ones are removed. |
+| `stackRoles` | `true` | **Stack roles** (stack roles). On = earlier reward roles are kept when levelling up. Off = only the highest earned role stays, lower ones are removed. |
 | `roleMultipliers[].roleId` | – | Role with an XP multiplier (e.g. server boosters). |
 | `roleMultipliers[].multiplier` | – | Factor 0–10 (1 = normal, 2 = double). With several roles the highest counts. |
 | `channelMultipliers[].channelId` | – | Channel with its own multiplier. |

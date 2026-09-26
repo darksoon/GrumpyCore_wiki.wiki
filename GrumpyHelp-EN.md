@@ -50,7 +50,7 @@ File: `configs/modules/help.yml`
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | Help hub enabled |
-| `embed` | "📚 Befehlsübersicht" | Embed: title, description, colour, images, author, footer, fields, timestamp – see [Configuration](Configuration-EN#embed-fields) |
+| `embed` | "📚 Command Overview" | Embed: title, description, colour, images, author, footer, fields, timestamp – see [Configuration](Configuration-EN#embed-fields) |
 | `quickActions[].label` | – | Button label (max. 80 characters) |
 | `quickActions[].emoji` | `""` | Emoji |
 | `quickActions[].style` | `Secondary` | Style: `Primary` (blue), `Secondary` (grey), `Success` (green), `Danger` (red) |
@@ -58,7 +58,7 @@ File: `configs/modules/help.yml`
 | `quickActions[].action` | – | Action: `ticket` (points to `channels.support`) or `verify` (points to `channels.verify`) |
 | `moduleDescriptions` | `{}` | Custom module descriptions: module key → text. Empty = default text |
 
-Default quick actions: "Ticket öffnen" (🎫, `ticket`) and "Verifizieren" (✅, `verify`). Each quick action uses either `jumpToChannelId` **or** `action`. Maximum 5 buttons.
+Default quick actions: "Open a ticket" (🎫, `ticket`) and "Verifizieren" (✅, `verify`). Each quick action uses either `jumpToChannelId` **or** `action`. Maximum 5 buttons.
 
 ## Examples
 

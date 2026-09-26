@@ -14,7 +14,7 @@ What Grumpy does to protect your server – and itself. Who may do what is descr
 | Verification & CAPTCHA | bots and throwaway accounts | [Welcome & verification](GrumpyWelcome-EN) |
 | Raid protection | join waves | [Welcome & verification](GrumpyWelcome-EN) → `verification.protection.raid` |
 | Role safety | privilege escalation via self-assignable or automatically granted roles | built in, see [permission model](Permissions-EN) |
-| Dashboard permission model | access beyond one's areas, roles above one's own standing | built in, areas under **Dashboard-Zugriff** |
+| Dashboard permission model | access beyond one's areas, roles above one's own standing | built in, areas under **Dashboard access** |
 | Mention protection | unwanted `@everyone`/role pings | built in |
 | Outgoing request protection | access to internal networks via feed/image/stream URLs | built in |
 | Dashboard baseline protection | foreign access, session theft, cross-site requests | built in |
@@ -52,7 +52,7 @@ Details: [Welcome & verification](GrumpyWelcome-EN).
 - For self-assignable roles, temporary roles and role commands Grumpy checks hierarchy and dangerous permissions before a role can be handed out. Roles with permissions like Administrator, Ban Members or Manage Messages can only be set up by an administrator.
 - **Every field through which Grumpy grants roles** is checked on save like a direct grant by you: verification roles (`roles.unverified`, `roles.member`), birthday role, level and invite reward roles and the team roles of ticket categories. A newly entered role must be below your highest role and may not carry staff permissions (unless you are an administrator).
 - **Again at runtime:** before every automatic grant – verification, birthday, level and invite rewards, a click on a self-assignable role, a role command – Grumpy re-checks the role. If it has meanwhile gained staff permissions or grants dashboard access, it is not handed out.
-- **Dashboard roles count as dangerous.** Roles that receive areas under **Dashboard-Zugriff** carry no Discord permissions but allow changes to the bot. They are therefore treated exactly like roles with staff permissions.
+- **Dashboard roles count as dangerous.** Roles that receive areas under **Dashboard access** carry no Discord permissions but allow changes to the bot. They are therefore treated exactly like roles with staff permissions.
 - **`role-toggle` commands** may only be created by members with "Manage Roles" – otherwise anyone could hand themselves roles via a command.
 - Sticky roles never restore roles with dangerous permissions and nothing after a ban.
 - Mod actions respect the role hierarchy; automatic escalation only goes up to the permissions of the warning moderator.
@@ -81,7 +81,7 @@ When Grumpy fetches addresses someone entered – RSS feeds, radio streams, imag
 
 - **Login via Discord only** (OAuth2, only `identify` and `guilds`, with `state` check). Grumpy stores no Discord token.
 - **Only with a shared server:** only people who share at least one server with Grumpy get a session. Optionally `dashboard.allowedGuildIds` restricts the dashboard to specific servers.
-- **Session:** random session ID in a signed `httpOnly` cookie (`SameSite=Lax`, on HTTPS `Secure` and with the `__Host-` prefix so subdomains cannot set it). The database only stores a hash of the ID. Valid for at most 7 days, ends after **3 days without use**; at most **5 sessions per person** (a sixth sign-in ends the one unused for the longest time). Logging out ends the session on the server, **Überall abmelden** (log out everywhere) ends all of the person's sessions. Existing logins stayed valid when updating to 2.1.1.
+- **Session:** random session ID in a signed `httpOnly` cookie (`SameSite=Lax`, on HTTPS `Secure` and with the `__Host-` prefix so subdomains cannot set it). The database only stores a hash of the ID. Valid for at most 7 days, ends after **3 days without use**; at most **5 sessions per person** (a sixth sign-in ends the one unused for the longest time). Logging out ends the session on the server, **Sign out everywhere** (log out everywhere) ends all of the person's sessions. Existing logins stayed valid when updating to 2.1.1.
 - **After login** the redirect only leads to pages of the dashboard itself.
 - **Permissions fresh on every request:** access and area permissions are checked against Discord on every call, not taken from the session. Authentication, cross-site protection and rate limits apply to the endpoint actually called and before the request body is processed.
 - **Areas per module:** a module's settings belong to that module's area. **Moderation** (automod/anti-nuke), **Welcome** (verification) and **Minecraft** (Pelican) may only be changed by owners and administrators.
@@ -110,7 +110,7 @@ Run the dashboard behind a reverse proxy with TLS and don't expose its port dire
 - Give Grumpy a high enough role, but only the permissions your modules need.
 - Enable dashboard role rules if not everyone with "Manage Server" should be able to change everything in the panel.
 - Set your own random `sessionSecret` (otherwise it is derived from the client secret and the log warns). Changing it logs everyone out once.
-- If you suspect a compromised account: **Überall abmelden** (log out everywhere) in the dashboard.
+- If you suspect a compromised account: **Sign out everywhere** (log out everywhere) in the dashboard.
 - Install updates promptly – see [Update & deploy](Update-and-Deploy-EN).
 - Please don't post security issues publicly; report them directly to the developer (darksoon).
 

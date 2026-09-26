@@ -34,16 +34,16 @@ Grumpy can only play in **one** channel per server at a time.
 ### In the dashboard
 
 1. **Modules → Radio**: set default volume and auto-leave; the stations (presets) are listed here too. Editable on the main server only.
-2. The easiest way to add **custom stations** is **Members & moderation → Radio → Sender** (stations) – with a form and **Stream testen** (test stream) (details: [Dashboard: members & moderation](Dashboard-Members-EN#custom-stations)). New stations are immediately available in `/radio start`, `/radio list`, the permanent radio and the station switch.
+2. The easiest way to add **custom stations** is **Members & moderation → Radio → Sender** (stations) – with a form and **Test stream** (test stream) (details: [Dashboard: members & moderation](Dashboard-Members-EN#custom-stations)). New stations are immediately available in `/radio start`, `/radio list`, the permanent radio and the station switch.
 3. **Members & moderation → Radio**: see what's playing (station, channel, listeners, state), **switch station** or **set up & start** / **turn off** the **permanent radio** with voice channel and station. Controlling it there requires "Manage Server". When you **switch station**, Grumpy checks the new station first (address resolves, no internal target, server responds, audio arrives). If it is not reachable, the current station keeps playing and you get a notice such as "**TechnoBase.FM** is not reachable right now: the stream address no longer exists (station discontinued or moved?). The current station keeps playing."
 
-![Radio: current station, permanent radio and station list](images/dashboard/radio.webp)
+![Radio: current station, permanent radio and station list](images/dashboard/radio-en.webp)
 
 *Sample data: Radio: current station, permanent radio and station list*
 
-![Editing a station with a successful “Stream testen” (test stream)](images/dashboard/radio-sender-test.webp)
+![Editing a station with a successful test stream](images/dashboard/radio-sender-test-en.webp)
 
-*Sample data: Editing a station with a successful “Stream testen” (test stream)*
+*Sample data: Editing a station with a successful test stream*
 
 *Starting* an interactive radio only works via `/radio start`, because Grumpy needs your current voice channel for that.
 
@@ -80,7 +80,7 @@ File: `configs/modules/music.yml`
 | `defaultVolume` | `80` | Default volume, 0–200 (100 = original). |
 | `presets[].id` | – | Station ID for `/radio start`, max. 32 characters, lower-cased, must be unique. |
 | `presets[].label` | – | Station name (display). |
-| `presets[].url` | – | **Stream-URL**: direct audio link (Icecast/SHOUTcast, `http(s)://`), not a web page. The dashboard checks new or changed URLs on save: no credentials, no internal or unresolvable addresses. It's easier on the radio page with "Sender hinzufügen" (add station) and the stream test. |
+| `presets[].url` | – | **Stream URL**: direct audio link (Icecast/SHOUTcast, `http(s)://`), not a web page. The dashboard checks new or changed URLs on save: no credentials, no internal or unresolvable addresses. It's easier on the radio page with "Add station" (add station) and the stream test. |
 | `presets[].description` | `""` | Short description, max. 100 characters. |
 | `presets[].color` | `#5865F2` | Embed colour, `#RRGGBB`. |
 | `passive.enabled` | `false` | Permanent radio active. |
@@ -112,7 +112,7 @@ presets:
     color: "#8E7CC3"
 ```
 
-Then `/radio reload` or save in the dashboard – the station appears in `/radio list`. Without YAML: in the dashboard under **Members & moderation → Radio → Sender hinzufügen** (add station) enter name, stream URL and description, click **Stream testen** (test stream), save.
+Then `/radio reload` or save in the dashboard – the station appears in `/radio list`. Without YAML: in the dashboard under **Members & moderation → Radio → Add station** (add station) enter name, stream URL and description, click **Test stream** (test stream), save.
 
 ### Scenario: lounge with permanent radio
 
@@ -134,9 +134,9 @@ Everyone is in the "Party" channel: `/radio start station:hardbase`. Once everyo
 
 **Only an admin can stop the permanent radio** – intentional, so single listeners can't turn it off.
 
-**No sound / stream ends immediately** – check the stream URL (a direct audio stream, not a web page). Grumpy needs "Connect" and "Speak". In the dashboard, **Stream testen** (test stream) helps.
+**No sound / stream ends immediately** – check the stream URL (a direct audio stream, not a web page). Grumpy needs "Connect" and "Speak". In the dashboard, **Test stream** (test stream) helps.
 
-**"Station not reachable – the stream address no longer exists"** – The station was discontinued or moved; its address no longer resolves. On a station switch the current station keeps playing. Fix: in the dashboard under **Radio → Sender** (stations) change the URL (look up the new address at the station, **Stream testen**) or delete the station. Other reasons in the notice: "the address points to an internal target and is blocked", "the stream server returned an error", "the address does not serve an audio stream" (e.g. the domain was sold to a third party and now shows a web page), "the stream server is not responding".
+**"Station not reachable – the stream address no longer exists"** – The station was discontinued or moved; its address no longer resolves. On a station switch the current station keeps playing. Fix: in the dashboard under **Radio → Station** (stations) change the URL (look up the new address at the station, **Test stream**) or delete the station. Other reasons in the notice: "the address points to an internal target and is blocked", "the stream server returned an error", "the address does not serve an audio stream" (e.g. the domain was sold to a third party and now shows a web page), "the stream server is not responding".
 
 **Channel status shows nothing** – Grumpy lacks "Set Voice Channel Status". The radio still plays.
 

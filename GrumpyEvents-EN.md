@@ -24,13 +24,13 @@ The start check runs every minute. Events can be scheduled at most 366 days ahea
 
 ### In the dashboard
 
-**Inhalte & Automationen → Inhalte erstellen → Events**:
+**Content & Automations → Create content → Events**:
 
-- **Neues Event** (new event): enter channel, **Titel** (title), **Beschreibung** (description), **Beginn** (start date and time) and **Max. Teilnehmer (0 = unbegrenzt)** (max participants), then create.
-- **Bearbeiten** (edit): change title, description, start time and participant cap afterwards – the embed is updated.
-- **Absagen** (cancel): the event is deleted and its message removed.
+- **New event** (new event): enter channel, **Title** (title), **Description** (description), **Start** (start date and time) and **Max. participants (0 = unlimited)** (max participants), then create.
+- **Edit** (edit): change title, description, start time and participant cap afterwards – the embed is updated.
+- **Cancel event** (cancel): the event is deleted and its message removed.
 
-You need edit rights for the dashboard area "Inhalte erstellen".
+You need edit rights for the dashboard area "Create content".
 
 ### Via command
 
@@ -74,7 +74,7 @@ The first ten yes-RSVPs get a spot; after that the yes button is blocked for oth
 
 ### Scenario: postpone an event
 
-In the dashboard under **Inhalte erstellen → Events**, click **Bearbeiten** on the event and change **Beginn**. This isn't possible via command – you'd have to cancel and recreate (losing the answers).
+In the dashboard under **Create content → Events**, click **Edit** on the event and change **Start**. This isn't possible via command – you'd have to cancel and recreate (losing the answers).
 
 ## Troubleshooting
 

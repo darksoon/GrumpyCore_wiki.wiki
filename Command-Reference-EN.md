@@ -312,4 +312,4 @@ Commands of a disabled module (`addons.<module>: false`) are not registered. [Ne
 | `/mc status` | Everyone | Overview of all servers (status, players, total). With the `server` option: detail view of one server with MOTD, version, ping, address, player list and server icon. Results are cached for 10 seconds. |
 | `/mc setup ankuendigungen` | Manage Server | Sets the channel (`kanal`) for start/stop/restart announcements. Grumpy first checks that it can view the channel, send messages and embed links there. |
 | `/mc setup livestatus` | Manage Server | Posts the live status embed in `kanal` and keeps it up to date. When moved to another channel, the old message is deleted. |
-| `/mc setup aus` | Manage Server | Turns off the **announcements** (Ankündigungen) or the **live status** (Live-Status), chosen with `was`. For the live status, the status message is removed. |
+| `/mc setup aus` | Manage Server | Turns off the **announcements** (Announcements) or the **live status** (Live-Status), chosen with `was`. For the live status, the status message is removed. |

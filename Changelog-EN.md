@@ -36,7 +36,7 @@ Grumpy follows [SemVer](https://semver.org/):
 
 - **Role management in the dashboard:** create, edit (permissions with German explanations), move, delete roles and give them to or take them from members – with the same limits as in Discord: only below your own highest role, only grant permissions you have, staff and dashboard roles for administrators only. → [Dashboard: roles](Dashboard-Roles-EN)
 - **Members:** search and profile (level, invites, cases, tickets, temporary roles, birthday); names and avatars instead of IDs in all lists, missing members are loaded, former members are marked. → [Dashboard: members](Dashboard-Member-Profiles-EN)
-- **Radio:** create, edit, delete custom stations, with "Stream testen" (test stream); available in `/radio`, the permanent radio and the station switch. Station URLs are also checked against internal targets in the general settings editor. → [Members & moderation](Dashboard-Members-EN#custom-stations)
+- **Radio:** create, edit, delete custom stations, with "Test stream" (test stream); available in `/radio`, the permanent radio and the station switch. Station URLs are also checked against internal targets in the general settings editor. → [Members & moderation](Dashboard-Members-EN#custom-stations)
 - **Texts:** help texts in the settings editor re-checked against the code and made more specific (e.g. XP boost, escalation duration only for timeouts); wrong placeholder hints fixed – welcome `%user_mention%` etc., birthdays only `{{user}}`, ticket channel name `{user}`/`{id}`, voice channel `%user%`/`%user_id%`, bitrate in kbit/s.
 
 ## 2.1.1 – 2026-09-26
@@ -49,7 +49,7 @@ Security update following a security review of the dashboard. The protections at
 - **Images:** welcome background only via the protected fetch (`https://`), pixel limit 4096 × 4096, at most two previews at the same time.
 - **Mentions:** the birthday text only pings the birthday person; ping roles (tickets, alert, existing announcements/feeds) are checked against the editor.
 - **Permissions:** module settings per area (Moderation, Welcome, Minecraft administrators only), backup import respects the role hierarchy, ticket actions only for visible tickets, mod log per server, session only with a shared server (at most 5 per person).
-- **Sessions:** IDs stored hashed only, 3-day idle limit, "Überall abmelden" (log out everywhere), `__Host-` cookie – existing logins stay valid.
+- **Sessions:** IDs stored hashed only, 3-day idle limit, "Sign out everywhere" (log out everywhere), `__Host-` cookie – existing logins stay valid.
 - **Smaller items:** blocked name patterns as wildcards (`*`, `?`) instead of regular expressions, no internal error texts and loopback targets for Minecraft, backup export via POST, no XP/bonus self-favouring, counters only with "Manage Channels", optional server allowlist (`dashboard.allowedGuildIds`), **reposting ticket panels** in the dashboard works again, real 404 for unknown file paths.
 
 > **When updating:** convert old regex name patterns in `welcome.yml` to wildcards and set your own `sessionSecret` if needed. See [Update & deploy](Update-and-Deploy-EN).

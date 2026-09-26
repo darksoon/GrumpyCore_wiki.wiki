@@ -23,14 +23,14 @@ Messages that collect enough ⭐ reactions are automatically copied to the starb
 ### In the dashboard
 
 1. Select the main server → **Modules → Sternwand**.
-2. Choose the **Starboard-Kanal** (or leave it empty and set the `starboard` channel under **Kanäle & Rollen**).
-3. Adjust **Benötigte Reaktionen** (required reactions) and the emoji if needed, then save.
+2. Choose the **Starboard channel** (or leave it empty and set the `starboard` channel under **Channels & roles**).
+3. Adjust **Required reactions** (required reactions) and the emoji if needed, then save.
 
-![Starboard with statistics and entries](images/dashboard/sternwand.webp)
+![Starboard with statistics and entries](images/dashboard/sternwand-en.webp)
 
 *Sample data: Starboard with statistics and entries*
 
-Under **Mitglieder & Moderation → Sternwand** you see the most-starred messages (period: all-time, 30 days, 7 days), entries, stars and top author. With "Manage Messages" you can remove an entry permanently there.
+Under **Members & moderation → Starboard** you see the most-starred messages (period: all-time, 30 days, 7 days), entries, stars and top author. With "Manage Messages" you can remove an entry permanently there.
 
 ### Via command
 
@@ -55,7 +55,7 @@ Under **Mitglieder & Moderation → Sternwand** you see the most-starred message
 | `threshold` | `3` | **Required reactions** (1–100) before a message goes to the starboard. |
 | `ignoredChannels` | `[]` | **Ignored channels** – messages from there never go to the starboard. |
 | `ignoreBots` | `true` | **Ignore bots** – bot messages and stars from bots don't count. |
-| `selfStarAllowed` | `false` | **Eigene Sterne zählen** (count own stars) – on = starring your own message counts; off = the author's star on their own message isn't counted. |
+| `selfStarAllowed` | `false` | **Count self-stars** (count own stars) – on = starring your own message counts; off = the author's star on their own message isn't counted. |
 
 Per entry Grumpy stores the source channel, original message, starboard post, star count and author.
 
@@ -73,7 +73,7 @@ When a meme gets 5 ⭐, it appears on the starboard. If it drops to 4, the post 
 
 ### Scenario: remove an unsuitable entry
 
-Someone starred an unsuitable message. Copy the ID of the original message and run `/starboard remove message-id:<ID>` – or remove the entry in the dashboard under **Sternwand**. The entry stays blocked.
+Someone starred an unsuitable message. Copy the ID of the original message and run `/starboard remove message-id:<ID>` – or remove the entry in the dashboard under **Starboard**. The entry stays blocked.
 
 ## Troubleshooting
 

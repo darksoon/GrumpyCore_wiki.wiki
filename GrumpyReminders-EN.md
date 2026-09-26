@@ -23,7 +23,7 @@ Personal reminders for every member: when the time is up, Grumpy sends you a dir
 
 ### In the dashboard
 
-Not available – reminders are personal and are created by command only. You can still switch the module on and off under **Module**.
+Not available – reminders are personal and are created by command only. You can still switch the module on and off under **Modules**.
 
 ### Via command
 

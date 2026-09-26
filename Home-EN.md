@@ -31,63 +31,63 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Moderation](GrumpyMod-EN) | Warnings, timeouts, bans, auto-mod, anti-nuke, reports, server audit log | yes – “Module”, “Verwalten → Fallhistorie” | `/mod warn` |
-| [Welcome](GrumpyWelcome-EN) | Greeting, verification with CAPTCHA, raid protection, sticky roles | yes – “Module → Willkommen” | `/welcome setup-verify` |
+| [Moderation](GrumpyMod-EN) | Warnings, timeouts, bans, auto-mod, anti-nuke, reports, server audit log | yes – “Modules”, “Manage → Case history” | `/mod warn` |
+| [Welcome](GrumpyWelcome-EN) | Greeting, verification with CAPTCHA, raid protection, sticky roles | yes – “Modules → Welcome” | `/welcome setup-verify` |
 
 ### Community & engagement
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Levels & XP](GrumpyLeveling-EN) | XP for messages and voice, rank cards, reward roles | yes – “Module”, “Mitglieder & Moderation → Level & XP” | `/rank` |
-| [Self-assignable roles](GrumpyReactionRoles-EN) | Roles via buttons or select menus | yes – “Inhalte & Automationen → Selbst wählbare Rollen” | `/reactionrole panel create` |
-| [Suggestions](GrumpySuggestions-EN) | Suggestions with voting and status | yes – “Mitglieder & Moderation → Vorschläge” | `/suggestion submit` |
-| [Polls](GrumpyPolls-EN) | Polls with live results | yes – “Inhalte & Automationen → Inhalte erstellen” | `/poll create` |
-| [Starboard](GrumpyStarboard-EN) | Collect popular messages | yes – “Mitglieder & Moderation → Sternwand” | `/starboard top` |
-| [Giveaways](GrumpyGiveaways-EN) | Timed giveaways with reroll | yes – “Verwalten → Verlosungen” | `/giveaway start` |
-| [Events](GrumpyEvents-EN) | Events with RSVPs and start ping | yes – “Inhalte & Automationen → Inhalte erstellen” | `/event create` |
-| [Birthdays](GrumpyBirthdays-EN) | Congratulations and birthday role | yes – “Mitglieder & Moderation → Geburtstage” | `/birthday set` |
-| [Invites](GrumpyInvites-EN) | Invite tracking, leaderboard, reward roles | yes – “Mitglieder & Moderation → Einladungen” | `/invites stats` |
-| [Voice channels](GrumpyVoice-EN) | Join-to-create: a personal voice channel per user | yes – settings only (“Module”) | `/voice rename` |
-| [Radio](GrumpyMusic-EN) | Internet radio in a voice channel, including 24/7 mode | yes – “Module”, “Mitglieder & Moderation → Radio” (incl. custom stations) | `/radio start` |
+| [Levels & XP](GrumpyLeveling-EN) | XP for messages and voice, rank cards, reward roles | yes – “Modules”, “Members & moderation → Levels & XP” | `/rank` |
+| [Self-assignable roles](GrumpyReactionRoles-EN) | Roles via buttons or select menus | yes – “Content & Automations → Self-assignable roles” | `/reactionrole panel create` |
+| [Suggestions](GrumpySuggestions-EN) | Suggestions with voting and status | yes – “Members & moderation → Suggestions” | `/suggestion submit` |
+| [Polls](GrumpyPolls-EN) | Polls with live results | yes – “Content & Automations → Create content” | `/poll create` |
+| [Starboard](GrumpyStarboard-EN) | Collect popular messages | yes – “Members & moderation → Starboard” | `/starboard top` |
+| [Giveaways](GrumpyGiveaways-EN) | Timed giveaways with reroll | yes – “Manage → Giveaways” | `/giveaway start` |
+| [Events](GrumpyEvents-EN) | Events with RSVPs and start ping | yes – “Content & Automations → Create content” | `/event create` |
+| [Birthdays](GrumpyBirthdays-EN) | Congratulations and birthday role | yes – “Members & moderation → Birthdays” | `/birthday set` |
+| [Invites](GrumpyInvites-EN) | Invite tracking, leaderboard, reward roles | yes – “Members & moderation → Invites” | `/invites stats` |
+| [Voice channels](GrumpyVoice-EN) | Join-to-create: a personal voice channel per user | yes – settings only (“Modules”) | `/voice rename` |
+| [Radio](GrumpyMusic-EN) | Internet radio in a voice channel, including 24/7 mode | yes – “Modules”, “Members & moderation → Radio” (incl. custom stations) | `/radio start` |
 
 ### Support
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Tickets](GrumpyTickets-EN) | Ticket panels, forms, claiming, transcripts, ratings | yes – “Module”, “Verwalten → Tickets” (incl. reposting panels) | `/tickets setup-panel` |
-| [Help](GrumpyHelp-EN) | Automatically maintained help hub with module picker | yes – settings only (“Module”) | `/help` |
+| [Tickets](GrumpyTickets-EN) | Ticket panels, forms, claiming, transcripts, ratings | yes – “Modules”, “Manage → Tickets” (incl. reposting panels) | `/tickets setup-panel` |
+| [Help](GrumpyHelp-EN) | Automatically maintained help hub with module picker | yes – settings only (“Modules”) | `/help` |
 
 ### Notifications & feeds
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Announcements](GrumpyAnnouncements-EN) | Scheduled and recurring announcements | yes – “Inhalte & Automationen → Inhalte erstellen” | `/announce create` |
-| [News](GrumpyNews-EN) | Structured news posts via DM to the bot | yes – settings only (“Module”) | – (DM Grumpy) |
-| [RSS](GrumpyRss-EN) | Post RSS/Atom feeds to channels | yes – “Inhalte & Automationen → Feeds” | `/rss add` |
-| [YouTube](GrumpyYoutube-EN) | Notify about new videos | yes – “Inhalte & Automationen → Feeds” | `/youtube add` |
-| [Twitch](GrumpyTwitch-EN) | Go-live notifications | yes – “Inhalte & Automationen → Feeds” | `/twitch add` |
+| [Announcements](GrumpyAnnouncements-EN) | Scheduled and recurring announcements | yes – “Content & Automations → Create content” | `/announce create` |
+| [News](GrumpyNews-EN) | Structured news posts via DM to the bot | yes – settings only (“Modules”) | – (DM Grumpy) |
+| [RSS](GrumpyRss-EN) | Post RSS/Atom feeds to channels | yes – “Content & Automations → Feeds” | `/rss add` |
+| [YouTube](GrumpyYoutube-EN) | Notify about new videos | yes – “Content & Automations → Feeds” | `/youtube add` |
+| [Twitch](GrumpyTwitch-EN) | Go-live notifications | yes – “Content & Automations → Feeds” | `/twitch add` |
 | [Reminders](GrumpyReminders-EN) | Personal reminders via DM | no (personal command) | `/remind add` |
 
 ### Server tools
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Settings](GrumpySettings-EN) | Toggle modules and set channels via slash command | yes – “Module”, “Kanäle & Rollen” | `/settings show` |
-| [Custom commands](GrumpyCommands-EN) | Self-defined commands (text, embed, role) | yes – “Inhalte & Automationen → Befehle & Trigger” | `/cc add` |
-| [Triggers](GrumpyTriggers-EN) | Automatic replies to keywords | yes – “Inhalte & Automationen → Befehle & Trigger” | `/trigger add` |
-| [Embed builder](GrumpyEmbed-EN) | Build embeds interactively, no JSON | yes – “Inhalte & Automationen → Inhalte erstellen” | `/embed build` |
-| [Temporary roles](GrumpyTempRoles-EN) | Time-limited roles with automatic removal | yes – “Mitglieder & Moderation → Rollen auf Zeit” | `/temprole add` |
-| [Server stats](GrumpyServerstats-EN) | Counters as channel names (members, boosts, players …) | yes – “Inhalte & Automationen → Server-Zähler” | `/serverstats add` |
+| [Settings](GrumpySettings-EN) | Toggle modules and set channels via slash command | yes – “Modules”, “Channels & roles” | `/settings show` |
+| [Custom commands](GrumpyCommands-EN) | Self-defined commands (text, embed, role) | yes – “Content & Automations → Commands & Triggers” | `/cc add` |
+| [Triggers](GrumpyTriggers-EN) | Automatic replies to keywords | yes – “Content & Automations → Commands & Triggers” | `/trigger add` |
+| [Embed builder](GrumpyEmbed-EN) | Build embeds interactively, no JSON | yes – “Content & Automations → Create content” | `/embed build` |
+| [Temporary roles](GrumpyTempRoles-EN) | Time-limited roles with automatic removal | yes – “Members & moderation → Temporary roles” | `/temprole add` |
+| [Server stats](GrumpyServerstats-EN) | Counters as channel names (members, boosts, players …) | yes – “Content & Automations → Server Counters” | `/serverstats add` |
 
 ### Dashboard features without a module
 
 | Feature | Purpose | Dashboard | Command |
 |---|---|---|---|
-| [Roles](Dashboard-Roles-EN) | View, create, edit, move, delete and assign server roles | “Mitglieder & Moderation → Rollen” | – |
-| [Members](Dashboard-Member-Profiles-EN) | Member list with search and profile (level, invites, cases, tickets, temporary roles, birthday) | “Mitglieder & Moderation → Mitglieder” | – |
-| [Server backup](Dashboard-Backup-EN) | Export and import the server structure | “Server-Backup” | – |
+| [Roles](Dashboard-Roles-EN) | View, create, edit, move, delete and assign server roles | “Members & moderation → Roles” | – |
+| [Members](Dashboard-Member-Profiles-EN) | Member list with search and profile (level, invites, cases, tickets, temporary roles, birthday) | “Members & moderation → Members” | – |
+| [Server backup](Dashboard-Backup-EN) | Export and import the server structure | “Server backup” | – |
 
-![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht.webp)
+![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht-en.webp)
 
 *Sample data: Dashboard overview with quick actions, key figures, trends and recent activity*
 
@@ -95,7 +95,7 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Minecraft](GrumpyMinecraft-EN) | Server status, live status embed, start/stop messages, optional Pelican control | yes – “Module”, “Verwalten → Minecraft” | `/mc status` |
+| [Minecraft](GrumpyMinecraft-EN) | Server status, live status embed, start/stop messages, optional Pelican control | yes – “Modules”, “Manage → Minecraft” | `/mc status` |
 
 ---
 

@@ -8,7 +8,7 @@ Schedule messages that Grumpy posts at a fixed time – once or recurring (daily
 |---|---|
 | Addon toggle | `addons.announcements` in `config.yml` |
 | Settings | no YAML, everything lives in the database |
-| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Inhalte erstellen (Create content) → tab “Ankündigungen” (area “Inhalte erstellen”) |
+| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Inhalte erstellen (Create content) → tab “Announcements” (area “Create content”) |
 | Channels/roles from config.yml | none |
 
 ## Purpose
@@ -22,7 +22,7 @@ Grumpy checks every minute whether an announcement is due. Recurring announcemen
 
 ### In the dashboard
 
-1. Open **Inhalte & Automationen → Inhalte erstellen** and pick the **Ankündigungen** tab.
+1. Open **Content & Automations → Create content** and pick the **Announcements** tab.
 2. Choose channel, time, text, repetition and optionally a ping role.
 3. Save. Existing announcements can also be **edited** there (channel, text, time, repetition, ping role) or cancelled.
 

@@ -2,9 +2,9 @@
 
 > 🇩🇪 [Deutsche Version](Dashboard-Overview)
 
-The **Übersicht** (overview) is a server's start page in the [dashboard](Dashboard-EN) (menu item **Dashboard**). It shows "Was auf *server name* los ist …" (what's going on: members, open tickets, moderation of the last 7 days and the latest events).
+The **Overview** (overview) is a server's start page in the [dashboard](Dashboard-EN) (menu item **Dashboard**). It shows "Was auf *server name* los ist …" (what's going on: members, open tickets, moderation of the last 7 days and the latest events).
 
-Required area: **Übersicht und Statistik** (read is enough). Without access to it you land directly on the first area you are allowed to see.
+Required area: **Overview and statistics** (read is enough). Without access to it you land directly on the first area you are allowed to see.
 
 ## Direkt erledigen (quick actions)
 
@@ -15,9 +15,9 @@ Shortcuts that only appear if you may open the respective area:
 | Tickets ansehen (view tickets) | [Tickets](Dashboard-Members-EN#tickets) |
 | Inhalt erstellen (create content) | [Create content](Dashboard-Content-EN#create-content) |
 | Module einstellen (configure modules) | [Modules](Dashboard-Settings-EN) (main server only) |
-| Minecraft prüfen (check Minecraft) | [Minecraft](Dashboard-Minecraft-EN) (on other servers instead of "configure modules") |
+| Check Minecraft (check Minecraft) | [Minecraft](Dashboard-Minecraft-EN) (on other servers instead of "configure modules") |
 
-![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht.webp)
+![Dashboard overview with quick actions, key figures, trends and recent activity](images/dashboard/uebersicht-en.webp)
 
 *Sample data: Dashboard overview with quick actions, key figures, trends and recent activity*
 
@@ -35,18 +35,18 @@ The number of running giveaways is shown as well.
 
 ## Entwicklung (trends)
 
-The **Entwicklung** chart shows how your server is developing:
+The **Trends** chart shows how your server is developing:
 
-- Tabs **Aktivität** (activity), **Mitglieder** (members) and **Moderation**
+- Tabs **Activity** (activity), **Members** (members) and **Moderation**
 - Time range **7**, **14**, **30** or **90 days** (default 30)
 - Tiles **Beitritte (7 Tage)** (joins), **Austritte (7 Tage)** (leaves), **Befehle (7 Tage)** (commands), **Nachrichten (7 Tage)** (messages), each compared with the previous week and with a small sparkline
 - "Mitglieder diese Woche" (members this week) as a change
 
-![“Entwicklung” card with weekly tiles and a 30-day chart](images/dashboard/uebersicht-trends.webp)
+![“Trends” card with weekly tiles and a 30-day chart](images/dashboard/uebersicht-trends-en.webp)
 
-*Sample data: “Entwicklung” card with weekly tiles and a 30-day chart*
+*Sample data: “Trends” card with weekly tiles and a 30-day chart*
 
-![Key figures and trends on a smartphone](images/dashboard/mobil-trends.webp)
+![Key figures and trends on a smartphone](images/dashboard/mobil-trends-en.webp)
 
 *Sample data: Key figures and trends on a smartphone*
 
@@ -64,26 +64,26 @@ Grumpy counts per server and day (UTC) while running:
 
 The counters live in memory and are written to the database (table `DailyStat`) **every 5 minutes** and on a clean shutdown. If the bot crashes, at most the last few minutes are lost.
 
-> Counting only runs while the dashboard is enabled. Right after setup it says "Noch keine Daten – die Zählung beginnt mit diesem Update." (no data yet) – the trends fill up day by day.
+> Counting only runs while the dashboard is enabled. Right after setup it says "No data yet – tracking starts with this update." (no data yet) – the trends fill up day by day.
 
 ## Minecraft servers
 
-If the [Minecraft module](GrumpyMinecraft-EN) is active, the overview on the **main server** lists all servers with their state (**Online**, **Offline**, **Startet** (starting), **Fährt herunter** (stopping), **Unbekannt** (unknown)) and player count. Details and controls: [Dashboard: Minecraft](Dashboard-Minecraft-EN).
+If the [Minecraft module](GrumpyMinecraft-EN) is active, the overview on the **main server** lists all servers with their state (**Online**, **Offline**, **Starting** (starting), **Shutting down** (stopping), **Unknown** (unknown)) and player count. Details and controls: [Dashboard: Minecraft](Dashboard-Minecraft-EN).
 
-## Letzte Aktivität (recent activity)
+## Recent activity (recent activity)
 
 The last 20 events, newest first:
 
-- Mod actions ("*moderator* · warn für *user*")
+- Mod actions ("*moderator* · warn for *user*")
 - Tickets opened and closed
 - Giveaways started and ended
-- Dashboard changes ("*name* hat im Dashboard *area* geändert") – see [audit log](Dashboard-Audit-Log-EN)
+- Dashboard changes ("*name* changed *area* in the dashboard") – see [audit log](Dashboard-Audit-Log-EN)
 
-![“Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet.webp)
+![“Recent activity” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet-en.webp)
 
-*Sample data: “Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes*
+*Sample data: “Recent activity” with tickets, moderation, giveaways and dashboard changes*
 
-You only see what you could see anyway: mod actions only with access to "Moderation und Fälle", tickets only with "Tickets", giveaways only with "Verlosungen", dashboard changes only as an administrator. Names are resolved, former members are marked. If nothing has happened yet: "Noch keine Aktivität — …" (no activity yet – new tickets, moderation actions, giveaways and dashboard changes appear here).
+You only see what you could see anyway: mod actions only with access to "Moderation and cases", tickets only with "Tickets", giveaways only with "Giveaways", dashboard changes only as an administrator. Names are resolved, former members are marked. If nothing has happened yet: "Noch keine Activity — …" (no activity yet – new tickets, moderation actions, giveaways and dashboard changes appear here).
 
 ## Troubleshooting
 

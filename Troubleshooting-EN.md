@@ -59,13 +59,13 @@ The console shows `[dashboard] enabled but not started: …` with the reason –
 In the Discord Developer Portal under *OAuth2 → Redirects* there must be exactly `<publicUrl>/auth/callback`, and `dashboard.publicUrl` must match the address you open the dashboard with.
 
 **After logging in I don't see my server / 403.**
-You need owner, Administrator or "Manage Server" permissions on the server, or a role that was granted areas under **Dashboard-Zugriff** (dashboard access). Grumpy itself must also be on the server, and if `dashboard.allowedGuildIds` is set, the server must be listed there. Permissions are checked fresh on every request. → [Dashboard](Dashboard-EN)
+You need owner, Administrator or "Manage Server" permissions on the server, or a role that was granted areas under **Dashboard access** (dashboard access). Grumpy itself must also be on the server, and if `dashboard.allowedGuildIds` is set, the server must be listed there. Permissions are checked fresh on every request. → [Dashboard](Dashboard-EN)
 
-**Login message "Du bist auf keinem Server, auf dem Grumpy läuft …".**
+**Login message "You are not on any server where Grumpy is running …".**
 Since 2.1.1 only people who share at least one (allowed) server with Grumpy get a session. Join the server or check `dashboard.allowedGuildIds`. → [Configuration](Configuration-EN)
 
 **I get logged out unexpectedly.**
-A session ends after 7 days or after **3 days without use**. Each person has at most **5** concurrent sessions – logging in on a sixth device drops the one unused for the longest time. "Überall abmelden" (log out everywhere) ends all of them at once. → [Protection features](Security-EN)
+A session ends after 7 days or after **3 days without use**. Each person has at most **5** concurrent sessions – logging in on a sixth device drops the one unused for the longest time. "Sign out everywhere" (log out everywhere) ends all of them at once. → [Protection features](Security-EN)
 
 **Settings cannot be saved or are greyed out.**
 Module settings, module toggles and central channels/roles are global and can only be changed in the main server (`guildId`). A module's settings belong to that module's area (e.g. Tickets → area "Tickets"); Moderation, Welcome and Minecraft may only be changed by administrators. → [Settings in the dashboard](Dashboard-Settings-EN)

@@ -9,12 +9,12 @@ Every change made through the dashboard is logged. That way you always know **wh
 | Place | What you see there |
 |---|---|
 | Database, table `DashboardAudit` | Permanent record: server, Discord ID and name, area, target, summary (up to 1000 characters), time |
-| Mod log channel (`channels.mod-log`) | Embed **"🖥️ Dashboard-Änderung"** with the fields **Von** (by), **Bereich** (area) and **Änderung** (change) |
-| [Overview](Dashboard-Overview-EN) → **Letzte Aktivität** | "*name* hat im Dashboard *target* geändert" |
+| Mod log channel (`channels.mod-log`) | Embed **"🖥️ Dashboard change"** with the fields **By**, **Area** and **Change** |
+| [Overview](Dashboard-Overview-EN) → **Recent activity** | "*name* changed *target* in the dashboard" |
 
-![“Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet.webp)
+![“Recent activity” with tickets, moderation, giveaways and dashboard changes](images/dashboard/audit-aktivitaet-en.webp)
 
-*Sample data: “Letzte Aktivität” with tickets, moderation, giveaways and dashboard changes*
+*Sample data: “Recent activity” with tickets, moderation, giveaways and dashboard changes*
 
 The embed only goes to the mod log **of the same server**: changes on another server are stored in the database but don't appear in the main server's mod log (other people read along there). If no valid mod log channel is set, only the embed is skipped – the database entry is still written. The embed pings nobody.
 
@@ -47,9 +47,9 @@ If someone changes a secret field (e.g. `pelican.apiKey`), the log only contains
 
 An admin changes the anti-spam threshold in the **Moderation** settings editor. The mod log shows:
 
-> **🖥️ Dashboard-Änderung**
-> **Von:** Sven · **Bereich:** settings · mod
-> **Änderung:** autoMod.antiSpam.messages
+> **🖥️ Dashboard change**
+> **By:** Sven · **Area:** settings · mod
+> **Change:** autoMod.antiSpam.messages
 
 ## See also
 

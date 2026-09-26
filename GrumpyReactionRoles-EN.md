@@ -7,7 +7,7 @@ Members pick roles themselves – via button or select menu in a panel that Grum
 | | |
 |---|---|
 | Addon toggle | `addons.reactionroles` in `config.yml` |
-| Settings | `configs/modules/reactionroles.yml` (dashboard: Modules → Selbst wählbare Rollen); panels, groups and roles live in the database |
+| Settings | `configs/modules/reactionroles.yml` (dashboard: Modules → Self-assignable roles); panels, groups and roles live in the database |
 | Dashboard | yes – Content & automations → Self-assignable roles |
 | Channels/roles from config.yml | none |
 
@@ -34,7 +34,7 @@ Each group holds up to **25 roles**. Per group you can also set:
 4. **Add role**: role, label, emoji, description (select menu only), button colour (blue, grey, green, red). Groups and roles can be reordered with "up/down".
 5. Click **Post**. After changes the dashboard shows "Update" – the existing message is then edited.
 
-![Self-assignable roles: panel with a button group and a select-menu group](images/dashboard/reaction-roles.webp)
+![Self-assignable roles: panel with a button group and a select-menu group](images/dashboard/reaction-roles-en.webp)
 
 *Sample data: Self-assignable roles: panel with a button group and a select-menu group*
 

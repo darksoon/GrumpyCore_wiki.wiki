@@ -29,11 +29,11 @@ You need the **channel ID** (starts with `UC`, 24 characters). On YouTube: chann
 
 ### In the dashboard
 
-1. **Inhalte & Automationen → Feeds**, section **YouTube**.
-2. Enter “YouTube-Kanal-ID (UC…) oder Kanal-Link” (a `youtube.com/channel/UC…` link is accepted), optionally a “Anzeigename” (display name), pick the target channel and ping role.
+1. **Content & Automations → Feeds**, section **YouTube**.
+2. Enter “YouTube channel ID (UC…) or channel link” (a `youtube.com/channel/UC…` link is accepted), optionally a “Display name” (display name), pick the target channel and ping role.
 3. Existing entries can be changed there (channel, ping role, display name) or removed.
 
-![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds.webp)
+![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds-en.webp)
 
 *Sample data: Feeds for RSS, YouTube and Twitch*
 

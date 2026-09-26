@@ -31,7 +31,7 @@ All features only run on the **main server** (`guildId`).
 2. **Modules → Willkommen:** configure welcome type, texts, colours and verification. Embeds show a Discord-like preview, banners a real image preview with your unsaved values.
 3. Grumpy posts the verification panel automatically into `channels.verify` on the next start if none exists yet. To post it right away use `/welcome setup-verify`.
 
-![Welcome embed group with live preview](images/dashboard/einstellungen-welcome-embed.webp)
+![Welcome embed group with live preview](images/dashboard/einstellungen-welcome-embed-en.webp)
 
 *Sample data: Welcome embed group with live preview*
 
@@ -70,7 +70,7 @@ File `configs/modules/welcome.yml`. Defaults = the template Grumpy creates on fi
 |---|---|---|
 | `join.enabled` | `true` | Welcome active |
 | `join.mode` | `banner` | Welcome type: `banner` (image) or `embed` |
-| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | **Begleittext** (accompanying text) – plain text above the embed/banner; only here does a mention (`%user_mention%`) actually ping. Placeholders see below |
+| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | **Accompanying text** (accompanying text) – plain text above the embed/banner; only here does a mention (`%user_mention%`) actually ping. Placeholders see below |
 | `join.embed` | title "Welcome to %guild_name%!" … | Embed: title, description, colour, images, author, footer, fields, timestamp – see [Configuration](Configuration-EN#embed-fields) |
 | `join.banner.backgroundColor` | `#1a1a2e` | Banner background |
 | `join.banner.accentColor` | `#ff6b35` | Banner accent |
@@ -95,7 +95,7 @@ File `configs/modules/welcome.yml`. Defaults = the template Grumpy creates on fi
 | `verification.captcha.sessionCooldownSeconds` | `60` | Wait time after a failure (seconds) |
 | `verification.protection.minAccountAgeDays` | `7` | Minimum account age (days); `0` = off |
 | `verification.protection.requireAvatar` | `false` | Require a profile picture |
-| `verification.protection.blockedUsernamePatterns` | `[]` | **Gesperrte Namensmuster** (blocked username patterns) as wildcard patterns (no regular expressions): `*` = any number of characters, `?` = exactly one, case-insensitive. Without wildcards the rule is "name contains the text". |
+| `verification.protection.blockedUsernamePatterns` | `[]` | **Blocked name patterns** (blocked username patterns) as wildcard patterns (no regular expressions): `*` = any number of characters, `?` = exactly one, case-insensitive. Without wildcards the rule is "name contains the text". |
 | `verification.protection.raid.enabled` | `true` | Raid protection active |
 | `verification.protection.raid.joinThreshold` | `5` | Joins until alarm |
 | `verification.protection.raid.windowSeconds` | `30` | Time window (seconds) |

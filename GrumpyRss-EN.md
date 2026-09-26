@@ -20,18 +20,18 @@ How polling works:
 - On the **first** fetch Grumpy only records the current state and posts **nothing** – otherwise an old blog would dump its entire history into the channel. Only entries that appear afterwards are posted.
 - At most **5 new entries** per feed per run, oldest first.
 - The embed contains title, link and up to 300 characters of description.
-- If a feed fails **10 times in a row** (unreachable, invalid XML), Grumpy pauses it for **24 hours** and then retries automatically. The dashboard then shows “pausiert” (paused) or the number of failures.
+- If a feed fails **10 times in a row** (unreachable, invalid XML), Grumpy pauses it for **24 hours** and then retries automatically. The dashboard then shows “paused” (paused) or the number of failures.
 - Only public `http(s)` addresses: internal or private addresses are rejected, also via redirects (see [Protection features](Security-EN)).
 
 ## Setup
 
 ### In the dashboard
 
-1. **Inhalte & Automationen → Feeds**, section **RSS / Atom**.
+1. **Content & Automations → Feeds**, section **RSS / Atom**.
 2. Enter the feed URL, pick a channel, optionally a ping role, add.
 3. Existing feeds can be moved there (channel, ping role) or removed.
 
-![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds.webp)
+![Feeds for RSS, YouTube and Twitch](images/dashboard/feeds-en.webp)
 
 *Sample data: Feeds for RSS, YouTube and Twitch*
 

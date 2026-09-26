@@ -43,7 +43,7 @@ Joins via the **vanity link** (custom server URL) are detected but not attribute
 2. Under **Members & moderation → Invites** you see the leaderboard (regular, bonus, total) and can grant bonus invites (positive = credit, negative = remove, max. ±10,000). You cannot credit a positive bonus to yourself there (except as the server owner).
 3. Newly entered reward roles must be below your highest role and may not carry staff permissions (unless you are an administrator) – otherwise nothing is saved.
 
-![Invite leaderboard with real and bonus invites](images/dashboard/einladungen.webp)
+![Invite leaderboard with real and bonus invites](images/dashboard/einladungen-en.webp)
 
 *Sample data: Invite leaderboard with real and bonus invites*
 
@@ -70,7 +70,7 @@ File: `configs/modules/invites.yml`
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | Invite tracking active. |
-| `fakeThresholdDays` | `7` | **Verdächtig neu, wenn Konto jünger als (Tage)** (suspiciously new if the account is younger than, in days). 0–365, 0 = off. Such joins don't count for the leaderboard and rewards. |
+| `fakeThresholdDays` | `7` | **Suspiciously new if account is younger than (days)** (suspiciously new if the account is younger than, in days). 0–365, 0 = off. Such joins don't count for the leaderboard and rewards. |
 | `logChannelId` | `""` | Log channel for "X joined – invited by Y". Empty = don't post. |
 | `rewardRoles[].invites` | – | Required invites (total), from 1. |
 | `rewardRoles[].roleId` | – | Role granted at that point. |
