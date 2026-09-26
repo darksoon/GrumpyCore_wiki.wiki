@@ -1,92 +1,88 @@
-# RSS — Per-Channel Feed Subscriptions
+# RSS (`rss`)
 
-GrumpyRss subscribes to RSS and Atom feeds and automatically posts new items to a Discord channel, optionally pinging a role.
+> 🇩🇪 [Deutsche Version](GrumpyRss)
 
----
+Grumpy reads RSS and Atom feeds and automatically posts new entries as an embed to a channel – optionally with a role ping.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.rss` in `config.yml` |
+| Settings | no YAML, everything lives in the database |
+| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Feeds → “RSS / Atom” (area “Feeds”) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  rss: true   # Default: true
+Blog articles, patch notes, forum posts, status pages – anything with an RSS or Atom feed lands in Discord automatically.
+
+How polling works:
+- All feeds are fetched every **10 minutes**.
+- On the **first** fetch Grumpy only records the current state and posts **nothing** – otherwise an old blog would dump its entire history into the channel. Only entries that appear afterwards are posted.
+- At most **5 new entries** per feed per run, oldest first.
+- The embed contains title, link and up to 300 characters of description.
+- If a feed fails **10 times in a row** (unreachable, invalid XML), Grumpy pauses it for **24 hours** and then retries automatically. The dashboard then shows “pausiert” (paused) or the number of failures.
+- Only public `http(s)` addresses: internal or private addresses are rejected, also via redirects (see [Protection features](Security-EN)).
+
+## Setup
+
+### In the dashboard
+
+1. **Inhalte & Automationen → Feeds**, section **RSS / Atom**.
+2. Enter the feed URL, pick a channel, optionally a ping role, add.
+3. Existing feeds can be moved there (channel, ping role) or removed.
+
+The dashboard checks that Grumpy can write and embed links in the channel, that **you** may write there, and that you would be allowed to mention the ping role yourself (non-mentionable roles only with “Mention @everyone, @here and All Roles”).
+
+### Via command
+
 ```
-
-No dedicated `configs/modules/rss.yml` — the module has no YAML config file. All settings (feeds, channels, ping roles) are stored per feed in the database via `/rss add`.
-
----
-
-## Security: SSRF Protection
-
-To prevent the bot from being abused to probe internal network addresses (e.g. `localhost`, private IP ranges, cloud metadata endpoints), GrumpyRss validates every feed URL:
-
-- **On subscribe** (`/rss add`): The URL is checked immediately — if it points to an internal/private address, the subscription is rejected (`❌ unsafe-url`).
-- **On every poll**: The check runs again, including on every redirect hop. A hostname can change in between (DNS rebinding), so a one-time check at subscribe time isn't enough.
-
-**What this means for admins:** Only publicly reachable `http://`/`https://` feeds work. Feeds on internal servers, VPNs, or with `localhost`/`127.0.0.1`/private IPs are reliably blocked — this is intended behavior, not a bug.
-
----
-
-## Poll Behavior & Failure Backoff
-
-- The bot checks all active feeds for new items **every 10 minutes**.
-- **First subscription:** On a new feed's very first check, the currently newest item is only stored as a baseline reference — **nothing is posted**. This prevents subscribing to an old, active blog from dumping its entire history into the channel.
-- **A maximum of 5 new items per feed are posted per tick** (oldest first), even if more new items are available — this prevents a message flood after an extended outage.
-- **Failure backoff:** If fetching or parsing a feed fails **10 times in a row** (e.g. domain offline, broken SSL certificate, permanently invalid XML), the bot automatically pauses that feed for **24 hours**. Once the 24 hours have elapsed, the feed is automatically reactivated and polled normally again — no manual reactivation needed. A single successful fetch immediately resets the failure counter to 0.
-
----
+/rss add url:https://example.org/feed.xml channel:#news ping-role:@Blog
+```
 
 ## Commands
 
-All subcommands require the **Manage Guild** permission.
-
-### `/rss add <url> [channel] [ping-role]`
-
-Subscribes to a new feed.
-
-| Option | Required | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `url` | yes | Feed URL (RSS or Atom), must start with `http://` or `https://` |
-| `channel` | no | Target channel for new items (Text or Announcement) — default: current channel |
-| `ping-role` | no | Role to ping on new items |
+| `/rss add` | Manage Server | Subscribes to a feed. Options: `url` (RSS/Atom, required), `channel` (text or announcement channel, default: current channel), `ping-role` (optional). The reply contains the feed ID. |
+| `/rss remove` | Manage Server | Removes the subscription with the given `id` (see `/rss list`). |
+| `/rss list` | Manage Server | Lists all feeds of the server with ID, channel, URL and ping role. |
 
-```
-/rss add url:https://blog.example.com/feed.xml
-/rss add url:https://blog.example.com/feed.xml channel:#news ping-role:@Updates
-```
+## Settings
 
-**Limit:** maximum **20 feeds per server**. A feed can only be subscribed once per server (subscribing the same URL twice → error).
+No YAML file. Per feed Grumpy stores:
 
----
+| Field | Meaning |
+|---|---|
+| Feed URL | absolute `http(s)` address of the feed |
+| Channel | where new entries are posted |
+| Ping role | optional, mentioned on every new entry |
+| Seen entries | internal: which entries were already posted/marked as seen |
+| Failures / paused since | internal: failure counter and pause timestamp |
 
-### `/rss remove <id>`
+Limits: at most **20 feeds per server**.
 
-Removes a subscription by ID (see `/rss list`).
+## Examples
 
-```
-/rss remove id:3
-```
+### Scenario: A game's patch notes
 
----
+1. Find the feed address of the patch notes page (often `/feed`, `/rss` or `.xml`).
+2. `/rss add url:<feed URL> channel:#patchnotes`
+3. After the first fetch (up to 10 minutes) the feed is “armed”. The next new article appears automatically.
 
-### `/rss list`
+## Troubleshooting
 
-Lists all of the server's feed subscriptions with ID, target channel, URL, and optional ping role.
+**“Invalid URL”** – Only full `http://` or `https://` addresses.
 
-```
-/rss list
-```
+**“That URL points to an internal/private address …”** – Blocked for security reasons. Use the feed's public address.
 
----
+**Nothing arrives after adding** – Expected: the first fetch only sets the baseline. Only new entries are posted.
 
-## Posted Format
+**Feed “paused”** – 10 failures in a row. Check the URL in a browser; after 24 hours Grumpy retries automatically. A successful fetch resets the counter.
 
-New items are posted as an embed:
+**Limit reached** – 20 feeds per server. Remove old ones with `/rss remove`.
 
-- Title (linked, if the link is valid)
-- Description (HTML tags stripped, truncated to 300 characters)
-- Publish date (if present in the feed)
-- Optional role ping as text content before the embed
+## See also
 
-> If posting fails (e.g. missing channel permission), the internal progress marker still advances — the bot doesn't retry the same item forever. In that case, admins should check the bot's channel permissions.
+- [YouTube](GrumpyYoutube-EN) · [Twitch](GrumpyTwitch-EN)
+- [Content & automations in the dashboard](Dashboard-Content-EN)
+- [Protection features](Security-EN)

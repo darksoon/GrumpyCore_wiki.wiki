@@ -1,206 +1,111 @@
-# Invites — Invite-Tracking, Rangliste & Rollen-Belohnungen
+# Einladungen (`invites`)
 
-GrumpyInvites erkennt automatisch, welcher Invite-Link (auch der Server-Vanity-Link) für einen neuen Beitritt genutzt wurde, führt Buch pro Einlader und kann ab einer bestimmten Anzahl erfolgreicher Invites automatisch eine Rolle vergeben.
+> 🇬🇧 [English version](GrumpyInvites-EN)
 
----
+Grumpy erkennt bei jedem Beitritt, über welchen Einladungslink jemand gekommen ist, zählt pro Einlader mit und vergibt ab einer bestimmten Zahl Belohnungsrollen.
 
-## Beispiel-Szenario (Schritt für Schritt)
+| | |
+|---|---|
+| Addon-Schalter | `addons.invites` in `config.yml` |
+| Einstellungen | `configs/modules/invites.yml` (im Dashboard: Module → Einladungen) |
+| Dashboard | ja – Mitglieder & Moderation → Einladungen (Rangliste, Bonus-Einladungen) |
+| Kanäle/Rollen aus config.yml | keine |
 
-Sven will wissen, wer seine aktivsten "Werber" sind, und ihnen dafür eine besondere Rolle geben — ganz ohne händisch mitzuzählen.
+## Wofür
 
-1. In `configs/modules/invites.yml` eine Belohnungsstufe eintragen (Rollen-ID vorher aus Discord kopieren — Rechtsklick auf die Rolle → "ID kopieren", Entwicklermodus muss dafür in Discord aktiviert sein):
-   ```yaml
-   rewardRoles:
-     - invites: 5
-       roleId: "123456789012345678"   # z.B. Rolle "🌟 Server-Booster-Werber"
-   ```
-   Danach `/invites reload`, damit die Änderung ohne Bot-Neustart greift.
-2. Jonas erstellt einen eigenen Invite-Link über Discords Bordmittel (Kanal → Einladen) und teilt ihn.
-3. Fünf neue Mitglieder treten über Jonas' Link bei. Der Bot erkennt das automatisch bei jedem Beitritt — nichts weiter zu tun.
-4. Sobald der fünfte Beitritt zählt (nicht-fake, noch auf dem Server), vergibt der Bot **automatisch** die Rolle `🌟 Server-Booster-Werber` an Jonas.
-5. Nachsehen, wie Jonas dasteht:
-   ```
-   /invites stats user:@Jonas
-   ```
-   → zeigt z.B. Gesamt: 5, Regulär: 5, Bonus: 0, Wieder verlassen: 0, Verdächtig: 0
-6. Serverweite Bestenliste anzeigen:
-   ```
-   /invites leaderboard
-   ```
+- **Wer bringt neue Leute?** Rangliste der Einlader.
+- **Belohnen:** Rolle ab z. B. 5 oder 25 Einladungen.
+- **Transparenz:** optionaler Log-Kanal „X ist beigetreten – eingeladen von Y“.
 
-**Sonderfall Giveaway-Gewinn:** Hat jemand einen Wettbewerb gewonnen und soll dafür 3 Extra-Invites bekommen, ohne dass er wirklich 3 Personen eingeladen hat:
-```
-/invites bonus user:@Jonas amount:3
-```
-Diese zählen genauso für die Rollen-Belohnung wie "echte" Invites.
+Erfasst wird nur auf dem Hauptserver (`guildId`). Bots werden nicht mitgezählt.
 
----
+### Wie gezählt wird
 
-## Aktivierung
+Grumpy merkt sich beim Start alle Einladungen mit ihren Nutzungszählern. Tritt jemand bei, vergleicht er die Zähler und findet so den benutzten Link. Neue und gelöschte Einladungen werden laufend nachgeführt.
 
-In `configs/config.yml`:
+| Wert | Bedeutung |
+|---|---|
+| **Regulär** | Beitritte über die Einladungen dieser Person, die noch auf dem Server sind und nicht „verdächtig“ waren. |
+| **Bonus** | Von Admins manuell gutgeschriebene (oder abgezogene) Einladungen. |
+| **Gesamt** | Regulär + Bonus – zählt für Rangliste und Belohnungsrollen. |
+| **Wieder verlassen** | Eingeladene, die den Server verlassen haben (zählen nicht mehr). |
+| **Verdächtig (neuer Account)** | Konto war beim Beitritt jünger als `fakeThresholdDays` Tage – wird protokolliert, zählt aber nicht. |
 
-```yaml
-addons:
-  invites: true
-```
+Beitritte über den **Vanity-Link** (eigene Server-URL) werden erkannt, aber keinem Einlader zugeordnet. Beitritte, die sich nicht zuordnen lassen (z. B. über Server-Discovery), erscheinen als „nicht ermittelbar“.
 
-Beim ersten Start wird `configs/modules/invites.yml` erzeugt.
+**Belohnungsrollen** werden vergeben, sobald die Gesamtzahl die Schwelle erreicht – beim nächsten Beitritt über einen Link dieser Person oder bei einer Bonus-Gutschrift. Sie werden **nie automatisch entzogen**.
 
----
+## Einrichten
 
-## invites.yml
+### Im Dashboard
 
-```yaml
-enabled: true
+1. **Module → Einladungen** öffnen (nur auf dem Hauptserver bearbeitbar): Schwelle für „Fake“, Log-Kanal und Belohnungsrollen eintragen.
+2. Unter **Mitglieder & Moderation → Einladungen** siehst du die Rangliste (Echt, Bonus, Gesamt) und kannst Bonus-Einladungen vergeben (positiv = gutschreiben, negativ = abziehen, max. ±10 000).
 
-fakeThresholdDays: 7    # Accounts, die jünger als X Tage sind, zählen als "verdächtig" (fake)
-logChannelId: ""         # Kanal für "X ist beigetreten, eingeladen von Y" Posts. "" = kein Log
+### Per Befehl
 
-rewardRoles: []
-# Beispiel:
-# rewardRoles:
-#   - invites: 5
-#     roleId: "123456789012345678"
-#   - invites: 10
-#     roleId: "234567890123456789"
-```
+1. `configs/modules/invites.yml` bearbeiten.
+2. `/invites reload` ausführen – die Datei wird ohne Neustart neu eingelesen.
 
-| Feld | Default | Beschreibung |
+> Grumpy braucht **Server verwalten**, um die Einladungsliste lesen zu können, und für Belohnungsrollen **Rollen verwalten** (Rollen unter Grumpys höchster Rolle).
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
 |---|---|---|
-| `fakeThresholdDays` | `7` | Account-Alter in Tagen, unterhalb dessen ein Join als "verdächtig" markiert wird |
-| `logChannelId` | `""` | Optionaler Kanal für Beitritts-Logs. Leer = es wird nichts gepostet |
-| `rewardRoles` | `[]` | Liste aus `invites` (Schwellenwert) + `roleId` — wird **nur vergeben, nie automatisch entzogen** |
+| `/invites stats [user]` | Alle | Statistik für dich oder ein Mitglied: Gesamt, Regulär, Bonus, Wieder verlassen, Verdächtig. |
+| `/invites leaderboard [limit]` | Alle | Top-Einlader nach Gesamt (Standard 10, max. 25). |
+| `/invites bonus user amount` | Server verwalten | Bonus-Einladungen gutschreiben (positiv) oder abziehen (negativ), max. ±10 000, nicht 0. Prüft danach die Belohnungsrollen. |
+| `/invites reload` | Server verwalten | Liest `invites.yml` neu ein. |
 
----
+## Einstellungen
 
-## Wie die Zuordnung funktioniert
+Datei: `configs/modules/invites.yml`
 
-Der Bot merkt sich beim Start und bei jeder Invite-Erstellung/-Löschung einen Snapshot aller Server-Invites (Code, Ersteller, Nutzungszähler). Tritt ein neues Mitglied bei, vergleicht der Bot diesen Snapshot mit einer frischen Abfrage:
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Invite-Tracking aktiv. |
+| `fakeThresholdDays` | `7` | „Fake“ bei Konto jünger als (Tage). 0–365. Solche Beitritte zählen nicht für Rangliste und Belohnungen. |
+| `logChannelId` | `""` | Log-Kanal für „X ist beigetreten – eingeladen von Y“. Leer = nichts posten. |
+| `rewardRoles[].invites` | – | Benötigte Einladungen (Gesamt), ab 1. |
+| `rewardRoles[].roleId` | – | Rolle, die dann vergeben wird. |
 
-1. **Nutzungszähler eines bekannten Invites gestiegen** → dieser Invite wurde benutzt.
-2. **Invite ist komplett verschwunden, hatte aber ein `maxUses`-Limit, das genau erreicht wurde** → Discord löscht Einmal-/Limit-Invites automatisch in dem Moment, in dem die letzte Nutzung verbraucht wird. Der Bot erkennt diesen Fall separat, weil dann kein "gestiegener Zähler" mehr sichtbar ist.
-3. **Vanity-URL** (z.B. `discord.gg/minetechworld`) — wird separat über den eigenen Nutzungszähler der Vanity-URL verglichen.
-4. **Nichts erkennbar** (z.B. Server-Discovery, Widget-Beitritt) → als "unbekannt" geloggt, zählt für niemanden.
+## Beispiele
 
-Nach jedem Beitritt wird der Snapshot neu synchronisiert, damit sich über die Zeit kein Drift aufbaut. Treten mehrere Mitglieder im selben Moment bei, verarbeitet der Bot das nacheinander (nicht parallel) — sonst könnten zwei Beitritte versehentlich demselben Invite zugeordnet werden.
+### Szenario: Werber-Rollen
 
-> **Bot-Beitritte werden nicht getrackt** — ein Bot wird über den OAuth2-„Bot einladen"-Flow hinzugefügt, das verbraucht nie einen normalen Server-Invite.
-
----
-
-## "Verdächtige" (Fake) Joins
-
-Ist der Discord-Account des neuen Mitglieds jünger als `fakeThresholdDays`, wird der Join als **fake** markiert. Fake-Joins:
-- werden im Log separat gekennzeichnet
-- **zählen nicht** für die Rangliste, `/invites stats` (regulär) oder Rollen-Belohnungen
-- tauchen aber weiterhin in der `fake`-Statistik auf, damit Missbrauch (z.B. Alt-Account-Farming für Invite-Belohnungen) sichtbar bleibt
-
----
-
-## Verlassen des Servers
-
-Verlässt ein Mitglied den Server wieder, wird sein letzter offener Beitritts-Eintrag als "verlassen" markiert. Das:
-- zählt in der `left`-Statistik des Einladers mit
-- **entfernt keine bereits vergebene Rollen-Belohnung** — einmal vergebene Rollen bleiben, auch wenn der eingeladene User später wieder geht
-
----
-
-## Commands
-
-### `/invites stats [user]`
-
-Zeigt die Invite-Statistik — eigene oder die eines anderen Mitglieds.
-
-| Feld | Bedeutung |
-|---|---|
-| Gesamt | Regulär + Bonus (zählt für Rollen-Belohnungen) |
-| Regulär | Erfolgreiche, nicht-fake Joins, die noch auf dem Server sind |
-| Bonus | Manuell vergebene Bonus-Invites (siehe `/invites bonus`) |
-| Wieder verlassen | Eingeladene Mitglieder, die den Server inzwischen verlassen haben |
-| Verdächtig | Joins von Accounts, die jünger als `fakeThresholdDays` waren |
-
-```
-/invites stats
-/invites stats user:@Jonas
+```yaml
+fakeThresholdDays: 14
+logChannelId: "555555555555555555"
+rewardRoles:
+  - invites: 5
+    roleId: "666666666666666666"    # „Werber“
+  - invites: 25
+    roleId: "777777777777777777"    # „Botschafter“
 ```
 
-**Berechtigung:** Jeder
+Frisch erstellte Konten (unter 14 Tage) werden im Log markiert: „⚠️ neuer Account – zählt nicht für Belohnungen“.
 
----
+### Szenario: Einladungen aus einer Partner-Aktion nachtragen
 
-### `/invites leaderboard [limit]`
-
-Rangliste der besten Einlader, sortiert nach Gesamt (Regulär + Bonus).
-
-| Option | Beschreibung |
-|---|---|
-| `limit` | Wie viele angezeigt werden (Standard 10, max. 25) |
+Ein Mitglied hat 10 Leute über einen alten, gelöschten Link eingeladen:
 
 ```
-/invites leaderboard
-/invites leaderboard limit:5
+/invites bonus user:@Mira amount:10
 ```
 
-**Berechtigung:** Jeder
+## Häufige Probleme
 
----
+**Alle Beitritte erscheinen als „nicht ermittelbar“** – Grumpy fehlt „Server verwalten“, dann kann er die Einladungsliste nicht lesen. Recht geben und Bot neu starten.
 
-### `/invites bonus <user> <amount>`
+**Einlader bekommt keine Rolle** – Gesamt noch unter der Schwelle, der Beitritt war „verdächtig“, Grumpy fehlt „Rollen verwalten“, oder die Rolle liegt über Grumpys höchster Rolle bzw. ist eine verwaltete Rolle.
 
-Vergibt (oder entfernt) manuelle Bonus-Invites — z.B. als Gewinn für ein Giveaway oder eine Sonderaktion. `amount` kann negativ sein, um Bonus-Invites wieder zu entziehen.
+**Zahlen sinken** – Wer den Server verlässt, zählt nicht mehr als „Regulär“. Das ist Absicht.
 
-```
-/invites bonus user:@Jonas amount:5
-/invites bonus user:@Jonas amount:-2
-```
+**Einladungen vor der Einrichtung fehlen** – Gezählt wird erst ab dem Moment, in dem das Modul läuft. Alte Werte kannst du per Bonus nachtragen.
 
-**Berechtigung:** `Server verwalten` (Manage Guild)
+## Siehe auch
 
----
-
-### `/invites reload`
-
-Lädt `invites.yml` neu, ohne den Bot neu zu starten.
-
-```
-/invites reload
-```
-
-**Berechtigung:** `Server verwalten` (Manage Guild)
-
----
-
-## Rollen-Belohnungen
-
-Sobald der **Gesamt**-Wert (Regulär + Bonus) eines Mitglieds einen in `rewardRoles` konfigurierten Schwellenwert erreicht, vergibt der Bot automatisch die zugehörige Rolle — geprüft direkt nach jedem erfolgreichen, nicht-fake Beitritt.
-
-- Rollen werden **nur vergeben, nie automatisch entfernt** (auch nicht, wenn ein eingeladenes Mitglied später wieder geht) — analog zum Leveling-Modul.
-- Mehrere Schwellenwerte sind erlaubt und werden **alle** vergeben, sobald erreicht (nicht nur der höchste) — z.B. bei `5` und `10` Invites bekommt ein User mit 12 Invites beide Rollen.
-- Der Bot braucht `Rollen verwalten` und seine eigene Rolle muss in der Hierarchie **über** der Belohnungsrolle stehen, sonst wird sie stillschweigend übersprungen.
-
----
-
-## Log-Beispiel
-
-Mit gesetztem `logChannelId`:
-
-```
-📨 @NeuerUser ist beigetreten — eingeladen von @Jonas (Code `abc123`, jetzt 6 Invites)
-📨 @VerdächtigerUser ist beigetreten — eingeladen von @Jonas (Code `abc123`, jetzt 7 Invites) ⚠️ (neuer Account — zählt nicht für Belohnungen)
-📨 @AndererUser ist über den Vanity-Link beigetreten
-📨 @NochEiner ist beigetreten — Einladung nicht ermittelbar (Discovery/Widget o.ä.)
-```
-
----
-
-## Berechtigungen
-
-| Command | Berechtigung |
-|---|---|
-| `/invites stats` | Jeder |
-| `/invites leaderboard` | Jeder |
-| `/invites bonus` | Manage Guild |
-| `/invites reload` | Manage Guild |
-
-Für die automatische Zuordnung braucht der Bot die Berechtigung `Server verwalten` (um Invites einsehen zu können) und das Gateway-Intent `Server Invites` (bereits Teil der Standard-Bot-Einladung). Alle Commands sind nur auf Servern nutzbar (kein DM-Kontext).
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Willkommen & Verifizierung](GrumpyWelcome)
+- [Level & XP](GrumpyLeveling)

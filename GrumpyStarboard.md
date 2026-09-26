@@ -1,155 +1,85 @@
-# Starboard — ⭐ Beste Nachrichten hervorheben
+# Sternwand (`starboard`)
 
-GrumpyStarboard hebt besonders beliebte Nachrichten automatisch hervor: Sobald eine Nachricht genug Reaktionen (Standard: ⭐) gesammelt hat, wird sie in einem dedizierten Starboard-Channel gepostet. Perfekt für Highlights, Witze und denkwürdige Momente.
+> 🇬🇧 [English version](GrumpyStarboard-EN)
 
----
+Nachrichten, die genug ⭐-Reaktionen sammeln, landen automatisch als Kopie auf der Sternwand – einem eigenen Kanal mit den Highlights deines Servers.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  starboard: true
-
-channels:
-  starboard: "CHANNEL_ID"   # Starboard Output-Channel
-```
-
-Beim ersten Start wird `configs/modules/starboard.yml` erzeugt.
-
----
-
-## starboard.yml
-
-```yaml
-enabled: true
-channelId: ""               # Leer = Fallback auf channels.starboard in config.yml
-emoji: "⭐"                 # Reaktions-Emoji (Unicode oder Custom-Emoji)
-threshold: 3                # Mindest-Reaktionen für Starboard-Post
-ignoredChannels: []         # Channel-IDs die vom Starboard ausgeschlossen werden
-ignoreBots: true            # Bot-Reaktionen zählen nicht
-selfStarAllowed: false      # Eigene Nachricht ⭐ gibt keine Punkte
-```
-
-> **Kanal-Fallback:** Ist `channelId` leer, wird `channels.starboard` aus `config.yml` verwendet.
-
----
-
-## Verhalten
-
-### Schwellenwert überschritten → Post
-
-Sobald eine Nachricht `threshold` valide Reaktionen hat, wird sie im Starboard-Channel gepostet:
-
-```
-⭐ 3 | #allgemein
-
-┌─────────────────────────────────────────┐
-│ [Avatar] Jonas                          │
-│                                         │
-│ Heute hab ich mehr Spaghetti gegessen   │
-│ als in meinem ganzen Leben zuvor        │
-│                                         │
-│ 🔗 Zur Nachricht                        │
-│ ⭐ 3 · #allgemein                       │
-└─────────────────────────────────────────┘
-```
-
-### Live-Update
-
-Mit jeder weiteren Reaktion wird der Zähler im Starboard-Post aktualisiert:
-`⭐ 3 → ⭐ 5 → ⭐ 7`
-
-### Unter Schwellenwert → Entfernen
-
-Wenn Reaktionen entfernt werden und der Zähler unter `threshold` fällt, wird der Starboard-Post automatisch gelöscht.
-
----
-
-## Starboard-Embed Inhalt
-
-| Feld | Inhalt |
+| | |
 |---|---|
-| Author | Avatar + Anzeigename des Nachrichten-Autors |
-| Beschreibung | Originaler Nachrichtentext (max 2048 Zeichen) |
-| Bild | Erstes Bild-Attachment (wenn vorhanden) |
-| Link-Feld | 🔗 Direktlink zur Originalnachricht |
-| Footer | `⭐ N · #channel-name` |
-| Farbe | Gelb |
+| Addon-Schalter | `addons.starboard` in `config.yml` |
+| Einstellungen | `configs/modules/starboard.yml` (im Dashboard: Module → Sternwand) |
+| Dashboard | ja – Mitglieder & Moderation → Sternwand (Rangliste, Statistik, Einträge entfernen) |
+| Kanäle/Rollen aus config.yml | `channels.starboard` (Fallback, wenn `channelId` leer ist) |
 
----
+## Wofür
 
-## Zähler-Logik
+- Erreicht eine Nachricht die eingestellte Zahl an Reaktionen mit dem Sternwand-Emoji, postet Grumpy sie auf die Sternwand (mit Link zum Original und Zähler).
+- Der Zähler wird live aktualisiert. Fällt er unter die Schwelle oder wird das Original gelöscht, verschwindet der Eintrag wieder.
+- **Datenschutz eingebaut:** Aus Kanälen, die `@everyone` nicht sehen kann, wird nichts auf eine öffentliche Sternwand kopiert, und aus NSFW-Kanälen nichts auf eine Nicht-NSFW-Sternwand.
+- Sterne von Bots und (standardmäßig) der eigene Stern des Autors zählen nicht.
 
-```
-Gesamt-Reaktionen
-  - Bot-Reaktionen (wenn ignoreBots: true)
-  - Self-Star (wenn selfStarAllowed: false)
-= Valider Zähler
-```
+## Einrichten
 
-**Beispiel** bei `threshold: 3`, `ignoreBots: true`, `selfStarAllowed: false`:
-- Jonas schreibt eine Nachricht und reagiert selbst mit ⭐ → Zähler: 0 (Self-Star, wird sofort entfernt)
-- Zwei weitere User reagieren → Zähler: 2 (noch kein Post)
-- Dritter User reagiert → Zähler: 3 → **Starboard-Post!**
+### Im Dashboard
 
----
+1. Hauptserver wählen → **Module → Sternwand**.
+2. **Starboard-Kanal** wählen (oder leer lassen und unter **Kanäle & Rollen** den Kanal `starboard` setzen).
+3. **Benötigte Reaktionen** und ggf. Emoji anpassen, speichern.
 
-## Commands
+Unter **Mitglieder & Moderation → Sternwand** siehst du die meistgesternten Nachrichten (Zeitraum: Gesamt, 30 Tage, 7 Tage), Einträge, Sterne und Top-Autor. Mit „Nachrichten verwalten“ kannst du dort einen Eintrag dauerhaft entfernen.
 
-### `/starboard top [timeframe] [limit]`
+### Per Befehl
 
-Zeigt die meist-gestarrten Nachrichten als Rangliste.
+1. Kanal in `configs/modules/starboard.yml` → `channelId` eintragen oder mit `/settings channel` den Kanal `starboard` setzen.
+2. Grumpy braucht im Sternwand-Kanal „Nachrichten senden“, „Links einbetten“ und „Nachrichtenverlauf anzeigen“, in den Quellkanälen „Nachrichtenverlauf anzeigen“.
 
-| Option | Beschreibung |
-|---|---|
-| `timeframe` | `all-time` oder `this month` |
-| `limit` | Wie viele angezeigt werden (Standard 10, max. 25) |
+## Befehle
 
-```
-/starboard top
-/starboard top timeframe: this-month limit: 5
-```
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/starboard top [timeframe] [limit]` | Alle | Meistgesternte Nachrichten. `timeframe`: Gesamt (`all`) oder dieser Monat (`month`, letzte 30 Tage). `limit` 1–25, Standard 10. |
+| `/starboard stats [user]` | Alle | Statistik des Servers (Einträge, Sterne) oder eines Mitglieds (Einträge, Sterne gesamt, bester Eintrag). |
+| `/starboard remove message-id` | „Nachrichten verwalten“ | Nimmt eine Nachricht dauerhaft aus der Sternwand. Anzugeben ist die ID der **Original**-Nachricht, nicht die des Sternwand-Posts. Neue Sterne posten sie nicht erneut. |
 
-### `/starboard stats [user]`
+## Einstellungen
 
-Statistik server-weit, oder für einen bestimmten User (dann nur dessen eigene gestarrte Nachrichten).
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | **Starboard aktiv**. |
+| `channelId` | `""` | **Starboard-Kanal**. Leer = `channels.starboard` aus `config.yml`. Ohne Kanal ist die Sternwand inaktiv. |
+| `emoji` | `⭐` | **Emoji**, das als Stern zählt (Unicode-Emoji). |
+| `threshold` | `3` | **Benötigte Reaktionen** (1–100), ab denen eine Nachricht auf die Sternwand kommt. |
+| `ignoredChannels` | `[]` | **Ignorierte Kanäle** – Nachrichten von dort kommen nie auf die Sternwand. |
+| `ignoreBots` | `true` | **Bots ignorieren** – Nachrichten von Bots und Sterne von Bots zählen nicht. |
+| `selfStarAllowed` | `false` | **Eigene Nachrichten zählen** – aus = der Stern des Autors auf seiner eigenen Nachricht wird nicht mitgezählt. |
 
-```
-/starboard stats
-/starboard stats user: @Jonas
-```
+Pro Eintrag speichert Grumpy Originalkanal, Original-Nachricht, Sternwand-Post, Anzahl Sterne und Autor.
 
-### `/starboard remove <message-id>`
+## Beispiele
 
-Admin-Befehl: entfernt eine Nachricht manuell aus dem Starboard-Tracking (übersteuert die automatische
-Schwellenwert-Logik). **Wichtig:** Es wird die ID der **ursprünglichen** Nachricht erwartet, nicht die ID des
-Starboard-Posts selbst.
+### Szenario: Meme-Kanal-Highlights
 
-```
-/starboard remove message-id: 1234567890123456789
-```
+Du willst nur die besten Memes hervorheben, aber keine Bot-Posts und nichts aus dem Team-Kanal.
 
-**Berechtigung:** `top` und `stats` für jeden nutzbar, `remove` erfordert `Manage Guild`.
+- `threshold: 5`
+- `ignoredChannels`: Team-Kanal eintragen
+- `ignoreBots: true`
 
----
+Bekommt ein Meme 5 ⭐, erscheint es auf der Sternwand. Fällt es auf 4, wird der Post wieder entfernt.
 
-## Custom-Emoji
+### Szenario: Unpassenden Eintrag entfernen
 
-Für ein Server-eigenes Emoji als Starboard-Emoji in `starboard.yml` den Emoji-Mention eintragen:
+Jemand hat eine unpassende Nachricht hochgesternt. Kopiere die ID der Original-Nachricht und nutze `/starboard remove message-id:<ID>` – oder im Dashboard unter **Sternwand** den Eintrag entfernen. Der Eintrag bleibt gesperrt.
 
-```yaml
-emoji: "<:grumpy:1234567890123456>"
-```
+## Häufige Probleme
 
-Den Emoji-Mention in Discord erhalten: `\:emoji-name:` tippen → Discord zeigt die ID.
+**Nichts erscheint auf der Sternwand** – Kein Kanal gesetzt (`channelId` und `channels.starboard` leer), der Quellkanal ist in `ignoredChannels`, oder der Autor hat sich selbst gesternt (zählt nicht).
 
----
+**Nachricht aus einem privaten Kanal kommt nicht auf die Sternwand** – Absicht: Inhalte aus nicht öffentlichen Kanälen werden nicht auf eine öffentliche Sternwand kopiert (gleiches gilt für NSFW).
 
-## Tipps
+**Anderes Emoji zählt nicht** – Nur das in `emoji` eingestellte Emoji wird gezählt.
 
-- **Separater Channel:** Dedizierter `#starboard`-Channel mit langsamen Mode für Übersicht
-- **Höherer Threshold:** Bei größeren Servern `threshold: 5` oder mehr setzen
-- **Staff-Zone ausschließen:** `ignoredChannels` auf Staff-Channels setzen, damit interne Gespräche nicht landen
-- **Starboard-Channel ausschließen:** Der Starboard-Channel selbst ist automatisch ausgeschlossen (keine Kaskade)
+## Siehe auch
+
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Konfiguration](Configuration)

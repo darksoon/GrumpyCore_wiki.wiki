@@ -1,230 +1,330 @@
 # Konfiguration
 
-Die zentrale Config liegt in `configs/config.yml`. Token, guildId, Module-Toggles, Channels und Rollen werden hier eingetragen — alles andere kommt aus den Modul-YAMLs unter `configs/modules/`.
+> 🇬🇧 [English version](Configuration-EN)
 
-> **Hinweis:** Eine `.env`-Datei ist nicht mehr nötig. `DATABASE_URL` hat einen Fallback auf `file:./grumpy.db` (SQLite).
+Grumpy liest seine Einstellungen aus zwei Ebenen:
 
----
-
-## config.yml — Komplette Übersicht
-
-```yaml
-# Bot-Zugangsdaten
-token: "DEIN_BOT_TOKEN"
-guildId: "DEINE_SERVER_ID"
-
-# Sprache der User-Nachrichten: "de" oder "en"
-language: "de"
-
-# Optional: User-IDs mit voller Bot-Kontrolle
-ownerIds: []
-
-# Optional: Discord Webhook für Crash-Meldungen
-errorWebhook: ""
-
-# Bot-Presence — rotierende Custom-Activities statt Discord's Auto-"Im Sprachchat"
-presence:
-  enabled: true
-  status: "online"           # online | idle | dnd | invisible
-  rotateSeconds: 60          # min 15s (wird geclamped). Bei 1 Activity = statisch.
-  activities:
-    - "Watching Minetechworld.de"
-    - "Listening to TechnoBase.FM"
-    - "Playing /help"
-
-# Module — true = aktiv, false = deaktiviert
-addons:
-  welcome: true    # Willkommen, Verifizierung, Leave-Nachrichten
-  mod: true        # Moderation, Auto-Mod, Anti-Nuke, Reports, Audit-Logger
-  tickets: true    # Ticket-System mit Panels und Forms
-  news: true       # News-Posts per DM
-  voice: true      # Join-to-Create Voice-Channels
-  music: true      # Internet-Radio (TechnoBase.FM & Co.)
-  help: true       # Auto-deployter Help-Hub
-  customcmd: true  # /cc add ... — Admin-definierte /cmd-Commands
-
-# Channel-IDs — alle hier eintragen
-channels:
-  welcome: "ID"       # Willkommens- & Leave-Nachrichten
-  verify: "ID"        # Verify-Panel (wird auto-gepostet)
-  mod-log: "ID"       # Mod-Log + Server-Audit-Logger
-  alert: "ID"         # Anti-Nuke Notfälle
-  staff: "ID"         # Manuelle Mod-Aktionen & Reports
-  support: "ID"       # Ticket-Panel-Fallback
-  ticket-log: "ID"    # Ticket-Transcripts & Summaries
-  news: "ID"          # News-Posts
-  voice-lobby: "ID"   # Join-to-Create Lobby — User joint hier, kriegt eigenen Channel
-  radio: "ID"         # Voice-Channel für Music-Passive-Mode (Bot lebt hier)
-  help: "ID"          # Help-Hub-Channel (Embed wird auto-gepostet)
-  suggestions: "ID"   # Vorschlags-Board (/suggestion submit postet hier)
-  starboard: "ID"     # ⭐ Starboard Output-Channel
-  levelup: ""         # Level-Up-Karten ("" = gleicher Kanal, "dm" = DM, oder Channel-ID)
-
-# Rollen-IDs — alle hier eintragen
-roles:
-  unverified: "ID"    # Neue Member bis zur Verifizierung
-  member: "ID"        # Nach erfolgreicher Verifizierung
-  support:            # Wer Tickets verwalten darf (mehrere möglich)
-    - "ID"            # z.B. Supporter
-    - "ID"            # z.B. Moderator
-  alert-ping: ""      # Rolle die bei Anti-Nuke gepingt wird (optional)
-```
-
-> ⚠️ Die `message-ids:` Sektion aus älteren Versionen wird **nicht mehr verwendet**. Panel-Message-IDs werden in der Datenbank verwaltet (`WelcomeState`, `TicketPanelMessage`).
-
----
-
-## Config Auto-Heal
-
-Beim Start prüft der Bot `configs/config.yml` und passt das Schema selbst an:
-
-- **Fehlende Addon-Toggles** (z.B. neue Module wie `voice`, `help`, `customcmd`) werden mit ihren Defaults ergänzt.
-- **Fehlende Channel-Felder** (z.B. `voice-lobby`, `radio`, `help`) werden als leere Strings hinzugefügt.
-- **Fehlender `presence:`-Block** wird mit Default-Activities ergänzt — bestehende `config.yml`-Dateien bekommen den Block beim nächsten Start automatisch.
-- **Deprecated Sections** wie `message-ids:` werden entfernt.
-- **Bestehende Werte und YAML-Kommentare bleiben unverändert** — der Bot nutzt yaml's `parseDocument`-API und merged nur das Schema, nicht die Daten.
-
-Wenn die Datei angepasst wurde, zeigt die Konsole eine kurze Summary mit den Änderungen. Das heißt: nach einem Bot-Update musst du **kein** YAML-Editing machen, um neue Module zu aktivieren — einfach starten und in der Folge die neuen Felder ausfüllen.
-
----
-
-## Bot-Presence
-
-Der `presence:`-Block in `config.yml` ersetzt Discord's Auto-Status (z.B. „Im Sprachchat") durch eine eigene, rotierende Activity-Liste.
-
-```yaml
-presence:
-  enabled: true
-  status: "online"           # online | idle | dnd | invisible
-  rotateSeconds: 60          # min 15s (wird geclamped)
-  activities:
-    - "Watching Minetechworld.de"
-    - "Listening to TechnoBase.FM"
-    - "Playing /help"
-```
-
-### Activity-Format
-
-Das Verb am Anfang bestimmt den Activity-Type:
-
-| Prefix | Discord-Type |
-|---|---|
-| `Watching X` | Watching |
-| `Playing X` | Playing |
-| `Listening to X` | Listening (das `to ` wird gestrippt) |
-| `Streaming X` | Streaming |
-| `Competing in X` | Competing (das `in ` wird gestrippt) |
-| alles andere | Custom Status |
-
-### Verhalten
-
-- `rotateSeconds` Minimum **15s** (wird sonst hochgeclamped). Bei nur **einer** Activity bleibt die Anzeige statisch.
-- `enabled: false` **oder** leere `activities`-Liste → der Bot lässt Discord's Default greifen (z.B. „Im Sprachchat").
-- **Auto-Heal:** Bestehende `config.yml`-Dateien bekommen den `presence:`-Block beim nächsten Start automatisch ergänzt — Kommentare und Werte bleiben erhalten.
-
----
-
-## Modul-Toggle
-
-Die `addons:`-Sektion steuert welche Module aktiv sind:
-
-| Schlüssel | Modul | Funktion |
+| Ebene | Datei | Inhalt |
 |---|---|---|
-| `welcome` | Welcome | Willkommen, Verifizierung, Raid-Schutz, Leave |
-| `mod` | Moderation | Auto-Mod, Anti-Nuke, Reports, Warns, Audit-Logger |
-| `tickets` | Tickets | Multi-Panels, Forms, Ticket-Verwaltung |
-| `news` | News | News-Posts per Admin-DM |
-| `voice` | Voice | Join-to-Create Voice-Channels |
-| `music` | Music | Internet-Radio im Voice-Channel (Interactive + Passive) |
-| `help` | Help | Help-Hub-Channel mit Modul-Dropdown |
-| `customcmd` | CustomCmd | Admin-definierte `/cmd`-Commands |
-| `reactionroles` | ReactionRoles | Self-Service Rollen-Panels via Button/Dropdown |
-| `leveling` | Leveling | XP, Rang-Karten, Leaderboard, Rollen-Belohnungen |
-| `suggestions` | Suggestions | Vorschlagsystem mit 👍/👎 und Status-Management |
-| `polls` | Polls | Live-Abstimmungen mit Buttons |
-| `starboard` | Starboard | ⭐ Beste Nachrichten hervorheben |
+| **Zentrale Config** | `configs/config.yml` | Token, Hauptserver, Sprache, Modul-Schalter, zentrale Kanäle und Rollen, Presence, Logging, Dashboard |
+| **Modul-Einstellungen** | `configs/modules/<modul>.yml` | Verhalten einzelner Module (Texte, Grenzwerte, Panels …) |
 
----
+Viele Module ohne YAML (Feeds, Trigger, Eigene Befehle …) speichern ihre Einträge in der **Datenbank** und werden per Befehl oder im Dashboard gepflegt.
 
-## IDs kopieren
+Du kannst fast alles auch im [Dashboard](Dashboard-Settings) bearbeiten. Der Ordner `configs/` lässt sich mit der Umgebungsvariable `CONFIG_DIR` verlegen.
 
-**Developer Mode aktivieren:**  
-Discord → Einstellungen → Erweitert → **Entwicklermodus** ✓
+## config.yml – Referenz
 
-| Was | Wie |
+### Grundwerte
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `token` | – (Pflicht) | Bot-Token. Wird von der Env-Variable `DISCORD_TOKEN` überschrieben. |
+| `guildId` | – (Pflicht) | ID des **Hauptservers**. Slash-Befehle werden nur hier registriert; globale Einstellungen im Dashboard lassen sich nur hier ändern. Env: `GUILD_ID`. |
+| `language` | `de` | Sprache der Bot-Texte: `de` oder `en` |
+| `errorWebhook` | leer | Discord-Webhook-URL für Absturz- und Fehlermeldungen (siehe [Backups & Logs](Backups-and-Logs#fehler-webhook)) |
+| `twitchClientId` | leer | Client-ID einer Twitch-App (dev.twitch.tv). Ohne sie bleibt das [Twitch-Modul](GrumpyTwitch) inaktiv. |
+| `twitchClientSecret` | leer | Client-Secret der Twitch-App |
+
+### `addons` – Modul-Schalter
+
+Jedes Modul lässt sich einzeln abschalten. Standard ist überall `true`. Ein abgeschaltetes Modul wird beim Start gar nicht geladen: keine Befehle, keine Listener, keine Hintergrundjobs.
+
+> **Wichtig:** Schalter wirken erst **nach einem Neustart** – egal ob du sie in der Datei, per `/settings addon` oder im Dashboard änderst.
+
+| Key | Modul |
 |---|---|
-| Channel-ID | Rechtsklick auf Channel → ID kopieren |
-| Rollen-ID | Server-Einstellungen → Rollen → Rechtsklick → ID kopieren |
-| Server-ID | Rechtsklick auf Server-Icon → ID kopieren |
-| User-ID | Rechtsklick auf User → ID kopieren |
+| `addons.welcome` | [Willkommen & Verifizierung](GrumpyWelcome) |
+| `addons.mod` | [Moderation](GrumpyMod) |
+| `addons.tickets` | [Tickets](GrumpyTickets) |
+| `addons.news` | [News](GrumpyNews) |
+| `addons.voice` | [Sprachkanäle](GrumpyVoice) |
+| `addons.help` | [Hilfe](GrumpyHelp) |
+| `addons.customcmd` | [Eigene Befehle](GrumpyCommands) |
+| `addons.music` | [Radio](GrumpyMusic) |
+| `addons.reactionroles` | [Selbst wählbare Rollen](GrumpyReactionRoles) |
+| `addons.leveling` | [Level & XP](GrumpyLeveling) |
+| `addons.suggestions` | [Vorschläge](GrumpySuggestions) |
+| `addons.polls` | [Umfragen](GrumpyPolls) |
+| `addons.starboard` | [Sternwand](GrumpyStarboard) |
+| `addons.reminders` | [Erinnerungen](GrumpyReminders) |
+| `addons.birthdays` | [Geburtstage](GrumpyBirthdays) |
+| `addons.rss` | [RSS](GrumpyRss) |
+| `addons.giveaways` | [Verlosungen](GrumpyGiveaways) |
+| `addons.serverstats` | [Server-Statistik](GrumpyServerstats) |
+| `addons.announcements` | [Ankündigungen](GrumpyAnnouncements) |
+| `addons.events` | [Events](GrumpyEvents) |
+| `addons.settings` | [Einstellungen (`/settings`)](GrumpySettings) |
+| `addons.youtube` | [YouTube](GrumpyYoutube) |
+| `addons.twitch` | [Twitch](GrumpyTwitch) |
+| `addons.triggers` | [Trigger](GrumpyTriggers) |
+| `addons.invites` | [Einladungen](GrumpyInvites) |
+| `addons.embed` | [Embed-Builder](GrumpyEmbed) |
+| `addons.temproles` | [Rollen auf Zeit](GrumpyTempRoles) |
+| `addons.minecraft` | [Minecraft](GrumpyMinecraft) |
 
----
+### `channels` – zentrale Kanäle
 
-## Auto-Deployment der Panels
+Alle Kanal-IDs an einer Stelle. Leer lassen, wenn du die Funktion nicht nutzt. Im Dashboard: **Kanäle & Rollen**; per Befehl: `/settings channel`.
 
-Beim Start prüft der Bot:
+| Key | Standard | Wofür |
+|---|---|---|
+| `channels.welcome` | leer | Begrüßungs- und Abschiedsnachrichten |
+| `channels.verify` | leer | Verifizierungs-Panel (wird automatisch gepostet) |
+| `channels.mod-log` | leer | Mod-Log, Server-Audit, Dashboard-Änderungen |
+| `channels.alert` | leer | Anti-Nuke- und Raid-Alarme |
+| `channels.staff` | leer | Staff-Kanal für manuelle Mod-Aktionen/Meldungen |
+| `channels.support` | leer | Ticket-Panel (Fallback, wenn ein Panel keinen eigenen Kanal hat) |
+| `channels.ticket-log` | leer | Ticket-Protokolle und Transkripte |
+| `channels.news` | leer | Zielkanal für [News](GrumpyNews) |
+| `channels.voice-lobby` | leer | Lobby für „Join to Create“ ([Sprachkanäle](GrumpyVoice)) |
+| `channels.help` | leer | Help-Hub (wird automatisch gepostet) |
+| `channels.radio` | leer | Sprachkanal für das Passiv-Radio |
+| `channels.suggestions` | leer | Vorschläge-Board (Fallback für `suggestions.yml`) |
+| `channels.starboard` | leer | Sternwand-Kanal (Fallback für `starboard.yml`) |
+| `channels.levelup` | leer | Level-up-Karten: leer = im selben Kanal, `dm` = per Direktnachricht, sonst Kanal-ID |
 
-- **Verify-Panel** — gibt es im DB-Eintrag eine Message-ID? Ist sie noch im Channel? Sonst: neu posten.
-- **Ticket-Panels** — pro Panel-Eintrag in `tickets.yml` dasselbe Spiel. Hat ein Panel `channelId: "0"`, wird auf `channels.support` aus `config.yml` zurückgegriffen.
+> Modul-Kanäle mit eigenem `channelId` in der Modul-YAML haben Vorrang. Ist dort nichts gesetzt, nimmt Grumpy den zentralen Kanal.
 
-Manuelles Re-Deploy bleibt verfügbar:
+### `roles` – zentrale Rollen
 
-- `/welcome setup-verify`
-- `/tickets setup-panel <panel-id>`
+| Key | Standard | Wofür |
+|---|---|---|
+| `roles.unverified` | leer | Wird beim Beitritt vergeben und nach der Verifizierung entfernt |
+| `roles.member` | leer | Wird nach erfolgreicher Verifizierung vergeben |
+| `roles.support` | `[]` | Rollen, die auf `/report`-Meldungen reagieren dürfen (zusätzlich zu „Mitglieder moderieren“). **Nicht** für Tickets – Ticket-Zugriff steht pro Kategorie in `tickets.yml`. |
+| `roles.alert-ping` | leer | Rolle, die bei Anti-Nuke-Alarmen gepingt wird (optional) |
 
----
+### `presence` – Status unter dem Bot-Namen
 
-## Modul-Configs
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `presence.enabled` | `true` | Eigene Aktivitäten anzeigen (verhindert Discords automatisches „Im Sprachchat“) |
+| `presence.status` | `online` | `online`, `idle`, `dnd` oder `invisible` |
+| `presence.rotateSeconds` | `60` | Wechselintervall der Aktivitäten (15–3600 s) |
+| `presence.activities` | 3 Beispiele | Liste von Texten, max. 128 Zeichen |
 
-Pro Modul gibt es eine eigene YAML-Datei für feature-spezifische Settings:
+Format einer Aktivität: `"<Verb> <Text>"` mit `Watching`, `Playing`, `Listening to`, `Streaming` oder `Competing in`. Ohne bekanntes Verb wird der Text als Custom Status angezeigt – dann ist er im Mitglieder-Panel vollständig sichtbar. Bei `Watching`/`Listening to` zeigt Discord das Verb nur im Profil-Popup.
 
-| Datei | Inhalt |
+### `logging` – Datei-Logs
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `logging.enabled` | `true` | Konsolenausgabe zusätzlich in `logs/latest.log` schreiben |
+| `logging.dir` | `logs` | Log-Ordner (relativ zum Arbeitsverzeichnis) |
+| `logging.retentionDays` | `7` | Archivierte Logs so viele Tage behalten (0 = für immer, max. 365) |
+| `logging.captureStderr` | `true` | Auch Fehlerausgabe (stderr) mitschreiben |
+| `logging.maxSizeMb` | `50` | `latest.log` im laufenden Betrieb ab dieser Größe rotieren (0 = nie) |
+
+Details: [Backups & Logs](Backups-and-Logs#logs).
+
+### `dashboard` – Web-Dashboard
+
+Standardmäßig aus. Einrichtung und Bedienung: [Dashboard](Dashboard).
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `dashboard.enabled` | `false` | Dashboard starten |
+| `dashboard.port` | `3100` | Port des eingebauten Webservers |
+| `dashboard.host` | `0.0.0.0` | Adresse, auf der gelauscht wird |
+| `dashboard.publicUrl` | `https://dash.minetechworld.de` | Öffentliche Adresse hinter dem Reverse-Proxy. Die OAuth-Weiterleitung ist `<publicUrl>/auth/callback`. Bei `https://` werden Cookies als `Secure` gesetzt. |
+| `dashboard.clientId` | leer | Client-ID der Discord-App. Env `DASHBOARD_CLIENT_ID` hat Vorrang. |
+| `dashboard.clientSecret` | leer | Client-Secret der Discord-App. Env `DASHBOARD_CLIENT_SECRET` hat Vorrang. |
+| `dashboard.sessionSecret` | leer | Schlüssel für signierte Cookies. Leer = wird aus dem Client-Secret abgeleitet (bleibt über Neustarts gleich). Env `DASHBOARD_SESSION_SECRET` hat Vorrang. |
+| `dashboard.trustProxy` | `127.0.0.1`, `::1`, `172.16.0.0/12` | Adressen/Netze des Reverse-Proxys, deren `X-Forwarded-For` vertraut wird. So eng wie möglich setzen. |
+| `dashboard.access.enabled` | nicht gesetzt | Rollenregeln für den Dashboard-Zugriff aktivieren |
+| `dashboard.access.roles` | nicht gesetzt | Liste (max. 30) aus `roleId` und `grants` (Bereich → `view` oder `edit`) |
+
+Fehlen Client-ID oder Secret, startet das Dashboard nicht; die Konsole nennt den Grund (`[dashboard] enabled but not started: …`).
+
+Den `access`-Block pflegst du am besten im Dashboard unter **Dashboard-Zugriff** (siehe [Dashboard](Dashboard)). Beispiel:
+
+```yaml
+dashboard:
+  access:
+    enabled: true
+    roles:
+      - roleId: "123456789012345678"
+        grants:
+          tickets: edit
+          cases: view
+```
+
+Mögliche Bereiche für `grants`: `overview`, `modules`, `core`, `tickets`, `cases`, `giveaways`, `minecraft`, `create`, `reactionroles`, `commands`, `feeds`, `counters`, `leveling`, `temproles`, `invites`, `starboard`, `suggestions`, `birthdays`, `radio`.
+
+### Beispiel einer kompletten config.yml
+
+```yaml
+token: "BOT_TOKEN"
+guildId: "123456789012345678"
+language: "de"
+errorWebhook: ""
+twitchClientId: ""
+twitchClientSecret: ""
+
+addons:
+  welcome: true
+  mod: true
+  tickets: true
+  music: false          # Radio nicht gebraucht
+  # … alle übrigen Module, fehlende ergänzt Auto-Heal mit true
+
+channels:
+  welcome: "…"
+  verify: "…"
+  mod-log: "…"
+  alert: "…"
+  support: "…"
+  ticket-log: "…"
+  help: "…"
+  levelup: ""
+
+roles:
+  unverified: "…"
+  member: "…"
+  support: ["…"]
+  alert-ping: ""
+
+presence:
+  enabled: true
+  status: "online"
+  rotateSeconds: 60
+  activities:
+    - "Playing /help"
+
+logging:
+  enabled: true
+  dir: "logs"
+  retentionDays: 7
+  captureStderr: true
+  maxSizeMb: 50
+
+dashboard:
+  enabled: true
+  port: 3100
+  host: "0.0.0.0"
+  publicUrl: "https://dash.example.org"
+  clientId: ""          # besser per Env
+  clientSecret: ""      # besser per Env
+  sessionSecret: ""
+```
+
+## Auto-Heal
+
+Bei jedem Start repariert Grumpy `config.yml`, ohne deine Werte oder Kommentare anzufassen:
+
+- fehlende `addons.*`-Schalter werden mit `true` ergänzt,
+- fehlende `channels.*`-Einträge bekommen den Platzhalter `CHANNEL_ID` (bzw. leer bei `levelup`),
+- fehlende Blöcke `logging`, `presence` und `dashboard` werden mit Standardwerten angelegt,
+- veraltete Schlüssel (`message-ids`, `ownerIds`) werden entfernt.
+
+Die Konsole meldet dann `auto-healed configs/config.yml — …`. Ist ein Abschnitt kaputt (z. B. `addons:` als Liste statt als Schlüssel/Wert-Block), bricht Grumpy mit einer verständlichen Meldung ab. Nach einem Update musst du die Datei also nicht von Hand anpassen – nur neue IDs eintragen.
+
+## Modul-YAMLs
+
+Beim ersten Start legt jedes Modul mit eigenen Einstellungen `configs/modules/<modul>.yml` mit Standardwerten an. Im Dashboard findest du sie unter **Module → <Modulname>**.
+
+| Datei | Modul |
 |---|---|
-| `configs/modules/welcome.yml` | Welcome-/Leave-Modi (banner / embed / text), Banner-Farben, CAPTCHA, Raid-Schutz, Verify-Embed |
-| `configs/modules/mod.yml` | Auto-Mod (Spam, Caps, Ads, …), Anti-Nuke, Eskalation, Report-Cooldown |
-| `configs/modules/tickets.yml` | Panels, Kategorien, Forms, Auto-Close, Rating |
-| `configs/modules/news.yml` | Admin-IDs, Reactions, Session-Timeout |
-| `configs/modules/voice.yml` | Lobby-/Category-IDs, Name-Template, Auto-Delete-Timer, Channel-Limits |
-| `configs/modules/music.yml` | Radio-Stationen (Presets), Volume, Auto-Leave, Passive-Mode |
-| `configs/modules/help.yml` | Help-Embed-Inhalt, Quick-Action-Buttons, optionale Modul-Beschreibungen |
-| `configs/modules/reactionroles.yml` | Standard-Farbe für neue Panels |
-| `configs/modules/leveling.yml` | XP-Bereich, Cooldown, Voice-XP/min, Level-Up-Kanal, Rollen-Belohnungen, Akzentfarbe |
-| `configs/modules/suggestions.yml` | Kanal, Cooldown, Min/Max-Länge, Vote-Emojis, Staff-Rollen |
-| `configs/modules/polls.yml` | Max-Laufzeit in Stunden |
-| `configs/modules/starboard.yml` | Emoji, Threshold, Ausgeschlossene Channels, Self-Star |
+| `welcome.yml` | [Willkommen & Verifizierung](GrumpyWelcome) |
+| `mod.yml` | [Moderation](GrumpyMod) |
+| `tickets.yml` | [Tickets](GrumpyTickets) |
+| `voice.yml` | [Sprachkanäle](GrumpyVoice) |
+| `help.yml` | [Hilfe](GrumpyHelp) |
+| `music.yml` | [Radio](GrumpyMusic) |
+| `reactionroles.yml` | [Selbst wählbare Rollen](GrumpyReactionRoles) |
+| `leveling.yml` | [Level & XP](GrumpyLeveling) |
+| `suggestions.yml` | [Vorschläge](GrumpySuggestions) |
+| `polls.yml` | [Umfragen](GrumpyPolls) |
+| `starboard.yml` | [Sternwand](GrumpyStarboard) |
+| `birthdays.yml` | [Geburtstage](GrumpyBirthdays) |
+| `news.yml` | [News](GrumpyNews) |
+| `invites.yml` | [Einladungen](GrumpyInvites) |
+| `minecraft.yml` | [Minecraft](GrumpyMinecraft) |
 
-> CustomCmd hat **keine YAML** — Commands werden komplett über `/cc add` in der DB verwaltet.
+Alle übrigen Module (Ankündigungen, Events, Verlosungen, RSS, YouTube, Twitch, Trigger, Eigene Befehle, Embed-Builder, Rollen auf Zeit, Server-Statistik, Erinnerungen) haben keine YAML – ihre Einträge liegen in der Datenbank.
 
-> Alle YAMLs werden beim ersten Start automatisch mit Defaults erzeugt.
+**Änderungen übernehmen:** Das Dashboard lädt die Datei nach dem Speichern sofort neu. Wenn du die Datei von Hand bearbeitest, nutze den `reload`-Unterbefehl des Moduls (z. B. `/mod reload`, `/welcome reload`, `/tickets reload`, `/voice reload`, `/radio reload`, `/help reload`, `/birthday reload`, `/invites reload`) oder starte neu.
 
-> **Fallback-Kette für Modul-Channels:** Ist `channelId` in der Modul-YAML leer, fällt der Bot auf den entsprechenden Eintrag in `config.yml` zurück:
-> - `suggestions.yml: channelId` → `channels.suggestions`
-> - `starboard.yml: channelId` → `channels.starboard`
-> - `leveling.yml: levelUp.channel` → `channels.levelup`
+### Was passiert bei Fehlern in einer Modul-YAML?
 
----
+Grumpy geht so schonend wie möglich vor:
 
-## Setup-Status beim Start
+1. **Fehlende Felder** (neu in einer späteren Version) werden mit Standardwerten ergänzt und in die Datei geschrieben. Kommentare und deine Werte bleiben.
+2. **Einzelne ungültige Werte** (falscher Typ, Tippfehler in einem Auswahlwert, kaputter Listeneintrag): **nur dieses Feld** fällt auf den Standard zurück, der Rest gilt weiter. Der falsche Wert bleibt in der Datei stehen, damit du ihn korrigieren kannst. Konsole und Fehler-Webhook listen die betroffenen Felder.
+3. **Datei gar nicht lesbar** (YAML-Syntaxfehler, keine Schlüssel/Wert-Struktur): Deine Datei wird als `<modul>.broken.yml` gesichert und durch Standardwerte ersetzt. Auch das meldet Grumpy in Konsole und Webhook.
 
-Beim Hochfahren zeigt der Bot eine Übersicht:
+Ein `reload`-Befehl zeigt dir Validierungsfehler direkt an, statt still die alten Werte zu behalten.
 
-```
-═══════════════════════════════════════════════════════
-  GrumpyCore — Setup Status
-═══════════════════════════════════════════════════════
-  ✅ Connected to: Minetechworld.de (13 members)
+## Embed-Felder
 
-  Modules:    welcome 🟢  mod 🟢  tickets 🟢  news 🟢
+Viele Module erlauben frei gestaltbare Embeds (Begrüßung, Panels, Level-up …). In den Modulseiten steht dafür nur der Pfad, z. B. `join.embed`. Diese Unterfelder gibt es:
 
-  Channels:   ✅ welcome ✅ verify ✅ mod-log ✅ alert
-              ✅ staff   ✅ ticket-log ✅ news
+| Feld | Bedeutung | Grenze |
+|---|---|---|
+| `title` | Titel | 256 Zeichen |
+| `description` | Haupttext | 4096 Zeichen |
+| `color` | Farbe als `"#5865F2"` oder Zahl | – |
+| `url` | Link des Titels (nur `http(s)://`) | – |
+| `thumbnail` | kleines Bild oben rechts (URL) | – |
+| `image` | großes Bild unten (URL) | – |
+| `author.name` | Autorzeile | 256 Zeichen |
+| `author.iconUrl` | Icon neben dem Autor (URL) | – |
+| `author.url` | Link der Autorzeile (nur `http(s)://`) | – |
+| `footer.text` | Fußzeile | 2048 Zeichen |
+| `footer.iconUrl` | Icon in der Fußzeile (URL) | – |
+| `fields[].name` | Feldname | 256 Zeichen, max. 25 Felder |
+| `fields[].value` | Feldinhalt | 1024 Zeichen |
+| `fields[].inline` | nebeneinander anzeigen (`true`/`false`) | – |
+| `timestamp` | aktuellen Zeitstempel anzeigen (`true`/`false`) | – |
 
-  Roles:      ✅ unverified ✅ member  ✅ support
+Bild-URLs werden nach dem Ersetzen der Platzhalter nur übernommen, wenn sie mit `http://` oder `https://` beginnen – so funktioniert z. B. `thumbnail: "%user_avatar%"`.
 
-  Panels deployed:
-    ✅ verify-panel    msg 1234...
-    ✅ support         msg 5678...
-═══════════════════════════════════════════════════════
-```
+### Platzhalter
 
-Fehlende Channels/Rollen sind mit ❌ markiert — direkt in `config.yml` ergänzen und Bot neu starten.
+In Texten und URLs kannst du Platzhalter in Prozentzeichen verwenden:
+
+| Platzhalter | Wird zu |
+|---|---|
+| `%user%`, `%user_name%`, `%user_tag%` | Benutzername |
+| `%user_mention%` | Erwähnung `@Nutzer` |
+| `%user_id%` | Nutzer-ID |
+| `%user_avatar%` | Avatar-URL |
+| `%user_created_date%` | Konto erstellt am (Discord-Zeitstempel) |
+| `%member_joined_date%` | Server beigetreten am |
+| `%member_nickname%` | Server-Spitzname (sonst Benutzername) |
+| `%guild_name%` | Servername |
+| `%guild_id%` | Server-ID |
+| `%guild_icon%` | Server-Icon-URL |
+| `%guild_members%` | Mitgliederzahl |
+| `%guild_owner_id%` | ID des Server-Inhabers |
+| `%guild_created_date%` | Server erstellt am |
+| `%now_date%` | Jetzt (Datum/Uhrzeit) |
+| `%now_relative%` | Jetzt (relativ, „vor wenigen Sekunden“) |
+
+Manche Module bringen eigene Platzhalter mit (z. B. Level, Ticket-Nummer) – die stehen auf der jeweiligen Modulseite. Unbekannte Platzhalter bleiben unverändert stehen.
+
+## Umgebungsvariablen
+
+Grumpy liest beim Start eine `.env` im Arbeitsverzeichnis (falls vorhanden). Umgebungsvariablen haben Vorrang vor der Datei – so bleiben Geheimnisse aus der YAML heraus.
+
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `DISCORD_TOKEN` | – | Überschreibt `token` |
+| `GUILD_ID` | – | Überschreibt `guildId` |
+| `CONFIG_DIR` | `configs` | Ordner für `config.yml` und `modules/` |
+| `DATABASE_PROVIDER` | `sqlite` | Datenbank-Backend. Diese Version unterstützt zur Laufzeit nur `sqlite`. |
+| `DATABASE_URL` | `file:./grumpy.db` | Pfad der SQLite-Datei (das Pelican-Egg setzt `file:./database.sqlite`) |
+| `NODE_ENV` | – | `development` = ausführlichere Logs und Warnungen bei fehlenden Übersetzungen; `production` für den Betrieb |
+| `DASHBOARD_CLIENT_ID` | – | Überschreibt `dashboard.clientId` |
+| `DASHBOARD_CLIENT_SECRET` | – | Überschreibt `dashboard.clientSecret` |
+| `DASHBOARD_SESSION_SECRET` | – | Überschreibt `dashboard.sessionSecret` |
+| `PELICAN_API_KEY` | – | Client-API-Schlüssel des Pelican-Panels für das [Minecraft-Modul](GrumpyMinecraft); überschreibt `pelican.apiKey` in `minecraft.yml` |
+| `FFMPEG_PATH` | mitgeliefertes ffmpeg | Pfad zu ffmpeg für das Radio. Leer = Grumpy nutzt das mitgelieferte `ffmpeg-static`. |
+
+## Siehe auch
+
+- [Ersteinrichtung](First-Setup)
+- [Einstellungs-Editor im Dashboard](Dashboard-Settings)
+- [Einstellungen per Befehl (`/settings`)](GrumpySettings)
+- [Fehlersuche](Troubleshooting)

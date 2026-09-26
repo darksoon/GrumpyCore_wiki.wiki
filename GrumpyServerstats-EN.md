@@ -1,94 +1,91 @@
-# Serverstats — Live Counter Channels
+# Server stats (`serverstats`)
 
-GrumpyServerstats attaches live counters to voice or text channels: the channel name is automatically kept up to date with a number (e.g. "👥 Members: 1234"). There is **no "online" counter option** — that would require the privileged `GuildPresences` intent, which the bot deliberately does not request. Instead, the available counters are: total members, humans (excluding bots), bots, and server boosts.
+> 🇩🇪 [Deutsche Version](GrumpyServerstats)
 
----
+Live counters as channel names: Grumpy regularly renames a voice or text channel, e.g. to "👥 Members: 1234" or "🎮 Minecraft: 17 online".
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.serverstats` in `config.yml` |
+| Settings | no YAML – counters live in the database |
+| Dashboard | yes – Content & automations → Server counters |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  serverstats: true   # Default: true
+Numbers everyone sees in the channel list without typing a command – members, humans without bots, bots, boosts or Minecraft players across all servers.
+
+## Setup
+
+Tip: create a dedicated category "📊 Stats" with locked voice channels (nobody may join). Grumpy needs "Manage Channels" there.
+
+### In the dashboard
+
+**Content & automations → Server counters → Attach counter**: choose a "voice or text channel", select "what is counted" and optionally adjust the template. Templates can be changed later; changes apply on the next run.
+
+### With commands
+
 ```
-
-There is no dedicated `configs/modules/serverstats.yml` — the module is purely database-backed. Counters are only created/removed via the `/serverstats` command, not via a config file.
-
----
-
-## Counter Types
-
-| Type | Meaning | Default template |
-|---|---|---|
-| `members` | All members (`guild.memberCount`) | `👥 Members: {count}` |
-| `humans` | Members excluding bots | `🙋 Humans: {count}` |
-| `bots` | Bot accounts only | `🤖 Bots: {count}` |
-| `boosts` | Active server boosts | `💎 Boosts: {count}` |
-
-> **No online counter:** Knowing who is currently online/idle/dnd would require the privileged presence intent (`GuildPresences`) — this is deliberately not requested for privacy/scaling reasons. So the bot can only distinguish members from bots, not online status.
-
-The template can be customized per counter (placeholder `{count}`, max 90 characters; the final channel name is truncated to 100 characters).
-
----
-
-## Update Interval
-
-The bot checks and updates all configured counters across every guild **every 10 minutes**. This interval is deliberately chosen: Discord rate-limits channel renames to **2 per 10 minutes per channel** — at exactly this cadence, the bot can safely attempt a rename on every tick without ever hitting that limit.
-
-- If the value hasn't changed since the last tick, the rename API call is skipped entirely.
-- On `/serverstats add`, an immediate first rename attempt is made so admins don't have to wait up to 10 minutes to see it work.
-- If a linked channel is deleted, the bot automatically removes the associated counter from the database on the next tick.
-- A maximum of **10 counters per server** is allowed at once.
-
----
+/serverstats add channel:#stats-1 type:Members (total)
+```
 
 ## Commands
 
-### `/serverstats add`
-
-Attaches a live counter to a channel.
-
-| Option | Required | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `channel` | ✅ | Voice or text channel whose name gets overwritten |
-| `type` | ✅ | `members` \| `humans` \| `bots` \| `boosts` |
-| `template` | ❌ | Custom name template with `{count}` (max 90 characters) — otherwise the default template is used |
+| `/serverstats add channel type [template]` | Manage Server | Attaches a counter to the channel and renames it immediately. `template` with `{count}` as the number (max. 90 characters). |
+| `/serverstats remove channel` | Manage Server | Detaches the counter from the channel. The channel stays and keeps its last name. |
+| `/serverstats list` | Manage Server | All counters with channel, type and template. |
+
+## Settings
+
+No YAML. For each counter Grumpy stores: channel, type, template and the last written value.
+
+### Counter types
+
+| Type | Choice in the command | In the dashboard | Default template |
+|---|---|---|---|
+| `members` | Members (total) | Total members | `👥 Members: {count}` |
+| `humans` | Humans (non-bot) | Humans (no bots) | `🙋 Humans: {count}` |
+| `bots` | Bots | Bots | `🤖 Bots: {count}` |
+| `boosts` | Server boosts | Server boosts | `💎 Boosts: {count}` |
+| `mc_players` | Minecraft players (all servers) | Minecraft players (all servers) | `🎮 Minecraft: {count} online` |
+
+| Rule | Value |
+|---|---|
+| Update | every 10 minutes (Discord only allows 2 renames per channel in 10 minutes) |
+| Rename | only when the value has changed |
+| Max. counters per server | 10 |
+| Channel types | voice or text channel |
+| Deleted channel | counter is removed automatically |
+
+`mc_players` is the sum of players on all reachable servers from the [Minecraft module](GrumpyMinecraft-EN). If that module is off or hasn't polled yet, it shows `0`.
+
+## Examples
+
+### Scenario: stats category
 
 ```
-/serverstats add channel:#member-count type:members
-/serverstats add channel:🔊-boosts type:boosts template:"💎 Boosts: {count}"
+/serverstats add channel:🔊stats-1 type:Members (total)
+/serverstats add channel:🔊stats-2 type:Server boosts template:💜 Boosts: {count}
+/serverstats add channel:🔊stats-3 type:Minecraft players (all servers)
 ```
 
-A channel can only have **one** counter. If the rename attempt right after creation fails (e.g. rate limit), the counter is still saved and will be retried automatically on the next 10-minute tick.
+### Scenario: custom wording
 
----
+`/serverstats add channel:#counter type:Humans (non-bot) template:🙋 People: {count}`
 
-### `/serverstats remove`
+## Troubleshooting
 
-Removes the counter from a channel (the channel name itself stays as last set).
+**Channel name does not change** – Grumpy lacks "Manage Channels" on the channel, or the value hasn't changed since the last run. Wait up to 10 minutes.
 
-| Option | Required | Description |
-|---|---|---|
-| `channel` | ✅ | Channel whose counter should be removed |
+**"Humans"/"Bots" number is stuck** – These types need the complete member list; if it isn't fully loaded Grumpy skips the update and tries again on the next run.
 
-```
-/serverstats remove channel:#member-count
-```
+**Minecraft counter shows 0** – [Minecraft module](GrumpyMinecraft-EN) off, no servers configured, or all offline.
 
----
+**"Counter not found" on `remove`** – No counter is attached to that channel; check with `/serverstats list`.
 
-### `/serverstats list`
+## See also
 
-Lists all configured counters for the server with channel, type, and template.
-
-```
-/serverstats list
-```
-
----
-
-## Permissions
-
-- **Command usage:** `Manage Guild` — set as the Discord default permission, adjustable per role/channel by server admins via Integrations settings.
-- **Bot permission:** The bot needs `Manage Channels` to rename channels.
+- [Minecraft](GrumpyMinecraft-EN)
+- [Dashboard: content & automations](Dashboard-Content-EN)

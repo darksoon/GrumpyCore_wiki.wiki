@@ -1,106 +1,82 @@
-# Polls — Live Voting
+# Polls (`polls`)
 
-GrumpyPolls creates interactive polls with up to 10 options. Users vote by clicking buttons — votes are updated live in the embed. When the poll ends, results are shown as bar charts with percentages.
+> 🇩🇪 [Deutsche Version](GrumpyPolls)
 
----
+Polls with 2 to 10 answers, voted via buttons. The result updates live in the embed, and a bar chart is attached at the end.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.polls` in `config.yml` |
+| Settings | `configs/modules/polls.yml` (dashboard: Modules → Umfragen) |
+| Dashboard | yes – Inhalte & Automationen → Inhalte erstellen → tab "Umfragen" |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  polls: true
-```
+- Quick votes in a channel: a question plus up to 10 answers.
+- Every answer is a button. One click casts your vote, clicking a different answer changes it, clicking the same answer again withdraws it. One vote per member.
+- The embed shows the current standings as text bars and updates on every vote.
+- When the poll ends (automatically when time is up, or manually), the buttons are removed and a result chart is attached.
 
-On first start, `configs/modules/polls.yml` is created.
+## Setup
 
----
+### In the dashboard
 
-## polls.yml
+1. **Modules → Umfragen** (main server only): set **Maximale Dauer (Stunden)** (max duration in hours).
+2. **Inhalte & Automationen → Inhalte erstellen → Umfragen**: enter channel, **Frage** (question), **Antworten (2–10)** (answers) and duration, then create.
+3. Running polls appear in the list with their vote count and can be closed there with **Beenden** (end).
 
-```yaml
-enabled: true
-maxDurationHours: 24     # Max duration in hours (0 = unlimited)
-allowMultiVote: false    # false = one vote per user (recommended)
-```
+Creating and ending polls in the dashboard requires the Discord permission "Manage Messages", just like the command.
 
----
+### Via command
+
+No setup needed – `/poll create` works as soon as the addon is active.
 
 ## Commands
 
-### `/poll create <question> <option1> <option2> … [channel] [duration]`
+| Command | Who | What happens |
+|---|---|---|
+| `/poll create question option1 option2 [option3 … option10] [channel] [duration]` | "Manage Messages" (and send permission in the target channel) | Posts the poll in the current or given channel. Question max. 256, answers max. 80 characters. `duration` in hours (0–168); 0 or empty = the configured maximum, unlimited if there is no maximum. |
+| `/poll end message-id` | "Manage Messages" | Ends the poll immediately (message ID of the poll message) and shows the result. |
+| Buttons under the poll | Everyone | Cast, change or withdraw your vote. |
 
-Start a new poll.
+## Settings
 
-- **Permission:** Manage Messages
-- **Args:**
-  - `question` — Question (max 256 characters)
-  - `option1` · `option2` — Required (minimum 2)
-  - `option3` … `option10` — Optional
-  - `channel` — Target channel (default: current channel)
-  - `duration` — Duration in hours (0 = unlimited)
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | **Polls active**. |
+| `maxDurationHours` | `24` | **Maximum duration (hours)**, 0–168. Longer values are capped; 0 at creation means "maximum". If this is `0`, there is no limit and polls without a duration run until ended. |
+| `allowMultiVote` | `false` | **Allow multiple choice**. Currently has no effect – every member has exactly one vote. |
 
-**Examples:**
+Stored per poll: channel, message, question, answers, end time and status; per vote: the chosen answer.
+
+## Examples
+
+### Scenario: pick a date
+
 ```
-/poll create question:"Favorite color?" option1:"Blue" option2:"Red" option3:"Green"
-/poll create question:"Server event?" option1:"Minecraft Day" option2:"Among Us" duration:48
-```
-
----
-
-### `/poll end <message-id>`
-
-End a poll manually — shows the final result with a bar chart.
-
-- **Permission:** Manage Messages
-- **Args:** `message-id` — Discord message ID of the poll message
-
----
-
-## Poll Embed
-
-**During the poll:**
-```
-📊 Favorite color?
-
-1️⃣ Blue
-2️⃣ Red
-3️⃣ Green
-
-[1️⃣] [2️⃣] [3️⃣]   [🔒 End Poll]
-
-Vote with the buttons · 12 votes
+/poll create question:When should the community event take place?
+             option1:Friday 8 pm option2:Saturday 6 pm option3:Sunday 3 pm
+             duration:48
 ```
 
-**After ending:**
-```
-📊 Favorite color?
+With `maxDurationHours: 24` the poll still only runs for 24 hours. If you want 48 hours, raise the maximum duration first.
 
-1️⃣ Blue
-   ███████░░░  70% (7)
-2️⃣ Red
-   ██░░░░░░░░  20% (2)
-3️⃣ Green
-   █░░░░░░░░░  10% (1)
+### Scenario: end a poll early
 
-Poll ended · 10 votes
-```
+Right-click the poll message → **Copy Message ID** (developer mode required) → `/poll end message-id:<ID>`. In the dashboard, **Beenden** in the list is enough.
 
----
+## Troubleshooting
 
-## Voting Behavior
+**"Too few options"** – Provide at least two non-empty answers.
 
-- **One vote per user** — the bot prevents duplicate voting
-- **Change your vote** — simply click a different option (previous vote is automatically removed)
-- **Withdraw your vote** — click the same option again → vote is removed
-- **Live update** — the total count in the footer updates after every click
-- **End button** (🔒) — only visible and usable for users with `Manage Messages` permission
+**Poll runs shorter than requested** – The duration is capped at `maxDurationHours`.
 
----
+**Poll expired during a restart** – No problem: after startup Grumpy checks all due polls and ends them retroactively (checked every minute).
 
-## Tips
+**`/poll end` can't find the poll** – You copied the ID of a different message, or the poll has already ended.
 
-- **Event polls:** Use `duration: 0` for unlimited duration during longer events
-- **Quick vote:** Short polls without a duration for spontaneous decisions in meetings
-- **Archive results:** After ending, the embed with the bar chart remains permanently visible
+## See also
+
+- [Suggestions](GrumpySuggestions-EN)
+- [Dashboard: Content & Automations](Dashboard-Content-EN)

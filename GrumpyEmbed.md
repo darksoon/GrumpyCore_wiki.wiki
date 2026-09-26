@@ -1,131 +1,96 @@
-# Embed-Builder — Embeds bauen ohne JSON von Hand zu schreiben
+# Embed-Builder (`embed`)
 
-GrumpyEmbed startet eine interaktive Session mit Buttons und Formularen (Modals), um klassische Discord-Embeds zusammenzuklicken — Titel, Text, Autor, Footer, Bilder, Felder. Keine YAML-Konfiguration nötig — nur eine ephemere Vorschau (nur für dich sichtbar), die sich nach jeder Änderung live aktualisiert.
+> 🇬🇧 [English version](GrumpyEmbed-EN)
 
----
+Embeds interaktiv bauen, ohne JSON von Hand zu schreiben: `/embed build` öffnet ein privates Bearbeitungsfenster mit Buttons und Formularen und einer Live-Vorschau. Fertig? **Senden** – das Embed erscheint im aktuellen Kanal.
 
-## Beispiel-Szenario (Schritt für Schritt)
-
-Sven will eine hübsche Ankündigung mit Bild für den `#news`-Channel posten, kennt sich aber mit Embed-JSON nicht aus.
-
-1. Im `#news`-Channel ausführen:
-   ```
-   /embed build
-   ```
-   → Der Bot antwortet (nur für Sven sichtbar) mit einer leeren Vorschau und den Buttons.
-2. **📝 Titel & Text** klicken → Formular öffnet sich → eintragen:
-   - Titel: `🎉 Neues Update ist da!`
-   - Beschreibung: `Ab sofort gibt's das neue Leveling-System auf dem Server.`
-   - Farbe: `#5865F2`
-   → Absenden → die Vorschau zeigt sofort das Embed mit Titel + Text.
-3. **🖼️ Bilder** klicken → Bild-URL eintragen (z.B. ein hochgeladenes Bild-Link aus Discord) → Absenden → Vorschau zeigt jetzt das Bild mit an.
-4. **➕ Feld +** klicken → Feldname `Was ist neu?`, Feldwert `XP-Boosts, Wochen-Rangliste, neue Rollen-Belohnungen` → Absenden → erscheint als zusätzliches Feld im Embed.
-5. Vorschau sieht gut aus? **✅ Senden** klicken → das fertige Embed wird sofort im `#news`-Channel gepostet (öffentlich sichtbar für alle).
-6. Embed soll später nochmal genauso oder leicht abgewandelt gepostet werden? Vorher **📋 JSON exportieren** klicken, den Text kopieren und mit `/cc add type:embed` als wiederverwendbaren Custom-Command speichern.
-
----
-
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  embed: true
-```
-
-Es gibt keine eigene `embed.yml` — der Builder hat keine Einstellungen, nur den An/Aus-Schalter.
-
----
-
-## Commands
-
-### `/embed build`
-
-Startet eine neue, leere Builder-Session (nur für dich sichtbar — ephemer).
-
-```
-/embed build
-```
-
-Zeigt eine Live-Vorschau + drei Button-Reihen:
-
-| Reihe | Buttons |
+| | |
 |---|---|
-| 1 | 📝 Titel & Text · 👤 Autor · 🦶 Footer · 🖼️ Bilder |
-| 2 | ➕ Feld + · ➖ Feld - · 📥 JSON importieren |
-| 3 | ✅ Senden · 📋 JSON exportieren · ❌ Abbrechen |
+| Addon-Schalter | `addons.embed` in `config.yml` |
+| Einstellungen | keine – Entwürfe liegen nur im Speicher (30 Minuten) |
+| Dashboard | ja – Inhalte & Automationen → Inhalte erstellen → Tab „Embed senden“ |
+| Kanäle/Rollen aus config.yml | keine |
 
-Jeder Button öffnet ein Formular (Modal) mit den aktuell gesetzten Werten vorausgefüllt — Änderungen erscheinen sofort in der Vorschau.
+## Wofür
 
-**Berechtigung:** `Server verwalten` (Manage Guild)
+- Regeln, Infos oder Ankündigungen als sauberes Embed posten.
+- Embed-JSON für [Eigene Befehle](GrumpyCommands) (`/cc add type:embed`) erzeugen.
+- Ein vorhandenes JSON importieren, anpassen und erneut senden.
 
----
+## Einrichten
 
-### `/embed from-json <json>`
+### Im Dashboard
 
-Lädt ein bestehendes Embed-JSON (z.B. aus `/embed build` → "JSON exportieren", oder aus einer bestehenden `/cc add type:embed`-Custom-Command) in eine Builder-Session — zum Weiterbearbeiten oder direkt Senden.
+**Inhalte & Automationen → Inhalte erstellen → Embed senden**: Kanal wählen, Titel, Beschreibung, Farbe, Link, Autor, Footer, Vorschaubild, großes Bild, Felder (mit „Nebeneinander anzeigen“) und Zeitstempel ausfüllen. Rechts siehst du eine Vorschau im Discord-Look; **Senden** postet das Embed.
 
-```
-/embed from-json json:{"title": "Ankündigung", "description": "Text hier", "color": "#5865F2"}
-```
+### Per Befehl
 
-**Berechtigung:** `Server verwalten` (Manage Guild)
+1. In den Zielkanal gehen und `/embed build` ausführen.
+2. Mit den Buttons die Teile füllen (siehe unten). Die Vorschau aktualisiert sich nach jeder Eingabe.
+3. **Senden** – das Embed wird im Kanal gepostet, das Bearbeitungsfenster schließt sich.
 
----
+## Befehle
 
-## Was pro Formular gesetzt wird
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/embed build` | Server verwalten | Startet einen leeren Builder (verwirft einen älteren, nicht gesendeten Entwurf). |
+| `/embed from-json json` | Server verwalten | Startet den Builder mit einem vorhandenen Embed-JSON (wird geprüft, bevor es übernommen wird). |
 
-| Button | Felder |
+### Buttons im Builder
+
+| Button | Inhalt |
 |---|---|
-| 📝 Titel & Text | Titel, Beschreibung, Farbe (Hex, z.B. `#5865F2`), Link (URL) |
+| 📝 Titel & Text | Titel, Beschreibung, Farbe (Hex, z. B. `#5865F2`), Link (URL) |
 | 👤 Autor | Name, Icon-URL, Link |
 | 🦶 Footer | Text, Icon-URL |
-| 🖼️ Bilder | Thumbnail-URL (klein, oben rechts), Bild-URL (groß, unten) |
-| ➕ Feld + | Feldname, Feldwert, "Nebeneinander anzeigen?" (`ja`/`nein`) — bis zu 25 Felder |
+| 🖼️ Bilder | Thumbnail (klein rechts oben), Bild (groß unten) |
+| Feld + / Feld - | Feld hinzufügen (Name, Wert, nebeneinander ja/nein) bzw. letztes entfernen |
+| JSON importieren | vorhandenes Embed-JSON einfügen |
+| Senden | postet das Embed im aktuellen Kanal |
+| JSON exportieren | zeigt das JSON (kompatibel mit `/cc add type:embed`) |
+| Abbrechen | verwirft den Entwurf |
 
-Ein Feld leer lassen entfernt den entsprechenden Wert wieder (z.B. Titel-Feld leeren → Titel verschwindet aus der Vorschau).
+## Einstellungen
 
-> **Autor/Footer-Regel:** Ein Icon oder Link im Autor-Bereich braucht zwingend auch einen Namen (sonst Fehlermeldung) — genauso ein Footer-Icon einen Footer-Text. Discord erlaubt kein Icon ohne zugehörigen Text.
+Keine YAML und keine Datenbank. Grenzen:
 
----
-
-## Senden, Exportieren, Abbrechen
-
-- **✅ Senden** — postet das fertige Embed **in den Kanal, in dem `/embed build` ausgeführt wurde** (nicht wählbar). Danach wird die Builder-Session beendet.
-- **📋 JSON exportieren** — zeigt das aktuelle Embed als JSON-Codeblock (ephemer, zusätzlich zur offenen Builder-Session). Dieses Format ist **identisch** mit dem, was `/cc add type:embed` als Wert erwartet — so gebautes Embed lässt sich direkt als Custom-Command wiederverwenden.
-- **❌ Abbrechen** — verwirft die Session ohne zu senden.
-
-Der "Senden"-Button ist deaktiviert, solange die Vorschau leer ist oder die Gesamtlänge über Discords 6000-Zeichen-Limit (Titel+Text+alle Feldnamen/-werte+Footer+Autor zusammengerechnet) liegt.
-
----
-
-## Zusammenspiel mit anderen Modulen
-
-Der Builder nutzt intern denselben `EmbedConfigSchema`/`buildEmbed()`-Code wie:
-- [Custom Commands](GrumpyCommands) (`/cc add type:embed`)
-- Welcome-Embeds
-- Tickets-Panels
-- Help-Hub
-
-Das heißt: ein im Builder gebautes Embed lässt sich 1:1 als JSON in `/cc add type:embed` einfügen, um es als wiederverwendbaren Custom-Command zu speichern — der Builder selbst speichert nichts dauerhaft.
-
----
-
-## Grenzen (bewusst)
-
-- **Kein Speichern/Templates** — jede Session ist Wegwerf-Nutzung. Für wiederverwendbare Embeds das exportierte JSON in `/cc add type:embed` speichern.
-- **Kein Components-V2** (Discords neueres Container/Section/Media-Gallery-System) — bewusst nur klassisches Embed-JSON. Die volle Drag&Drop-Components-V2-UI würde erst mit einem Web-Dashboard Sinn ergeben.
-- **Sitzung läuft nach 30 Minuten Inaktivität automatisch ab** (rein intern, kein Hinweis nötig) — einfach `/embed build` erneut ausführen.
-- **Nur eine aktive Session pro Person** — ein erneutes `/embed build` verwirft eine vorherige, unvollendete Session.
-
----
-
-## Berechtigungen
-
-| Command | Berechtigung |
+| Regel | Wert |
 |---|---|
-| `/embed build` | Manage Guild |
-| `/embed from-json` | Manage Guild |
+| Felder pro Embed | max. 25 |
+| Gesamtlänge | max. 6000 Zeichen (Discord-Limit) – darüber ist Senden gesperrt |
+| Sitzung | eine pro Person, verfällt nach 30 Minuten ohne Aktivität |
+| URLs | nur `http(s)://` |
+| Autor-Icon/-Link | nur zusammen mit einem Autor-Namen |
+| Footer-Icon | nur zusammen mit einem Footer-Text |
 
-Discord-seitiger Default via `setDefaultMemberPermissions` — Server-Admins können das pro Rolle/Kanal in den Server-Integrationseinstellungen übersteuern. Alle Commands sind nur auf Servern nutzbar (kein DM-Kontext).
+Platzhalter wie `%guild_name%` oder `%user_mention%` werden in der Vorschau und beim Senden ersetzt.
+
+## Beispiele
+
+### Szenario: Regel-Embed als eigener Befehl
+
+1. `/embed build`, Titel „📜 Regeln“, Text mit den Regeln, Farbe `#ED4245`.
+2. **JSON exportieren** und kopieren.
+3. `/cc add name:regeln type:embed response:<JSON>` – jetzt ruft jeder die Regeln mit `/cmd name:regeln` ab.
+
+> `/cc` und [Trigger](GrumpyTriggers) nutzen vom JSON nur `title`, `description` und `color`.
+
+### Szenario: Bestehendes Embed überarbeiten
+
+`/embed from-json json:{"title":"Alt","description":"…"}` → Änderungen vornehmen → **Senden**.
+
+## Häufige Probleme
+
+**„Sitzung abgelaufen oder ersetzt“** – 30 Minuten ohne Aktivität, oder du hast einen neueren Builder geöffnet. Neu starten mit `/embed build`.
+
+**„Das Embed ist zu groß“** – Titel, Text und Felder zusammen über 6000 Zeichen. Kürzen.
+
+**„In diesem Kanal kann der Bot nicht senden“** – Grumpy fehlen im Kanal die Rechte „Nachrichten senden“ / „Links einbetten“.
+
+**URL wird abgelehnt** – Nur vollständige `https://…`-Adressen.
+
+## Siehe auch
+
+- [Eigene Befehle](GrumpyCommands)
+- [Ankündigungen](GrumpyAnnouncements)
+- [Dashboard: Inhalte & Automationen](Dashboard-Content)

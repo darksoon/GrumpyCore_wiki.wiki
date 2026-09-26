@@ -1,185 +1,194 @@
-# Tickets
+# Tickets (`tickets`)
 
-Multi-Panel-Ticketsystem mit Modal-Forms, Kategorien, Claim-Flow, HTML-/Text-Transcripts, Auto-Close, Rating, History, Transfer und Reopen.
+> 🇬🇧 [English version](GrumpyTickets-EN)
 
----
+Privater Support per Ticket-Kanal: Mitglieder wählen im Panel eine Kategorie, füllen optional ein Formular aus und bekommen einen eigenen Kanal mit dem zuständigen Team. Beim Schließen entstehen Transkript, Log-Eintrag und auf Wunsch eine Bewertung.
 
-## Ablauf
+| | |
+|---|---|
+| Addon-Schalter | `addons.tickets` in `config.yml` |
+| Einstellungen | `configs/modules/tickets.yml` (im Dashboard: Module → Tickets) |
+| Dashboard | ja – Verwalten → Tickets (Liste, Transkripte, Aktionen, Panels neu posten) |
+| Kanäle/Rollen aus config.yml | `channels.support` (Fallback für den Panel-Kanal), `channels.ticket-log` (Log und Fallback für Transkripte) |
 
-1. User klickt im Panel-Channel **🎫 Ticket erstellen** (oder wählt eine Kategorie aus dem Select-Menu)
-2. Hat die Kategorie ein Form: ein **Discord-Modal** mit bis zu 5 Eingaben öffnet sich
-3. Bot erstellt einen privaten Channel unter der konfigurierten Discord-Kategorie (`parentChannelId`)
-4. Permissions: deny @everyone, allow Owner + Staff-Rollen
-5. Welcome-Embed mit Form-Antworten + **Claim** / **Close**-Buttons
-6. Roles aus `pingRoleIds` werden gepingt
-7. Open-Event geht in `logChannelId`
+## Wofür
 
----
+- **Mehrere Panels**, jedes mit bis zu 25 Kategorien (Dropdown oder Buttons).
+- **Formulare** (Discord-Modal, bis zu 5 Felder) vor dem Öffnen – die Antworten stehen im Ticket und im Dashboard.
+- **Team-Rollen pro Kategorie**: nur diese Rollen sehen das Ticket und dürfen es übernehmen („Claim“).
+- **Transkripte** als HTML, Text oder beides, gepostet in den Transkript-Kanal.
+- **Auto-Close** bei Inaktivität, **Bewertung** (1–5 Sterne) nach dem Schließen, **Wiedereröffnen**, **Verschieben** in eine andere Kategorie, **Statistik**.
 
-## Mehrere Panels
+## Einrichten
 
-Es können beliebig viele Panels in unterschiedlichen Channels eingerichtet werden, jeweils mit eigenen Kategorien:
+### Im Dashboard
+
+1. **Kanäle & Rollen**: `channels.support` (Panel-Kanal) und `channels.ticket-log` (Log) setzen.
+2. **Module → Tickets**: Panel anlegen (Kennung, Kanal, Darstellung „Auswahl als“), Kategorien hinzufügen. Pro Kategorie mindestens **Ticket-Kategorie** (Discord-Kategorie, unter der die Kanäle entstehen) und **Team-Rollen** setzen, optional ein Formular.
+3. Speichern – Änderungen wirken sofort.
+4. **Verwalten → Tickets → Ticket-Panels → Neu posten**, um das Panel in seinen Kanal zu stellen.
+
+### Per Befehl
+
+1. `configs/modules/tickets.yml` bearbeiten (wird beim ersten Start mit einem Beispiel-Panel `support` angelegt).
+2. `/tickets reload` – lädt die Datei neu und prüft sie.
+3. `/tickets setup-panel panel-id:support` – postet das Panel.
+
+> Beim Bot-Start postet Grumpy jedes aktive Panel automatisch, sofern noch keine Panel-Nachricht existiert oder die gespeicherte gelöscht wurde. Die Nachrichten-ID merkt sich der Bot in der Datenbank.
+
+## Befehle
+
+### Verwaltung – `/tickets`
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/tickets setup-panel panel-id` | Server verwalten | Postet das Panel in seinen Kanal (ohne eigenen Kanal: `channels.support`). |
+| `/tickets list-panels` | Server verwalten | Listet alle Panels mit Status, Kanal, Anzahl Kategorien und Darstellung. |
+| `/tickets show` | Server verwalten | Zeigt die aktuellen Einstellungen (Log-/Transkript-Kanal, Namensschema, Transkripte, Panels). |
+| `/tickets set-channel feature:transcript channel` | Server verwalten | Setzt `transcriptChannelId` in `tickets.yml`. Der Log-Kanal kommt aus `config.yml`. |
+| `/tickets history user` | Server verwalten | Ticket-Verlauf eines Mitglieds (offen/geschlossen, Kategorie, Zeitpunkte). |
+| `/tickets force-close id [reason]` | Server verwalten | Schließt ein Ticket per Nummer von überall – mit Transkript. Ist der Kanal schon weg, wird es nur in der Datenbank geschlossen. |
+| `/tickets reopen id` | Server verwalten | Öffnet ein geschlossenes Ticket in einem neuen Kanal (`ticket-<nr>-reopened`) wieder. |
+| `/tickets stats [days]` | Server verwalten | Statistik: gesamt/offen/geschlossen, Ø Bewertung, Ø Zeit bis Claim und bis Schließen, nach Kategorie. Ohne `days` = gesamter Zeitraum. |
+| `/tickets reload` | Server verwalten | Lädt `tickets.yml` neu und startet den Auto-Close-Lauf mit den neuen Werten. |
+
+### Im Ticket – `/ticket`
+
+Nur in einem offenen Ticket-Kanal nutzbar.
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/ticket close [reason]` | Ersteller oder Team-Rolle der Kategorie | Schließt das Ticket: Transkript, Log, Bewertung, Kanal wird nach kurzer Zeit gelöscht. |
+| `/ticket claim` | Team-Rolle der Kategorie | Übernimmt das Ticket (nur wenn die Kategorie „Übernehmen möglich“ hat). |
+| `/ticket unclaim` | wer das Ticket übernommen hat | Gibt das Ticket wieder frei. |
+| `/ticket info` | alle im Ticket | Ersteller, Kategorie, Status, Übernahme, Öffnungszeit und Formular-Antworten. |
+| `/ticket transfer category` | Team-Rolle der Kategorie | Verschiebt das Ticket in eine andere Kategorie **desselben Panels** (Kategorie-ID aus `tickets.yml`). |
+
+Die Buttons im Ticket (**Übernehmen**, **Schließen** mit optionalem Grund) machen dasselbe wie die Befehle.
+
+## Einstellungen
+
+Datei: `configs/modules/tickets.yml`
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Tickets aktiv |
+| `transcriptChannelId` | `"0"` | Transkript-Kanal. `0` = `channels.ticket-log` aus `config.yml` |
+| `namingFormat` | `ticket-{user}-{id}` | Kanalname. `{user}` = bereinigter Benutzername, `{id}` = Ticketnummer (4-stellig aufgefüllt) |
+| `transcripts.enabled` | `true` | Transkripte speichern |
+| `transcripts.format` | `html` | Transkript-Format: `html`, `text` oder `both` |
+| `autoClose.enabled` | `true` | Inaktive Tickets schließen (die Frist steht pro Kategorie) |
+| `autoClose.checkIntervalMinutes` | `30` | Prüfintervall (Minuten), 5–1440 |
+| `autoClose.warnBeforeMinutes` | `0` | Vorwarnung im Ticket (Minuten vorher), `0` = ohne Warnung |
+| `rating.enabled` | `true` | Bewertung nach Schließen |
+| `rating.dmOwner` | `true` | Per DM fragen. Aus = im Ticket-Kanal fragen (der Kanal bleibt dann 5 Minuten stehen) |
+| `rating.promptTitle` | `How was your support experience?` | Titel der Frage |
+| `rating.promptMessage` | (Text mit `{{id}}`, `{{guild}}`) | Text der Frage |
+| `rating.thanksMessage` | `Thanks for your feedback! ⭐` | Dankeschön-Text |
+| `panels[].id` | – | Kennung (ID) des Panels, z. B. `support` – für `/tickets setup-panel` |
+| `panels[].enabled` | `true` | Panel aktiv |
+| `panels[].channelId` | – | Panel-Kanal. `0` = `channels.support` |
+| `panels[].embed` | Support-Embed | Embed: Titel, Beschreibung, Farbe, Bilder, Autor, Footer, Felder, Zeitstempel – siehe [Konfiguration](Configuration#embed-felder) |
+| `panels[].layout` | `select-menu` | Auswahl als `select-menu` (Dropdown) oder `buttons` |
+| `panels[].placeholder` | `Choose a category...` | Dropdown-Platzhalter |
+| `panels[].categories[].id` | – | Kennung der Kategorie (für `/ticket transfer`) |
+| `panels[].categories[].label` | – | Kategoriename |
+| `panels[].categories[].emoji` | `""` | Emoji |
+| `panels[].categories[].description` | `""` | Beschreibung im Dropdown |
+| `panels[].categories[].parentChannelId` | – | Ticket-Kategorie: Discord-Kategorie, unter der die Ticket-Kanäle entstehen (Pflicht) |
+| `panels[].categories[].staffRoleIds` | `[]` | Team-Rollen: sehen das Ticket, dürfen übernehmen, verschieben, schließen |
+| `panels[].categories[].pingRoleIds` | `[]` | Rollen anpingen beim Öffnen |
+| `panels[].categories[].maxOpenPerUser` | `1` | Offene Tickets pro Person, `0` = unbegrenzt |
+| `panels[].categories[].claimable` | `true` | Übernehmen möglich (Claim) |
+| `panels[].categories[].welcomeMessage` | Begrüßungstext | Begrüßung im Ticket, Platzhalter wie `%user_mention%` |
+| `panels[].categories[].autoCloseAfterHours` | `0` | Schließen nach Inaktivität (Stunden), `0` = nie |
+| `panels[].categories[].form.enabled` | `true` | Formular vor dem Öffnen |
+| `panels[].categories[].form.title` | `Open Ticket` | Formular-Titel (max. 45 Zeichen) |
+| `panels[].categories[].form.fields[].id` | – | Kennung des Felds |
+| `panels[].categories[].form.fields[].label` | – | Beschriftung (max. 45 Zeichen) |
+| `panels[].categories[].form.fields[].style` | `paragraph` | `short` (einzeilig) oder `paragraph` (mehrzeilig) |
+| `panels[].categories[].form.fields[].required` | `true` | Pflichtfeld |
+| `panels[].categories[].form.fields[].placeholder` | – | Platzhaltertext |
+| `panels[].categories[].form.fields[].minLength` | – | Mindestlänge (Zeichen) |
+| `panels[].categories[].form.fields[].maxLength` | – | Höchstlänge (Zeichen) |
+
+Grenzen: max. 25 Kategorien pro Panel, max. 5 Formularfelder pro Kategorie.
+
+> Hinweis: Der Hilfetext im Dashboard nennt beim Kanalnamen andere Platzhalter. Wirksam sind nur `{user}` und `{id}`.
+
+## Dashboard – Verwalten → Tickets
+
+- **Liste** mit Filter (Alle/Offen/Geschlossen) und Suche nach Nummer, Name, ID oder Schließgrund.
+- **Detail**: Ersteller, Kategorie, Status, „Übernommen von“, Schließgrund, Bewertung, Formular-Antworten und **Transkript anzeigen** (für Tickets, die seit Version 2.1.0 geschlossen wurden).
+- **Aktionen** bei offenen Tickets: Übernehmen / Freigeben (nur mit Team-Rolle der Kategorie), Schließen (mit Transkript), Mitglied hinzufügen / entfernen.
+- **Ticket-Panels → Neu posten**: stellt ein Panel erneut in seinen Kanal, z. B. nachdem es gelöscht wurde.
+
+Die Bereichsrechte für „Tickets“ legst du unter [Dashboard-Zugriff](Dashboard) fest.
+
+## Beispiele
+
+### Szenario: Zwei Kategorien mit getrennten Teams
 
 ```yaml
-# configs/modules/tickets.yml
 panels:
-  support:
-    channelId: "0"             # "0" → fällt auf channels.support aus config.yml zurück
-    layout: "select"           # select | buttons
+  - id: support
+    channelId: "0"            # → channels.support
+    layout: buttons
     embed:
-      title: "Support"
-      description: "Wähle eine Kategorie"
-      color: "#5865F2"
+      title: "🎫 Support"
+      description: "Wähle dein Anliegen."
     categories:
-      help:
-        label: "Allgemeine Hilfe"
-        emoji: "🔧"
-        parentChannelId: "CATEGORY_ID"
-        staffRoleIds: ["ROLE_ID"]
-        pingRoleIds: ["ROLE_ID"]
-        claimable: true
-        autoCloseAfterHours: 48
+      - id: technik
+        label: Technik
+        emoji: "🛠️"
+        parentChannelId: "123456789012345678"
+        staffRoleIds: ["234567890123456789"]
+        maxOpenPerUser: 1
+        autoCloseAfterHours: 72
         form:
           enabled: true
+          title: Technische Frage
           fields:
-            - label: "Worum geht es?"
-              style: "short"
-              required: true
-            - label: "Beschreibung"
-              style: "paragraph"
-              required: true
-
-  bewerbung:
-    channelId: "OTHER_CHANNEL_ID"
-    ...
+            - id: problem
+              label: Was genau klappt nicht?
+              style: paragraph
+              minLength: 10
+      - id: bewerbung
+        label: Bewerbung
+        parentChannelId: "345678901234567890"
+        staffRoleIds: ["456789012345678901"]
+        claimable: false
+        form:
+          enabled: false
 ```
 
----
+Danach `/tickets reload` und `/tickets setup-panel panel-id:support`.
 
-## Auto-Deployment der Panels
+### Szenario: Ticket landet in der falschen Kategorie
 
-Beim Bot-Start werden alle aktivierten Panels **automatisch** in ihre Channels gepostet (DB-tracked via `TicketPanelMessage`). Wird ein Panel manuell gelöscht, postet der Bot beim nächsten Start neu. Manuelles Re-Deploy: `/tickets setup-panel <panel-id>`.
+Ein Team-Mitglied tippt im Ticket `/ticket transfer category:bewerbung`. Grumpy verschiebt den Kanal unter die neue Discord-Kategorie und setzt die Rechte für die neuen Team-Rollen.
 
-> Hat ein Panel `channelId: "0"`, wird auf `channels.support` aus der `config.yml` zurückgegriffen — praktisch für „nur ein Panel ohne extra Config".
+### Szenario: Ticket versehentlich geschlossen
 
----
+`/tickets history user:@Name` zeigt die Nummer, `/tickets reopen id:42` legt einen neuen Kanal an, pingt den Ersteller und übernimmt die Formular-Antworten.
 
-## Forms (Modals)
+## Häufige Probleme
 
-Pro Kategorie kann ein Modal mit bis zu 5 Feldern konfiguriert werden (`short` oder `paragraph`). Die Antworten erscheinen als Form-Block im Welcome-Embed des Tickets.
+**Panel erscheint nicht** – `panels[].channelId` ist `0` und `channels.support` ist leer, oder der Kanal ist kein Textkanal. Im Log steht `panel "<id>" has no channelId`. Kanal setzen, dann `/tickets setup-panel`.
 
----
+**„Kategorie hat keine parentChannelId“** – Jede Kategorie braucht eine Discord-Kategorie in `parentChannelId`, sonst kann kein Kanal erstellt werden.
 
-## Max Tickets pro User
+**Team sieht das Ticket nicht / kann nicht übernehmen** – Für Tickets zählen **nur** die `staffRoleIds` der Kategorie. `roles.support` aus `config.yml` gilt nur für `/report`-Buttons, nicht für Tickets.
 
-Standardmäßig kann ein User nur **ein** offenes Ticket gleichzeitig haben. Konfigurierbar via:
+**Transkript fehlt** – `transcripts.enabled` aus, oder weder `transcriptChannelId` noch `channels.ticket-log` gesetzt bzw. erreichbar. Im Dashboard gibt es Transkripte nur für Tickets, die nach dem Update auf 2.1.0 geschlossen wurden.
 
-```yaml
-maxOpenTicketsPerUser: 1
-```
+**„Du hast bereits ein offenes Ticket“** – `maxOpenPerUser` ist erreicht. `0` erlaubt beliebig viele.
 
----
+**YAML-Fehler nach Bearbeitung** – `/tickets reload` zeigt die Zod-Fehlermeldung mit Pfad. Häufig: mehr als 25 Kategorien, mehr als 5 Formularfelder, Feld-Label länger als 45 Zeichen.
 
-## In-Ticket Buttons
+## Siehe auch
 
-| Button | Wer | Funktion |
-|---|---|---|
-| **Claim / Unclaim** | Category-Staff (wenn `claimable: true`) | Ticket übernehmen / freigeben |
-| **Close** | Owner oder Category-Staff | Modal mit optionalem Grund → schließt das Ticket |
-
-Der Close-Button **prüft die Berechtigung** — nur Owner und Category-Staff (laut `staffRoleIds`) können schließen.
-
----
-
-## Auto-Close
-
-```yaml
-autoClose:
-  enabled: true
-  checkIntervalMinutes: 30
-```
-
-- Pro Kategorie: `autoCloseAfterHours: 48` (Stunden seit letzter Nachricht). `0` = deaktiviert.
-- Activity-Tracking: jede Nachricht im Ticket-Channel updatet `lastActivityAt` (in-memory Cache spart DB-Hits auf Nicht-Ticket-Channels).
-- Runner läuft alle `checkIntervalMinutes` Minuten — und einmal beim Bot-Start (catch-up nach Restarts).
-- Auto-Close benutzt denselben Close-Flow wie ein manueller Close: Transcript, Log-Embed, Channel-Delete, Rating-Prompt.
-
----
-
-## Transfer
-
-```
-/ticket transfer <category-id>
-```
-
-Verschiebt das aktuelle Ticket in eine andere Kategorie desselben Panels. Channel wird re-parented unter den `parentChannelId` der neuen Kategorie. `lastActivityAt` wird dabei aktualisiert.
-
-**Berechtigung:** Category-Staff
-
----
-
-## Reopen
-
-```
-/tickets reopen <id>
-```
-
-Recreated einen Channel für ein bereits geschlossenes Ticket. Owner, Kategorie, Permissions und Form-Antworten werden übernommen — das Ticket gilt wieder als offen, ein Notice geht in den Log-Channel.
-
-**Berechtigung:** Manager (oder Category-Staff)
-
----
-
-## Force-Close
-
-```
-/tickets force-close <id> [reason]
-```
-
-Schließt ein Ticket von außerhalb (man muss nicht im Ticket-Channel sein). Funktioniert auch wenn der Channel zwischenzeitlich gelöscht wurde — der DB-Eintrag wird sauber finalisiert.
-
----
-
-## Transcript & Rating
-
-Beim Schließen:
-
-- HTML- und Text-Transcript wird in `transcriptChannelId` (Fallback: `logChannelId`) hochgeladen
-- Owner bekommt eine **Zusammenfassung** (DM oder im Channel, konfigurierbar)
-- 5-Sterne-Rating-Prompt: 1️⃣–5️⃣ Buttons, ein Rating pro Ticket
-
-```yaml
-rating:
-  enabled: true
-  dmOwner: true
-  promptTitle: "Wie zufrieden warst du?"
-  thanksMessage: "Danke für dein Feedback!"
-```
-
-Das Rating wird im Log-Channel als `⭐ Ticket rated`-Embed gepostet und in den HTML-Transcript-Header übernommen (sofern vor Channel-Delete abgegeben — sonst sichtbar in `/tickets history`).
-
----
-
-## History
-
-```
-/tickets history <user>
-```
-
-Zeigt alle Tickets eines Users (neueste zuerst, 🟢 offen / ⚫ geschlossen) mit Kategorie, Datum und Rating.
-
----
-
-## Statistiken
-
-```
-/tickets stats
-/tickets stats days: 30
-```
-
-Zeigt Gesamtzahl, Durchschnittsbewertung sowie Ø-Zeit bis Claim und bis Close — optional nur für die letzten N
-Tage statt der gesamten Historie.
-
----
-
-→ [[Ticket-Commands]]
+- [Hilfe](GrumpyHelp) – Quick-Action „Ticket öffnen“
+- [Moderation](GrumpyMod) – `/report` und Support-Rollen
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Konfiguration](Configuration)

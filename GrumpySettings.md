@@ -1,110 +1,92 @@
-# Settings — zentrale Config-Verwaltung
+# Einstellungen (`settings`)
 
-`/settings` ist der zentrale Command zum Umschalten von Addons und Setzen von Channel-IDs, **ohne** die `config.yml` von Hand zu bearbeiten. Änderungen werden atomar in `configs/config.yml` geschrieben (Write auf Temp-Datei + Rename, kein Risiko einer korrupten Config bei Absturz mitten im Schreiben).
+> 🇬🇧 [English version](GrumpySettings-EN)
 
-> Es gibt für dieses Modul **keine** eigene `configs/modules/settings.yml` — `/settings` ist ein reiner Command, der direkt die `config.yml` patcht. Es gibt keine Zod-Schema-Datei zu dokumentieren.
+Der Befehl `/settings` ändert die zentrale `configs/config.yml` direkt aus Discord: Module an- und ausschalten und die zentralen Kanal-IDs setzen. Dasselbe geht im Dashboard unter **Module** und **Kanäle & Rollen**.
 
----
-
-## Aktivierung
-
-`/settings` ist ein Core-Command und immer verfügbar — kein `addons.*`-Eintrag nötig.
-
-**Berechtigung:** Standardmäßig `Administrator` (per `setDefaultMemberPermissions`). Server-Admins können das in den Discord-Integrations-Einstellungen pro Rolle/Kanal überschreiben.
-
----
-
-## Wichtig: Addon vs. Channel — unterschiedliches Verhalten
-
-| Subcommand | Wirkung | Neustart nötig? |
-|---|---|---|
-| `/settings addon` | Schreibt `addons.<key>` in `config.yml` | **Ja** — Module werden nur beim Bot-Start geladen/entladen, ein Toggle zur Laufzeit lädt das Modul nicht nach |
-| `/settings channel` | Schreibt `channels.<key>` in `config.yml` | **Nein** — wirkt sofort, da Module Channel-IDs live aus dem In-Memory-Config lesen |
-
-Der Bot weist bei `/settings addon` explizit per Warnhinweis in der Antwort darauf hin, dass ein Neustart nötig ist.
-
----
-
-## Commands
-
-### `/settings addon <module> <enabled>`
-
-Aktiviert/deaktiviert ein Modul in `config.yml` unter `addons.<module>`.
-
-- `module`: String mit Autocomplete, muss einer der gültigen Addon-Keys sein (siehe Liste unten)
-- `enabled`: `true`/`false`
-
-```
-/settings addon module:leveling enabled:true
-/settings addon module:polls enabled:false
-```
-
-Ungültige Keys werden abgelehnt (Schutz davor, dass ein Tippfehler einen beliebigen neuen `addons.*`-Key in die `config.yml` schreibt).
-
-**Gültige Addon-Keys:**
-
-```
-welcome, mod, tickets, news, voice, help, customcmd, music,
-reactionroles, leveling, suggestions, polls, starboard,
-reminders, birthdays, rss, giveaways, serverstats,
-announcements, events, triggers
-```
-
-> ⚠️ **Ein Bot-Neustart ist erforderlich**, damit die Änderung greift. Der Bot bestätigt den Toggle sofort, aktualisiert aber nur den In-Memory-Wert (relevant für ein sofortiges `/settings show` im selben Prozess) — die eigentliche Modul-Registrierung passiert ausschließlich beim Boot.
-
----
-
-### `/settings channel <key> <channel>`
-
-Setzt eine vom Bot verwendete Channel-ID unter `channels.<key>` in `config.yml`.
-
-- `key`: Auswahl aus fester Liste (siehe unten)
-- `channel`: Text-, Ankündigungs- oder Voice-Channel — je nach `key` wird zur Laufzeit geprüft, ob der Typ passt
-
-```
-/settings channel key:mod-log channel:#mod-log
-/settings channel key:voice-lobby channel:🔊-Lobby
-```
-
-**Gültige Channel-Keys:**
-
-```
-welcome, verify, mod-log, alert, staff, support, ticket-log,
-news, voice-lobby, help, radio, suggestions, starboard, levelup
-```
-
-Davon sind **`voice-lobby`** und **`radio`** Voice-only — hier wird ein Text-/Ankündigungskanal abgelehnt. Alle übrigen Keys erwarten Text oder Ankündigung — hier wird ein Voice-Channel abgelehnt.
-
-> Wirkt **sofort**, kein Neustart nötig.
-
----
-
-### `/settings show`
-
-Zeigt den aktuellen Aktivierungsstatus aller Addon-Keys als Liste (🟢 aktiv / 🔴 inaktiv), ephemeral.
-
-```
-/settings show
-```
-
----
-
-## Referenz: Antworttexte
-
-| Situation | Antwort |
+| | |
 |---|---|
-| Addon-Toggle erfolgreich | ✅ Modul `<module>` ist jetzt **aktiviert/deaktiviert**. ⚠️ Neustart-Hinweis |
-| Unbekanntes Modul | ❌ Unbekanntes Modul: `<module>` |
-| Channel-Set erfolgreich | ✅ `<key>` gesetzt auf `<channel>` — sofort wirksam |
-| Falscher Channel-Typ (braucht Voice) | ❌ `<key>` muss ein Voice-Channel sein |
-| Falscher Channel-Typ (braucht Text) | ❌ `<key>` muss ein Text- oder Ankündigungskanal sein |
-| Schreibfehler | ❌ Konnte config.yml nicht schreiben: `<error>` |
+| Addon-Schalter | `addons.settings` in `config.yml` |
+| Einstellungen | keine eigene YAML – schreibt in `configs/config.yml` (`addons.*`, `channels.*`) |
+| Dashboard | ja – **Module** (Schalter) und **Kanäle & Rollen**, beide nur im Hauptserver |
+| Kanäle/Rollen aus config.yml | alle `channels.*` |
 
----
+## Wofür
 
-## Besonderheiten
+- Schnell ein Modul abschalten, ohne die Datei per SFTP zu bearbeiten.
+- Kanäle setzen oder umziehen, ohne den Bot neu zu starten.
+- Überblick, welche Module gerade aktiv sind.
 
-- Alle Antworten sind **ephemeral** (nur für den ausführenden Admin sichtbar).
-- `/settings addon` und `/settings channel` schreiben direkt in die Live-`config.yml` unter `CONFIG_DIR` (Standard: `configs/`) — mittels `parseDocument`/`setIn` aus der `yaml`-Bibliothek, sodass bestehende Kommentare und Formatierung der Datei erhalten bleiben.
-- Schlägt das Schreiben fehl (z.B. Datei nicht lesbar, ungültiges YAML), wird der Fehler ephemeral zurückgemeldet und **nichts** geändert.
-- Die Liste der gültigen Addon-Keys ist manuell synchron zum `AddonsSchema` in `#lib/config.js` zu halten — bei neuen Modulen muss `ADDON_KEYS` im Command-Code erweitert werden, sonst lässt sich das neue Modul nicht per `/settings addon` togglen.
+Grumpy schreibt die Datei **kommentarerhaltend** und atomar (erst in eine Temp-Datei, dann umbenennen) – ein Absturz mitten im Schreiben hinterlässt keine kaputte `config.yml`.
+
+## Einrichten
+
+### Im Dashboard
+
+- **Module**: Kacheln mit An/Aus-Schalter für jedes Modul. Hinweis im Dashboard: „Änderungen an den Schaltern werden nach einem Bot-Neustart wirksam.“
+- **Kanäle & Rollen**: alle `channels.*` und `roles.*` als Auswahlfelder.
+
+Beide Seiten sind **global** (eine `config.yml` für den ganzen Bot) und deshalb nur sichtbar, wenn du im Dashboard den **Hauptserver** (`guildId`) gewählt hast. Details: [Dashboard: Einstellungen](Dashboard-Settings).
+
+### Per Befehl
+
+Einfach `/settings …` im Hauptserver ausführen – es ist nichts vorzubereiten.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/settings addon module enabled` | Administrator | Schaltet `addons.<modul>` an oder aus (Autovervollständigung für den Modulnamen). **Wird erst nach einem Bot-Neustart wirksam.** |
+| `/settings channel key channel` | Administrator | Setzt `channels.<key>` auf den gewählten Kanal. Wirkt **sofort**. |
+| `/settings show` | Administrator | Zeigt alle Addon-Schalter mit 🟢/🔴. |
+
+**Kanal-Keys für `/settings channel`:** `welcome`, `verify`, `mod-log`, `alert`, `staff`, `support`, `ticket-log`, `news`, `voice-lobby`, `help`, `radio`, `suggestions`, `starboard`, `levelup`.
+
+- `voice-lobby` und `radio` verlangen einen **Sprachkanal**, alle anderen einen Text- oder Ankündigungskanal.
+- Bei `help`, `verify` und `support` erinnert Grumpy daran, das Panel neu zu posten: `/help redeploy`, `/welcome setup-verify` bzw. `/tickets setup-panel`.
+
+**Modul-Keys für `/settings addon`:** `welcome`, `mod`, `tickets`, `news`, `voice`, `help`, `customcmd`, `music`, `reactionroles`, `leveling`, `suggestions`, `polls`, `starboard`, `reminders`, `birthdays`, `rss`, `giveaways`, `serverstats`, `announcements`, `events`, `settings`, `youtube`, `twitch`, `triggers`, `invites`, `embed`, `temproles`, `minecraft`.
+
+## Einstellungen
+
+Das Modul hat keine eigene YAML. Es bearbeitet diese Blöcke in `configs/config.yml` (vollständige Referenz: [Konfiguration](Configuration)):
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `addons.<modul>` | `true` | Modul geladen (Befehle, Listener, Hintergrundläufe). `false` = beim Start komplett übersprungen |
+| `channels.<key>` | `""` | Zentrale Kanal-ID für den jeweiligen Zweck |
+
+Rollen (`roles.*`) setzt du im Dashboard unter **Kanäle & Rollen** oder direkt in der Datei – dafür gibt es keinen Unterbefehl.
+
+## Warum ein Neustart bei Addon-Schaltern?
+
+Beim Start lädt Grumpy nur die Module, deren Schalter an ist; abgeschaltete Module werden gar nicht registriert, ihre Hintergrundläufe nicht gestartet. Ein Schalter, der zur Laufzeit umgelegt wird, landet deshalb nur in der Datei und wirkt beim nächsten Start. `/settings addon` und das Dashboard weisen darauf hin. Kanal-IDs dagegen liest Grumpy bei jeder Verwendung frisch – sie wirken sofort.
+
+## Beispiele
+
+### Szenario: Starboard vorübergehend abschalten
+
+1. `/settings addon module:starboard enabled:false`
+2. Bot neu starten (Pelican: „Restart“).
+3. `/settings show` zeigt `🔴 starboard`; die `/starboard`-Befehle sind verschwunden.
+
+### Szenario: Neuen Support-Kanal verwenden
+
+1. `/settings channel key:support channel:#support-neu`
+2. `/tickets setup-panel panel-id:support` – postet das Panel (sofern das Panel keinen eigenen Kanal in `tickets.yml` hat).
+
+## Häufige Probleme
+
+**Modul bleibt nach `/settings addon` aktiv bzw. inaktiv** – Neustart fehlt. Addon-Schalter wirken erst beim nächsten Start.
+
+**„Falscher Kanaltyp“** – `voice-lobby` und `radio` brauchen einen Sprachkanal, alle anderen Keys einen Textkanal.
+
+**„config.yml konnte nicht geschrieben werden“** – Dateirechte im Container prüfen (der Bot muss `configs/` beschreiben dürfen) und ob die Datei gültiges YAML ist.
+
+**Befehl `/settings` nicht sichtbar** – Er ist nur für Mitglieder mit Administrator-Recht vorgesehen.
+
+## Siehe auch
+
+- [Konfiguration](Configuration)
+- [Dashboard: Einstellungen](Dashboard-Settings)
+- [Rechtemodell](Permissions)

@@ -1,112 +1,93 @@
-# Giveaways — Verlosungen mit Buttons
+# Verlosungen (`giveaways`)
 
-GrumpyGiveaways startet zeitlich befristete Verlosungen mit einem Teilnehmen-Button, zieht automatisch Gewinner bei Ablauf und erlaubt manuelles Beenden sowie Neu-Auslosung.
+> 🇬🇧 [English version](GrumpyGiveaways-EN)
 
----
+Zeitgesteuerte Verlosungen mit Teilnahme-Schaltfläche, automatischer Ziehung und erneuter Auslosung.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  giveaways: true   # Standard: true
-```
-
-Kein eigenes `configs/modules/giveaways.yml` — das Modul hat keine YAML-Konfigurationsdatei. Alle Daten (aktive/beendete Giveaways, Teilnahmen) werden ausschließlich in der Datenbank gespeichert.
-
----
-
-## Commands
-
-Alle Subcommands benötigen die Berechtigung **Manage Guild** (Server verwalten).
-
-### `/giveaway start <duration> <prize> [winners] [required-role] [channel]`
-
-Startet eine neue Verlosung.
-
-| Option | Pflicht | Beschreibung |
-|---|---|---|
-| `duration` | ja | Laufzeit, z.B. `30m`, `1h`, `3d` (Einheiten: `s`, `m`, `h`, `d`, auch kombinierbar wie `1h30m`) |
-| `prize` | ja | Was verlost wird (max. 256 Zeichen) |
-| `winners` | nein | Anzahl Gewinner, 1–20 (Standard: 1) |
-| `required-role` | nein | Rolle, die zum Teilnehmen benötigt wird |
-| `channel` | nein | Zielkanal (Text oder Announcement) — Standard: aktueller Kanal |
-
-```
-/giveaway start duration:1h prize:Discord Nitro
-/giveaway start duration:3d prize:Steam-Key winners:3 required-role:@Booster channel:#giveaways
-```
-
----
-
-### `/giveaway end <id>`
-
-Beendet eine laufende Verlosung sofort und zieht die Gewinner.
-
-```
-/giveaway end id:<Giveaway wählen via Autovervollständigung>
-```
-
-Die `id`-Option hat **Autovervollständigung** — sie listet aktive Giveaways nach Preis-Name durchsuchbar.
-
----
-
-### `/giveaway reroll <id>`
-
-Zieht für eine **bereits beendete** Verlosung neue Gewinner aus demselben Teilnehmerpool (schließt vorherige Gewinner nicht aus).
-
-```
-/giveaway reroll id:<beendetes Giveaway wählen>
-```
-
-Die `id`-Option listet hier per Autovervollständigung die zuletzt beendeten Giveaways (bis zu 25).
-
----
-
-### `/giveaway list`
-
-Listet alle laufenden Verlosungen des Servers mit Preis, Kanal, Ablaufzeit (relativ) und Kurz-ID.
-
-```
-/giveaway list
-```
-
----
-
-## Teilnahme per Button
-
-Jede Giveaway-Nachricht hat einen **🎉 Teilnehmen**-Button:
-
-- Klick **an-/abmelden**: Ein erneuter Klick meldet wieder ab (Toggle) — kein zweiter Command nötig.
-- Ist eine `required-role` gesetzt, wird sie beim Klick geprüft; fehlt sie, gibt's eine ephemere Fehlermeldung statt Eintragung.
-- Nach Ablauf der Verlosung ist der Button **deaktiviert** und ein Klick auf eine bereits beendete Verlosung wird abgewiesen.
-- Alle Antworten auf den Button sind **ephemer** (nur für den Klickenden sichtbar).
-
----
-
-## Ablauf & Auslosung
-
-- Ein Hintergrund-Job prüft **alle 30 Sekunden**, ob Giveaways fällig sind (Ablaufzeit erreicht).
-- Bei Ablauf wird die Original-Nachricht editiert (Embed-Status → „beendet", Button deaktiviert) und eine Ergebnis-Nachricht mit den Gewinnern gepostet (inkl. Mention-Ping).
-- **Auslosung:** Gewinner werden zufällig aus allen Teilnehmern gezogen, ohne Zurücklegen. Gibt es weniger Teilnehmer als `winners` verlangt, werden entsprechend weniger (oder gar keine) Gewinner gezogen.
-- **`/giveaway end`** funktioniert identisch, nur manuell ausgelöst und sofort — nützlich um eine Verlosung vorzeitig zu beenden.
-- **`/giveaway reroll`** zieht aus demselben Teilnehmerpool erneut — Vorsicht: bereits gezogene Gewinner können erneut gezogen werden, sie werden nicht ausgeschlossen.
-- Beendete Giveaways bleiben in der Datenbank erhalten (für `/giveaway reroll`-Autovervollständigung) und sind nicht löschbar über Commands.
-
----
-
-## Embed-Anzeige
-
-Das Giveaway-Embed zeigt:
-
-| Feld | Inhalt |
+| | |
 |---|---|
-| Titel | 🎉 + Preis |
-| Gewinner | Anzahl der zu ziehenden Gewinner |
-| Teilnehmer | Aktuelle Teilnehmerzahl (live) |
-| Gastgeber | Wer die Verlosung gestartet hat |
-| Benötigte Rolle | Nur sichtbar, wenn eine `required-role` gesetzt ist |
-| Fußzeile / Timestamp | Ablaufzeit relativ (aktiv) bzw. „Giveaway beendet" |
+| Addon-Schalter | `addons.giveaways` in `config.yml` |
+| Einstellungen | keine YAML, alles in der Datenbank |
+| Dashboard | ja – Verwalten → Verlosungen (starten, vorzeitig beenden, neu auslosen) |
+| Kanäle/Rollen aus config.yml | keine |
 
-Farbe: grün (aktiv) → grau (beendet).
+## Wofür
+
+- Du startest eine Verlosung mit Preis, Dauer, Anzahl Gewinner und optionaler Pflichtrolle.
+- Mitglieder nehmen per Schaltfläche teil; ein zweiter Klick zieht die Teilnahme zurück.
+- Zum Ende zieht Grumpy zufällig die Gewinner, aktualisiert die Nachricht und verkündet sie. Gibt es weniger Teilnehmer als Gewinnerplätze, gewinnen alle Teilnehmer.
+- Mit einer erneuten Auslosung ziehst du neue Gewinner aus denselben Teilnehmern (frühere Gewinner sind nicht ausgeschlossen).
+
+Die Ablaufprüfung läuft alle 30 Sekunden. Verlosungen, die während eines Neustarts fällig wurden, werden danach sofort ausgelost.
+
+## Einrichten
+
+### Im Dashboard
+
+**Verwalten → Verlosungen** zeigt laufende und beendete Verlosungen mit Teilnehmerzahl, Ende und wer sie gestartet hat.
+
+- **Neue Verlosung:** Kanal, **Preis**, **Anzahl Gewinner** (1–20), **Ende** (Datum/Uhrzeit) und optional **Nur mit Rolle** ausfüllen, erstellen.
+- **Jetzt beenden:** zieht sofort die Gewinner.
+- **Neu auslosen:** bei beendeten Verlosungen, zieht neue Gewinner.
+
+Jede Aktion fragt vorher nach einer Bestätigung und landet im Audit-Log.
+
+### Per Befehl
+
+Keine Einrichtung nötig. `/giveaway start` im gewünschten Kanal (oder mit `channel`) ausführen.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/giveaway start duration prize [winners] [required-role] [channel]` | „Server verwalten“ (und Schreibrecht im Zielkanal) | Startet die Verlosung. `duration` z. B. `30m`, `1h`, `3d`, `1d12h` (reine Zahl = Minuten, max. 366 Tage). `winners` 1–20, Standard 1. `required-role`: nur Mitglieder mit dieser Rolle können teilnehmen. `channel`: Text- oder Ankündigungskanal, Standard der aktuelle. |
+| `/giveaway end id` | „Server verwalten“ | Beendet eine laufende Verlosung sofort und zieht die Gewinner. `id` per Autovervollständigung (Preis). |
+| `/giveaway reroll id` | „Server verwalten“ | Lost für eine beendete Verlosung neue Gewinner aus. Die Autovervollständigung zeigt die letzten beendeten. |
+| `/giveaway list` | „Server verwalten“ | Listet laufende Verlosungen mit Kanal, Restzeit und Kurz-ID (nur für dich sichtbar). |
+| Schaltfläche „Teilnehmen“ | Alle (ggf. mit Pflichtrolle) | Teilnahme an- bzw. abmelden. |
+
+„Server verwalten“ ist die Standard-Freigabe des Befehls in Discord; du kannst sie unter **Servereinstellungen → Integrationen** anpassen.
+
+## Einstellungen
+
+Das Modul hat keine YAML. Pro Verlosung speichert Grumpy in der Datenbank:
+
+| Feld | Bedeutung |
+|---|---|
+| Preis | Text, max. 256 Zeichen (Dashboard: 200) |
+| Kanal / Nachricht | Wo die Verlosung gepostet ist |
+| Anzahl Gewinner | 1–20 |
+| Pflichtrolle | Optional, ohne sie ist keine Teilnahme möglich |
+| Gestartet von | Wer die Verlosung angelegt hat |
+| Ende | Zeitpunkt der Ziehung |
+| Status | läuft / beendet / neu ausgelost |
+| Teilnehmer | Ein Eintrag pro Mitglied |
+
+## Beispiele
+
+### Szenario: Wochenend-Verlosung für Booster
+
+```
+/giveaway start duration:2d prize:Nitro Classic winners:1 required-role:@Server Booster channel:#gewinnspiele
+```
+
+Nur Booster können teilnehmen. Nach zwei Tagen zieht Grumpy den Gewinner und pingt ihn.
+
+### Szenario: Gewinner meldet sich nicht
+
+Nach der Ziehung meldet sich der Gewinner nicht. `/giveaway reroll id:Nitro Classic` (aus der Autovervollständigung wählen) zieht einen neuen Gewinner – oder im Dashboard **Neu auslosen**.
+
+## Häufige Probleme
+
+**„Ungültige Dauer“** – Format wie `90m`, `2h`, `1d12h` verwenden; mehr als 366 Tage sind nicht erlaubt.
+
+**Mitglied kann nicht teilnehmen** – Die Verlosung hat eine Pflichtrolle, die dem Mitglied fehlt. Grumpy sagt ihm das per versteckter Antwort.
+
+**Verlosung taucht bei `/giveaway end` nicht auf** – Sie ist schon beendet. Für beendete Verlosungen gibt es nur `/giveaway reroll`.
+
+**Nachricht konnte nicht gepostet werden** – Grumpy fehlen im Zielkanal Rechte („Nachrichten senden“, „Links einbetten“). Die Verlosung wird dann gar nicht angelegt.
+
+## Siehe auch
+
+- [Events](GrumpyEvents)
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)

@@ -1,105 +1,96 @@
-# Twitch — Live-Benachrichtigungen
+# Twitch (`twitch`)
 
-GrumpyTwitch beobachtet Twitch-Streamer und postet automatisch eine Ankündigung, sobald sie live gehen.
+> 🇬🇧 [English version](GrumpyTwitch-EN)
 
----
+Grumpy meldet, sobald ein beobachteter Twitch-Streamer live geht – mit Titel, Spiel, Zuschauerzahl und Vorschaubild, optional mit Rollen-Ping.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.twitch` in `config.yml` |
+| Einstellungen | keine Modul-YAML; Zugangsdaten `twitchClientId` / `twitchClientSecret` in `config.yml`, Beobachtungen in der Datenbank |
+| Dashboard | ja – Inhalte & Automationen → Feeds → „Twitch“ (Bereich „Feeds“) |
+| Kanäle/Rollen aus config.yml | keine |
+
+## Wofür
+
+Live-Benachrichtigungen für Streamer deiner Community. Grumpy fragt die Twitch-API (Helix) alle **5 Minuten** ab.
+
+- Pro Livestream gibt es **genau eine** Meldung. Kurze API-Aussetzer oder ein kurzer Verbindungsabbruch des Streamers lösen keine zweite Meldung mit Ping aus – ein Streamer gilt erst nach **zwei** Abfragen hintereinander ohne Stream als offline.
+- Läuft der Stream schon, wenn du den Streamer hinzufügst, kommt die Meldung beim nächsten Abruf. Ein Bot-Neustart während eines Streams löst keine zweite Meldung aus, weil der Live-Status gespeichert ist.
+- Das Embed enthält Streamtitel, Spiel, Zuschauer, Vorschaubild und Startzeit und verlinkt auf `twitch.tv/<name>`.
+
+## Einrichten
+
+### 1. Twitch-App anlegen (einmalig, Bot-Betreiber)
+
+Twitch erlaubt keine anonyme Abfrage. Du brauchst eine kostenlose App:
+
+1. <https://dev.twitch.tv/console/apps> → **Register Your Application**.
+2. Name frei wählen, OAuth Redirect URL z. B. `http://localhost` (wird nicht benutzt), Kategorie beliebig.
+3. **Client ID** und ein neues **Client Secret** kopieren.
+4. In `configs/config.yml` eintragen und den Bot **neu starten**:
+
+```yaml
+twitchClientId: "deine-client-id"
+twitchClientSecret: "dein-client-secret"
+```
+
+Ohne diese Werte bleibt das Modul untätig: Beobachtungen werden gespeichert, aber nicht geprüft. Beim Start zeigt das Log dann `twitch: enabled (no credentials — inactive)`. Das App-Token holt und erneuert Grumpy selbst.
+
+### 2. Streamer hinzufügen – im Dashboard
+
+1. **Inhalte & Automationen → Feeds**, Abschnitt **Twitch**.
+2. „Twitch-Name oder Link“ eintragen (`twitch.tv/name` wird akzeptiert), Zielkanal und optional Ping-Rolle wählen.
+3. Läuft ein Streamer gerade, zeigt die Liste **LIVE**. Fehlen die Zugangsdaten, weist dich das Dashboard nach dem Speichern darauf hin.
+
+Das Dashboard prüft Kanalrechte und ob du die Ping-Rolle selbst erwähnen dürftest.
+
+### 2. Streamer hinzufügen – per Befehl
+
+```
+/twitch add login:streamername channel:#live ping-role:@Stream
+```
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/twitch add` | Server verwalten | Beobachtet einen Streamer. Optionen: `login` (Twitch-Name, 3–25 Zeichen; ein `twitch.tv/…`-Link geht auch, Pflicht), `channel` (Zielkanal, Standard: aktueller Kanal), `ping-role` (optional). Fehlen die Zugangsdaten, wird trotzdem gespeichert und ein Hinweis angezeigt. |
+| `/twitch remove` | Server verwalten | Beendet die Beobachtung mit der angegebenen `id` (siehe `/twitch list`). |
+| `/twitch list` | Server verwalten | Listet alle Beobachtungen mit ID, Name, Zielkanal, Ping-Rolle; 🔴 = gerade live. |
+
+## Einstellungen
 
 In `configs/config.yml`:
 
-```yaml
-addons:
-  twitch: true   # Standard: true (aktiv sobald der Bot startet)
-
-twitchClientId: ""      # Twitch-App Client-ID (dev.twitch.tv) — nötig für Live-Erkennung
-twitchClientSecret: ""  # Twitch-App Client-Secret — nötig für Live-Erkennung
-```
-
-> **Zugangsdaten erforderlich — im Unterschied zu YouTube!** Twitch bietet keinen anonymen Weg, den Live-Status eines Streamers abzufragen. Ohne `twitchClientId`/`twitchClientSecret` bleiben `/twitch add`, `/twitch remove` und `/twitch list` voll nutzbar (reine Datenbankverwaltung), aber der eigentliche Live-Poller macht **nichts** — es werden schlicht keine Live-Checks durchgeführt. Beim Bot-Start zeigt das Setup-Status-Banner den Zustand klar an:
->
-> ```
-> twitch: 🟡 enabled (no credentials — inactive)
-> ```
->
-> Sobald beide Felder gesetzt sind und der Bot neu gestartet wurde, wechselt der Status auf `🟢 enabled`.
-
-### Twitch-App registrieren
-
-1. Auf [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) einloggen (kostenloser Twitch-Account reicht) und eine neue App anlegen.
-2. Nach dem Anlegen die **Client-ID** kopieren und ein neues **Client Secret** generieren.
-3. Beide Werte in `configs/config.yml` als `twitchClientId` / `twitchClientSecret` eintragen.
-4. Bot neu starten.
-
-Die OAuth-Redirect-URL beim Anlegen der App spielt keine Rolle — GrumpyCore nutzt ausschließlich den **App Access Token** über den `client_credentials`-Flow (kein User-Login, keine Redirect nötig).
-
----
-
-## Konfigurationsdatei
-
-Es gibt **keine** `configs/modules/twitch.yml`. Das Modul hat keine eigenen einstellbaren Werte in einer Modul-YAML — die Zugangsdaten stehen auf **oberster Ebene** in `configs/config.yml` (`twitchClientId`/`twitchClientSecret`, siehe oben), die beobachteten Streamer werden komplett per Slash-Command in der Datenbank verwaltet.
-
----
-
-## Commands
-
-Alle Unterbefehle benötigen die Berechtigung **Manage Guild** und sind nur auf Servern nutzbar (kein DM).
-
-### `/twitch add`
-
-Beobachtet einen neuen Twitch-Streamer.
-
-| Option | Pflicht | Beschreibung |
+| Key | Standard | Bedeutung |
 |---|---|---|
-| `login` | ✅ | Twitch-Benutzername |
-| `channel` | ❌ | Text-/Ankündigungskanal für Live-Ankündigungen (Standard: aktueller Kanal) |
-| `ping-role` | ❌ | Rolle, die beim Live-Gehen gepingt wird |
+| `twitchClientId` | leer | Client ID deiner Twitch-App |
+| `twitchClientSecret` | leer | Client Secret deiner Twitch-App (geheim halten) |
 
-```
-/twitch add login:einstreamer
-/twitch add login:einstreamer channel:#stream-alerts ping-role:@Stream-Fans
-```
+Pro Beobachtung in der Datenbank: Twitch-Name, Zielkanal, Ping-Rolle, Live-Status (intern).
+Grenzen: höchstens **10 Streamer pro Server**.
 
-Fehlen die Twitch-Zugangsdaten, wird der Watch trotzdem angelegt — die Bestätigung enthält dann zusätzlich einen Hinweis, dass die Überwachung erst nach Einrichtung von `twitchClientId`/`twitchClientSecret` aktiv wird.
+## Beispiele
 
-**Limit:** maximal **10** beobachtete Streamer pro Server.
+### Szenario: Community-Streamer ankündigen
 
----
+1. Zugangsdaten eintragen, Bot neu starten.
+2. Für jeden Streamer `/twitch add login:<name> channel:#live-jetzt`.
+3. Geht jemand live, erscheint innerhalb von ca. 5 Minuten das Embed. Beim nächsten Stream kommt wieder genau eine Meldung.
 
-### `/twitch remove <id>`
+## Häufige Probleme
 
-Entfernt eine Beobachtung anhand der ID aus `/twitch list`.
+**„Twitch ist noch nicht eingerichtet“** – `twitchClientId`/`twitchClientSecret` fehlen oder der Bot wurde danach nicht neu gestartet.
 
-```
-/twitch remove id:3
-```
+**„Ungültiger Twitch-Name“** – Erlaubt sind 3–25 Zeichen: Buchstaben, Ziffern, Unterstrich.
 
----
+**Keine Meldung, obwohl live** – Prüfe Client ID/Secret (bei Tippfehlern oder zurückgezogenem Secret steht im Log eine Warnung `[twitch]`). Hat Grumpy im Zielkanal keine Schreibrechte, wird der Stream als live markiert, aber nicht gemeldet – Rechte korrigieren, der nächste Stream wird dann gemeldet.
 
-### `/twitch list`
+**Limit erreicht** – 10 Streamer pro Server.
 
-Listet alle beobachteten Streamer des Servers mit ID, Login-Name, Ziel-Channel, ggf. Ping-Rolle und aktuellem Live-Status (🔴 wenn gerade live).
+## Siehe auch
 
-```
-/twitch list
-```
-
----
-
-## Ablauf & Besonderheiten
-
-- **Poll-Intervall:** alle **5 Minuten** wird der Live-Status aller beobachteten Streamer (serverübergreifend gebündelt) über die Twitch-Helix-API (`GET /helix/streams`) abgefragt. Ein Aufruf kostet nur 1 Punkt unabhängig von der Anzahl der Logins (Rate-Limit: 800 Punkte/Minute) — bis zu 100 Logins werden pro Anfrage gebündelt.
-- **Edge-Detection (offline → live):** Es wird nur beim **Übergang** von offline zu live gepostet, nicht bei jedem Tick währenddessen der Stream weiterläuft. Der Live-Zustand (`isLive`) wird pro Watch in der Datenbank gespeichert und bei jedem Tick abgeglichen.
-- **App Access Token:** Der Bot holt sich automatisch einen Twitch-App-Access-Token (`client_credentials`-Flow) und cached ihn bis kurz vor Ablauf (mit Sicherheitspuffer), damit nicht bei jedem Tick neu angefragt werden muss.
-- **Ankündigung:** lila Embed (Twitch-Farbe) mit Stream-Titel, Spiel, Zuschauerzahl, Vorschaubild und Link zum Stream; optional Ping der hinterlegten Rolle.
-- **Ohne Zugangsdaten:** Der Poller überspringt jeden Tick vollständig (nur Debug-Log, kein Spam), solange `twitchClientId`/`twitchClientSecret` fehlen.
-
----
-
-## Berechtigungen
-
-| Aktion | Berechtigung |
-|---|---|
-| `/twitch add` / `remove` / `list` | Manage Guild |
-| Bot zum Posten der Ankündigung | `Send Messages` im Ziel-Channel |
-| Twitch-App-Registrierung | Twitch-Account des Bot-Admins (kostenlos, außerhalb von Discord) |
+- [YouTube](GrumpyYoutube) · [RSS](GrumpyRss)
+- [Konfiguration](Configuration)
+- [Inhalte & Automationen im Dashboard](Dashboard-Content)

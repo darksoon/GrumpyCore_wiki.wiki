@@ -1,131 +1,90 @@
-# Temp Roles — Timed Role Assignments
+# Temporary roles (`temproles`)
 
-GrumpyTempRoles grants a role for a fixed duration — once it expires, it's automatically removed again. Independent of the Tempban system (`/mod tempban`), meant for anything that should be time-limited: event access, probation roles, temporary boosts, penalties short of a full timeout.
+> 🇩🇪 [Deutsche Version](GrumpyTempRoles)
 
----
+Assign roles for a limited time: Grumpy gives the role immediately and removes it automatically once it expires – even if the bot was offline in between.
 
-## Example Scenario (Step by Step)
+| | |
+|---|---|
+| Addon toggle | `addons.temproles` in `config.yml` |
+| Settings | no YAML – active assignments live in the database |
+| Dashboard | yes – Members & moderation → Temporary roles |
+| Channels/roles from config.yml | none |
 
-Sven is running a weekend event and wants every participant to get a special `@Event-Guest` role for the duration — one that disappears on its own afterward, without him having to remember to remove it manually on Monday.
+## Purpose
 
-1. Create the `@Event-Guest` role on the server (normal Discord server settings, not a bot step).
-2. For each participant:
-   ```
-   /temprole add user:@Jonas role:@Event-Guest duration:2d
-   ```
-   → Jonas gets the role immediately, and the bot remembers: "remove again in 2 days".
-3. Check in between who currently has the role and how much time is left:
-   ```
-   /temprole list
-   ```
-   → shows e.g. `@Jonas — @Event-Guest · 1d 4h left`
-4. Event ends earlier than planned? Remove the role immediately instead of waiting for it to expire:
-   ```
-   /temprole remove user:@Jonas role:@Event-Guest
-   ```
-5. Otherwise: do nothing else. After 2 days the bot removes the role automatically — within a minute of expiry at the latest, even if the bot was restarted in between.
+- "VIP for one week" as a giveaway prize.
+- An event role for a weekend.
+- A probation role for new team members.
 
----
+Independent of the tempban system in [moderation](GrumpyMod-EN).
 
-## Activation
+## Setup
 
-In `configs/config.yml`:
+### In the dashboard
 
-```yaml
-addons:
-  temproles: true
+**Members & moderation → Temporary roles**: list of all running assignments with "expires". Use **Grant / extend role** to pick member, role and duration; use the remove icon to revoke a role immediately. The same rules as for `/temprole` apply.
+
+### With commands
+
 ```
-
-There's no dedicated `temproles.yml` — the module has no settings, just the on/off toggle.
-
----
+/temprole add user:@Name role:@VIP duration:7d reason:Giveaway
+```
 
 ## Commands
 
-### `/temprole add <user> <role> <duration> [reason]`
+| Command | Who may use it | What happens |
+|---|---|---|
+| `/temprole add user role duration [reason]` | Manage Roles | Grants the role for the given duration. If a temporary assignment of the same role is already running it is **extended** (new end = now + duration). |
+| `/temprole list [user]` | Manage Roles | Running temporary roles (up to 25), optionally filtered to one member, with remaining time. |
+| `/temprole remove user role` | Manage Roles | Revokes the temporary role immediately. |
 
-Grants a role temporarily. If the member already has the role, it isn't granted again — only the expiry is set.
+### Duration format
 
-| Option | Description |
-|---|---|
-| `user` | Target member |
-| `role` | Role to grant |
-| `duration` | Duration, e.g. `2h`, `1d`, `30m`, `1h30m` (same format as `/mod tempban`, `/xp boost`) |
-| `reason` | Optional reason (max 300 characters) |
+`30m`, `2h`, `1d`, combinable like `1d12h`; a plain number counts as minutes. Maximum: **365 days**.
 
-```
-/temprole add user:@Jonas role:@Event-Guest duration:1d
-/temprole add user:@Jonas role:@Probation duration:7d reason:"New team member"
-```
+## Settings
 
-**Extending:** Running `/temprole add` again for the same user+role combination **extends** the existing assignment (the new expiry and reason overwrite the old ones) — no duplicate entry is created.
+No YAML. For each assignment Grumpy stores: member, role, expiry time, reason and whether it is still active. A background job checks **every minute** and at startup for expired roles. If removal fails (e.g. missing permissions) Grumpy retries with increasing delay (up to hourly).
 
-**Permission:** `Manage Roles`
+### Which roles are allowed?
 
----
+Grumpy refuses the assignment if the role …
 
-### `/temprole list [user]`
+- is `@everyone` or managed by an integration,
+- sits above Grumpy's highest role or Grumpy lacks "Manage Roles",
+- is as high as or higher than your own highest role (server owner excepted),
+- has dangerous permissions (e.g. Administrator, Manage Server/Roles/Channels, Ban, Kick, Moderate) – only administrators and the owner may do that.
 
-Shows all active temporary role assignments, optionally filtered to one member.
+In addition, a role the member holds **permanently** is not silently turned into a temporary one – Grumpy reports an error instead.
 
-```
-/temprole list
-/temprole list user:@Jonas
-```
+### Leaving and rejoining
 
-Each line shows the member, the role, and the remaining time (e.g. `3h 12m left`).
+If a member leaves and comes back (with sticky roles enabled in [welcome](GrumpyWelcome-EN)), a still-valid temporary role continues and ends at its original time. If it expired in the meantime or was revoked, it does not come back.
 
-**Permission:** `Manage Roles`
+## Examples
 
----
+### Scenario: giveaway prize
 
-### `/temprole remove <user> <role>`
+After `/giveaway end` the winner gets `/temprole add user:@Winner role:@VIP duration:30d reason:Giveaway July`. After 30 days Grumpy removes the role automatically.
 
-Removes a temporary role **immediately**, instead of waiting for it to expire.
+### Scenario: extend
 
-```
-/temprole remove user:@Jonas role:@Event-Guest
-```
+Run `/temprole add user:@Winner role:@VIP duration:7d` again – the assignment now runs 7 days from today.
 
-**Permission:** `Manage Roles`
+## Troubleshooting
 
----
+**"Role too high"** – Drag Grumpy's role above the target role in the server settings.
 
-## How Automatic Removal Works
+**"Role has dangerous permissions"** – Only administrators and the server owner may assign such roles temporarily.
 
-A runner checks **every minute** which temp roles have expired (`expiresAt` in the past) — including an immediate check right at bot startup, so roles that expired during downtime aren't noticed up to a full minute late.
+**"Role already assigned permanently"** – The member already has the role without a time limit. Remove it normally first, then assign it temporarily.
 
-```
-Minute tick
-  ├─ Find expired entries
-  ├─ Claim each entry individually (prevents double-processing from two
-  │    overlapping ticks — e.g. if one tick takes longer than a minute
-  │    due to many expired roles)
-  ├─ Member still in the server? → Remove the role
-  │    ├─ Success → done
-  │    └─ Failure (rate-limit, missing permission) → revert the claim,
-  │         next tick retries
-  └─ Member gone / role already removed manually → nothing to do
-```
+**"Invalid duration" / "too long"** – Check the format (`2h`, `1d`), maximum 365 days.
 
-This pattern is identical to the existing Tempban auto-unban (`/mod tempban`) — proven, robust against overlapping ticks and transient Discord API errors.
+## See also
 
----
-
-## Deliberate Limits
-
-- **No role hierarchy bypass:** the bot can only grant roles that sit **below** its own highest role, and never roles managed by Discord/integrations (e.g. the boost role, other bots' own roles).
-- **No @everyone role** — doesn't make sense and is rejected.
-- **No dedicated log** — unlike the Tempban system, automatic removal doesn't (yet) post to a log channel, only an internal console log line. `/temprole list` is the source of truth for currently active assignments.
-
----
-
-## Permissions
-
-| Command | Permission |
-|---|---|
-| `/temprole add` | Manage Roles |
-| `/temprole list` | Manage Roles |
-| `/temprole remove` | Manage Roles |
-
-Discord-side default via `setDefaultMemberPermissions` — server admins can override this per role/channel in the server's Integrations settings. All commands are guild-only (no DM context).
+- [Moderation](GrumpyMod-EN) – tempban and timeout
+- [Giveaways](GrumpyGiveaways-EN)
+- [Permission model](Permissions-EN)
+- [Dashboard: members & moderation](Dashboard-Members-EN)

@@ -1,135 +1,128 @@
-# Installation & Deployment
+# Installation
 
-GrumpyCore ist ein normaler Node.js/TypeScript-Prozess — Pelican/Wings ist der Weg, auf dem wir selbst produktiv laufen, aber **keine Voraussetzung**. Diese Seite deckt drei Wege ab: Pelican Panel (Wings), Docker (eigenständig) und native Installation (direkt mit Node, z.B. via systemd/pm2).
+> 🇬🇧 [English version](Installation-EN)
 
-## Voraussetzungen (alle Wege)
+Grumpy ist ein ganz normaler Node.js-Prozess. Du kannst ihn über ein **Pelican-Panel** (so läuft die Produktivinstanz), in einem eigenen **Docker**-Container oder **nativ** mit Node betreiben. Diese Seite zeigt alle drei Wege.
 
-- **Node.js 22+** (`"engines": {"node": ">=22.0.0"}` in `package.json`)
-- Discord Bot Token ([Developer Portal](https://discord.com/developers/applications))
-- Bot mit: **Presence Intent**, **Server Members Intent**, **Message Content Intent**
-- Datenbank — **Default SQLite** (kein Setup nötig, Datei wird automatisch angelegt). Optional: MySQL / MariaDB / PostgreSQL
+Danach geht es weiter mit der [Ersteinrichtung](First-Setup) (Discord-App, Intents, Einladungslink) und der [Konfiguration](Configuration).
 
----
+## Voraussetzungen
 
-## Schritt 1 — Discord Bot erstellen (für alle Wege gleich)
+| Was | Details |
+|---|---|
+| Node.js | **22 oder neuer** (`engines.node: ">=22.0.0"` in `package.json`). Das Pelican-Egg nutzt `nodejs_24` bzw. `nodejs_22`. |
+| npm | kommt mit Node |
+| Build-Werkzeuge | `build-essential` und `python3`, falls native Pakete (Opus, Canvas) neu gebaut werden müssen |
+| Discord-Bot | Anwendung im Developer Portal mit Token – siehe [Ersteinrichtung](First-Setup) |
+| Datenbank | SQLite – die Datei wird automatisch angelegt |
+| RAM | ca. 512 MB reichen für einen Server; mit Dashboard, Radio und Bildkarten eher etwas mehr einplanen |
 
-1. [discord.com/developers/applications](https://discord.com/developers/applications) → **New Application**
-2. Links auf **Bot** → **Add Bot**
-3. **Public Bot** deaktivieren
-4. Alle drei Intents aktivieren (Presence, Server Members, Message Content)
-5. **Token** kopieren
+> **Datenbank:** Das Prisma-Schema kennt zwar `sqlite`, `mysql`/`mariadb` und `postgres`, die aktuelle Version bringt aber **nur den SQLite-Treiber** mit. Setzt du `DATABASE_PROVIDER` auf etwas anderes, bricht der Bot beim Start mit einer klaren Meldung ab. Nutze also `DATABASE_PROVIDER=sqlite`.
 
----
+## Weg A – Pelican-Panel (Wings)
 
-## Weg A — Pelican Panel (Wings)
+Empfohlen, wenn du schon ein Pelican-Panel betreibst: Du bekommst Konsole, Datei-Manager/SFTP, Ressourcenlimits und automatischen Neustart nach einem Absturz.
 
-So läuft unsere eigene Produktivinstanz. Empfohlen, wenn du ohnehin ein Pelican-Panel für Game-/Bot-Server betreibst — bringt Konsolen-Zugriff, automatischen Neustart bei Absturz, Ressourcen-Limits und SFTP-Zugriff auf die Dateien gratis mit.
+**1. Egg importieren.** Die Datei `pelican-egg.json` liegt im Repo. Im Panel unter *Eggs → Import* hochladen.
 
-**Egg:** `pelican-egg.json` (im GrumpyCore-Repo)
+| Egg-Eigenschaft | Wert |
+|---|---|
+| Docker-Images | `ghcr.io/parkervcp/yolks:nodejs_24` (Standard), `…:nodejs_22` |
+| Installer-Container | `ghcr.io/parkervcp/installers:debian` |
+| Startbefehl | `npm ci --omit=dev` (nur wenn `node_modules` fehlt oder `package-lock.json` neuer ist) → `npm run db:push` → `node build/index.js` |
+| „Gestartet“-Erkennung | Konsolenzeile `Grumpy Bot is ready` |
+| Stopp | `^C` (SIGINT → sauberes Herunterfahren) |
 
-```
-Docker Image:  ghcr.io/parkervcp/yolks:nodejs_24
-Startup:       npm ci --omit=dev (nur falls package-lock.json neuer als node_modules)
-               && npm run db:push
-               && node build/index.js
-RAM:           512 MB empfohlen
-```
+**Egg-Variablen:**
 
-**Umgebungsvariablen im Pelican Panel (alle optional):**
-
-| Variable | Default | Beschreibung |
+| Variable | Standard | Bedeutung |
 |---|---|---|
-| `DATABASE_PROVIDER` | `sqlite` | `sqlite` / `mysql` / `mariadb` / `postgres` |
-| `DATABASE_URL` | `file:./grumpy.db` | Verbindungs-URL — Fallback auf SQLite, keine `.env` nötig |
+| `DISCORD_TOKEN` | – (Pflicht) | Bot-Token. Überschreibt `token` aus `config.yml`. |
+| `GUILD_ID` | – (Pflicht) | ID deines Hauptservers. Überschreibt `guildId`. |
+| `LANGUAGE` | `en` | Nur für die erste `config.yml`, die der Installer schreibt (`de` oder `en`). |
+| `DATABASE_PROVIDER` | `sqlite` | Datenbank-Backend (aktuell nur `sqlite` lauffähig). |
+| `DATABASE_URL` | `file:./database.sqlite` | Pfad bzw. Verbindungs-URL der Datenbank. |
+| `NODE_ENV` | `production` | `development` schaltet ausführlichere Logs ein. |
 
-> Eine `.env`-Datei ist **nicht erforderlich**. Token, guildId, Channels und Rollen liegen alle in `configs/config.yml`.
+**2. Dateien hochladen – vor der Installation.** Der Installer erkennt selbst, was du hochgeladen hast:
 
-**Dateien hochladen** (per SFTP oder Panel-Dateimanager):
+- ein Release-Archiv `grumpy-bot-*.tar.gz` (wird entpackt und gelöscht),
+- einen fertigen Build (`build/index.js` vorhanden → nur Produktions-Abhängigkeiten),
+- oder den Quellcode (`src/` + `package.json` → alle Abhängigkeiten installieren und bauen).
 
-```
-build/        ← kompilierter Bot-Code (npm run build lokal, dann hochladen)
-index.js      ← Root-Einstiegspunkt (lädt build/index.js)
-package.json
-package-lock.json
-prisma/       ← Datenbank-Schema
-scripts/      ← prisma-setup.js
-```
+Ohne `package.json` bricht der Installer mit einem Hinweis ab.
 
-> `configs/` und `grumpy.db` werden beim ersten Start automatisch erstellt.
+**3. Installation ausführen.** Der Installer legt außerdem an:
 
-**Neustart nach Absturz:** Wings' Crash-Handler erkennt einen beendeten Prozess automatisch und startet neu (kein festes Zeitfenster, rein event-getrieben). Zusätzlich hat der Bot selbst seit Juli 2026 eine Self-Recovery für transiente Discord-Gateway-Fehler eingebaut — siehe [Resilienz & Absturzverhalten](#resilienz--absturzverhalten) unten.
+- `configs/config.yml` aus den Variablen (nur wenn noch keine existiert),
+- eine `.env` mit `DATABASE_PROVIDER`, `DATABASE_URL`, `NODE_ENV`,
+- das Datenbankschema (`npm run db:push`).
 
----
+**4. Server starten.** Beim ersten Start legt Grumpy alle Modul-YAMLs unter `configs/modules/` an und gibt eine Setup-Status-Tabelle aus. Weiter mit der [Ersteinrichtung](First-Setup).
 
-## Weg B — Docker (eigenständig, ohne Panel)
+> Die Installer-`config.yml` enthält noch `ownerIds: []`. Der Schlüssel wird nicht mehr verwendet und beim Start automatisch entfernt (Auto-Heal, siehe [Konfiguration](Configuration#auto-heal)).
 
-Es gibt **kein offizielles Dockerfile im Repo** — GrumpyCore ist bewusst ein reiner Node-Prozess ohne Docker-Zwang. Wer trotzdem containerisieren will, kann ein generisches Node-Image nehmen:
+## Weg B – Docker (ohne Panel)
+
+Im Repo gibt es kein offizielles Dockerfile. Ein schlichtes Node-Image reicht:
 
 ```dockerfile
 FROM node:22-slim
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
-
+RUN npm ci
 COPY . .
 RUN npm run build
-
-VOLUME ["/app/configs", "/app/database.sqlite", "/app/logs"]
-
-CMD ["node", "build/index.js"]
+ENV DATABASE_PROVIDER=sqlite DATABASE_URL=file:./data/grumpy.db NODE_ENV=production
+CMD ["sh", "-c", "npm run db:push && node build/index.js"]
 ```
 
 ```bash
 docker build -t grumpycore .
-docker run -d \
-  --name grumpycore \
-  --restart unless-stopped \
-  -v grumpycore-configs:/app/configs \
-  -v grumpycore-data:/app \
+docker run -d --name grumpycore --restart unless-stopped \
+  -e DISCORD_TOKEN=… -e GUILD_ID=… \
+  -v grumpy-configs:/app/configs \
+  -v grumpy-data:/app/data \
+  -v grumpy-logs:/app/logs \
+  -p 127.0.0.1:3100:3100 \
   grumpycore
 ```
 
-**Wichtige Punkte:**
-- `--restart unless-stopped` (oder `always`) ist hier das Äquivalent zu Wings' Crash-Handler — ohne das bleibt der Container nach einem fatalen Fehler einfach tot.
-- Volumes für `configs/` (Settings) und die SQLite-Datei/`database.sqlite` sind Pflicht, sonst sind Config und Daten nach jedem `docker run` weg.
-- Token/guildId/Channels/Rollen gehören in `configs/config.yml`, nicht in Docker-Umgebungsvariablen — außer `DATABASE_PROVIDER`/`DATABASE_URL` bei MySQL/MariaDB/PostgreSQL (siehe `.env.example` im Repo).
-- Bei mehreren Docker-Hosts/Compose: SQLite ist nicht netzwerkfähig — bei verteiltem Setup MySQL/PostgreSQL über `DATABASE_URL` nutzen.
+Wichtig:
 
----
+- **Volumes** für `configs/`, die Datenbank und `logs/` sind Pflicht, sonst sind Einstellungen und Daten nach dem nächsten `docker run` weg.
+- `--restart unless-stopped` ersetzt den Absturz-Neustart von Wings. Grumpy beendet sich bei nicht behebbaren Fehlern bewusst (siehe [Fehlersuche](Troubleshooting)).
+- Port `3100` brauchst du nur, wenn du das [Dashboard](Dashboard) nutzt. Veröffentliche ihn nur lokal und leg einen Reverse-Proxy mit TLS davor.
+- Beim ersten Start ohne `configs/config.yml` schreibt Grumpy eine Vorlage und beendet sich mit Exit-Code 0. Mit `--restart unless-stopped` startet Docker ihn nicht neu – trag die Werte ein und starte den Container selbst.
 
-## Weg C — Native Installation (bare Node, z.B. systemd/pm2)
-
-Für eigene Server ohne Panel und ohne Docker — direkt mit Node.js.
+## Weg C – Nativ (systemd, pm2 …)
 
 ```bash
-git clone <repo-url>
-cd GrumpyCore
-
-# 1. Dependencies installieren
-npm install
-
-# 2. Build + DB-Schema
-npm run build
-npm run db:push
-
-# 3. Erster Start — erstellt configs/config.yml
-npm start
-# Token, guildId, Channels, Rollen eintragen → Bot neu starten
+git clone <repo-url> grumpycore
+cd grumpycore
+npm ci                 # installiert alles und generiert das Prisma-Schema
+npm run build          # TypeScript + Dashboard-Oberfläche bauen
+npm run db:push        # Datenbankschema anlegen/aktualisieren
+npm start              # erster Start: schreibt configs/config.yml und beendet sich
 ```
 
-**Ohne Supervisor** (`node build/index.js` direkt im Terminal/`nohup`): Der Bot übersteht seit Juli 2026 transiente Discord-Gateway-Fehler von selbst (siehe unten), aber bei einem **echten** fatalen Fehler (z.B. Datenbankverbindung komplett weg, Bug) beendet er sich weiterhin per `process.exit(1)` — und bleibt dann tot, wenn nichts ihn neu startet. Für Dauerbetrieb daher einen Supervisor nutzen:
+Dann `configs/config.yml` ausfüllen ([Ersteinrichtung](First-Setup)) und erneut `npm start`.
 
-**Mit systemd** (`/etc/systemd/system/grumpycore.service`):
+**Für den Dauerbetrieb** brauchst du einen Supervisor, der den Prozess nach einem gewollten Exit neu startet.
+
+systemd (`/etc/systemd/system/grumpycore.service`):
 
 ```ini
 [Unit]
 Description=GrumpyCore Discord Bot
-After=network.target
+After=network-online.target
 
 [Service]
 Type=simple
 WorkingDirectory=/opt/grumpycore
+Environment=NODE_ENV=production
 ExecStart=/usr/bin/node build/index.js
 Restart=on-failure
 RestartSec=5
@@ -141,84 +134,44 @@ WantedBy=multi-user.target
 
 ```bash
 sudo systemctl enable --now grumpycore
-sudo journalctl -u grumpycore -f   # Live-Logs
+journalctl -u grumpycore -f
 ```
 
-**Mit pm2:**
+pm2:
 
 ```bash
-npm install -g pm2
 pm2 start build/index.js --name grumpycore
-pm2 save
-pm2 startup   # richtet Autostart beim Boot ein
+pm2 save && pm2 startup
 ```
 
-**Console-Commands** (`stop` / `exit` / `quit` / `help`) funktionieren nur in einer echten TTY-Session — bei systemd/pm2 (kein TTY) sind sie automatisch deaktiviert, Stop läuft dann über `systemctl stop` / `pm2 stop` (sendet SIGTERM → gracefully shutdown, siehe unten).
+## npm-Skripte
 
----
+| Skript | Was es tut |
+|---|---|
+| `npm run build` | Alles neu bauen: `build/` leeren, Prisma-Client generieren, TypeScript kompilieren, YAML/JSON kopieren, Dashboard-UI bauen |
+| `npm start` | Startet `build/index.js` |
+| `npm run dev` | Entwicklung mit Hot-Reload (`tsx watch`) |
+| `npm run dev:ui` | Vite-Dev-Server für die Dashboard-Oberfläche (Proxy auf den Bot, Port 3100) |
+| `npm run build:ui` | Nur die Dashboard-Oberfläche bauen |
+| `npm run db:push` | Schema aus `prisma/schema.template.prisma` erzeugen und auf die DB anwenden – nach jedem Update |
+| `npm run db:generate` | Nur Prisma-Client generieren |
+| `npm run db:studio` | Prisma Studio (DB-Browser) öffnen |
+| `npm test` | Test-Suite (Vitest) |
 
-## Resilienz & Absturzverhalten
+## Konsole
 
-Unabhängig vom Deployment-Weg gilt seit Juli 2026:
+In der Pelican-Konsole oder in einem echten Terminal (TTY) versteht Grumpy:
 
-**Transiente Gateway-5xx-Fehler (z.B. Cloudflare 521) sind kein Absturzgrund mehr.** Wenn Discords Gateway kurz hinter Cloudflare hängt, wirft die WebSocket-Bibliothek einen `Unexpected server response: 5xx`-Fehler, bevor discord.js ihn normal abfangen kann. Der Bot erkennt dieses Muster jetzt selbst und:
-1. loggt + alarmiert (Crash-Webhook), aber beendet sich **nicht** sofort
-2. versucht selbstständig neu zu verbinden (`client.destroy()` + `client.login()`), mit Backoff (5s → 15s → 30s → 60s → 120s)
-3. erst wenn **alle** Versuche über ~4 Minuten fehlschlagen, beendet er sich doch (`process.exit(1)`)
+| Eingabe | Wirkung |
+|---|---|
+| `stop`, `exit`, `quit` | Sauber herunterfahren |
+| `help`, `?` | Liste der Konsolenbefehle |
 
-Das heißt: **auch ohne Wings/pm2/systemd** übersteht der Bot diese Art von Störung von selbst. Für alle anderen fatalen Fehler (echte Bugs, DB weg, etc.) gilt weiterhin: Prozess beendet sich, und ein Supervisor (Wings-Crash-Handler, `--restart unless-stopped`, systemd `Restart=on-failure`, pm2) muss ihn neu starten — ohne einen von denen bleibt der Bot nach einem echten Crash tot.
+Ohne TTY (systemd, pm2, Docker ohne `-it`) ist die Konsoleneingabe aus. Dann stoppst du mit SIGTERM (`systemctl stop`, `docker stop`, `pm2 stop`).
 
-**Graceful Shutdown** (alle Wege):
-- SIGTERM (Pelican „Stop"-Button, `docker stop`, `systemctl stop`, `pm2 stop`) → sauberer Shutdown
-- Ctrl-C im Terminal → SIGINT → derselbe Flow
-- 10s Timeout-Fallback, zweites Signal erzwingt sofortigen Exit
-- Step-by-step Shutdown-Logging in der Konsole
+## Siehe auch
 
----
-
-## Erster Start (alle Wege)
-
-1. Bot starten — Prisma generiert das Schema und migriert die Datenbank
-2. Beim ersten Start zeigt der Bot eine Setup-Status-Tabelle:
-
-```
-═══════════════════════════════════════════════════════
-  GrumpyCore — Setup Status
-═══════════════════════════════════════════════════════
-  ✅ Connected to: Minetechworld.de (13 members)
-
-  Modules:    welcome 🟢  mod 🟢  tickets 🟢  news 🟢
-
-  Channels:   ✅ welcome ✅ verify ✅ mod-log ✅ alert
-              ✅ staff   ✅ ticket-log ✅ news
-
-  Roles:      ✅ unverified ✅ member  ✅ support
-
-  Panels deployed:
-    ✅ verify-panel    msg 1234...
-    ✅ support         msg 5678...
-═══════════════════════════════════════════════════════
-```
-
-3. Fehlende IDs in `configs/config.yml` eintragen → [[Configuration]]
-4. Bot **neu starten**
-5. Verify- und Ticket-Panel werden **automatisch** in den konfigurierten Channels gepostet — keine `/welcome setup-verify` oder `/tickets setup-panel` mehr nötig
-
-> Wird ein gespeichertes Panel gelöscht, erkennt der Bot das beim nächsten Start und postet das Panel neu. Manuelles Re-Deploy via `/welcome setup-verify` / `/tickets setup-panel` bleibt verfügbar.
-
-> **Upgrade-Hinweis:** Beim Update auf eine neuere Bot-Version musst du `configs/config.yml` nicht manuell anpassen. Der Config Auto-Heal fügt fehlende Addon-Toggles und Channel-Felder beim Start automatisch hinzu und entfernt deprecated Sections (z.B. `message-ids:`). Werte und Kommentare bleiben erhalten — siehe [[Configuration]].
-
----
-
-## Per-Guild Slash-Commands
-
-Alle Commands werden nur für die in `guildId` konfigurierte Gilde registriert — **Updates sind sofort aktiv**, kein 1h-Cache. Beim allerersten Start gibt es einen einmaligen Migrations-Schritt (~20s), der alte global registrierte Commands löscht.
-
----
-
-## Bot einladen
-
-```
-https://discord.com/api/oauth2/authorize?client_id=BOT_ID&permissions=8&scope=applications.commands%20bot
-```
-`BOT_ID` = Application-ID aus dem Developer Portal
+- [Ersteinrichtung](First-Setup)
+- [Konfiguration](Configuration)
+- [Update & Deploy](Update-and-Deploy)
+- [Backups & Logs](Backups-and-Logs)

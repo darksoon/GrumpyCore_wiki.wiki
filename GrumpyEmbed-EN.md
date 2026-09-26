@@ -1,131 +1,96 @@
-# Embed Builder — Build Embeds Without Hand-Written JSON
+# Embed builder (`embed`)
 
-GrumpyEmbed starts an interactive session with buttons and forms (modals) to assemble a classic Discord embed — title, text, author, footer, images, fields. No YAML config needed — just an ephemeral preview (visible only to you) that updates live after every change.
+> 🇩🇪 [Deutsche Version](GrumpyEmbed)
 
----
+Build embeds interactively without writing JSON by hand: `/embed build` opens a private editing window with buttons, forms and a live preview. Done? **Send** – the embed appears in the current channel.
 
-## Example Scenario (Step by Step)
+| | |
+|---|---|
+| Addon toggle | `addons.embed` in `config.yml` |
+| Settings | none – drafts live in memory only (30 minutes) |
+| Dashboard | yes – Content & automations → Create content → tab "Send embed" |
+| Channels/roles from config.yml | none |
 
-Sven wants to post a nice announcement with an image in the `#news` channel, but doesn't know embed JSON.
+## Purpose
 
-1. Run this in the `#news` channel:
-   ```
-   /embed build
-   ```
-   → The bot replies (visible only to Sven) with an empty preview and the buttons.
-2. Click **📝 Title & Text** → a form opens → fill in:
-   - Title: `🎉 New Update is Live!`
-   - Description: `The new leveling system is now live on the server.`
-   - Color: `#5865F2`
-   → Submit → the preview immediately shows the embed with title + text.
-3. Click **🖼️ Images** → enter an image URL (e.g. a Discord-uploaded image link) → Submit → the preview now also shows the image.
-4. Click **➕ Field +** → field name `What's new?`, field value `XP boosts, weekly leaderboard, new role rewards` → Submit → appears as an extra field in the embed.
-5. Preview looks good? Click **✅ Send** → the finished embed is posted immediately to `#news` (publicly visible to everyone).
-6. Want to post the same or a slightly modified embed again later? Click **📋 Export JSON** first, copy the text, and save it as a reusable custom command via `/cc add type:embed`.
+- Post rules, info or announcements as a clean embed.
+- Generate embed JSON for [custom commands](GrumpyCommands-EN) (`/cc add type:embed`).
+- Import existing JSON, adjust it and send it again.
 
----
+## Setup
 
-## Activation
+### In the dashboard
 
-In `configs/config.yml`:
+**Content & automations → Create content → Send embed**: pick a channel, fill in title, description, colour, link, author, footer, thumbnail, large image, fields (with "display inline") and timestamp. On the right you see a Discord-style preview; **Send** posts the embed.
 
-```yaml
-addons:
-  embed: true
-```
+### With commands
 
-There's no dedicated `embed.yml` — the builder has no settings, just the on/off toggle.
-
----
+1. Go to the target channel and run `/embed build`.
+2. Fill in the parts with the buttons (see below). The preview updates after every input.
+3. **Send** – the embed is posted in the channel and the editing window closes.
 
 ## Commands
 
-### `/embed build`
+| Command | Who may use it | What happens |
+|---|---|---|
+| `/embed build` | Manage Server | Starts an empty builder (discards an older, unsent draft). |
+| `/embed from-json json` | Manage Server | Starts the builder with existing embed JSON (validated before it is accepted). |
 
-Starts a fresh, empty builder session (visible only to you — ephemeral).
+### Builder buttons
 
-```
-/embed build
-```
-
-Shows a live preview + three rows of buttons:
-
-| Row | Buttons |
+| Button | Content |
 |---|---|
-| 1 | 📝 Title & Text · 👤 Author · 🦶 Footer · 🖼️ Images |
-| 2 | ➕ Field + · ➖ Field - · 📥 Import JSON |
-| 3 | ✅ Send · 📋 Export JSON · ❌ Cancel |
-
-Each button opens a form (modal) pre-filled with the currently set values — changes show up in the preview immediately.
-
-**Permission:** `Manage Guild`
-
----
-
-### `/embed from-json <json>`
-
-Loads existing embed JSON (e.g. from `/embed build` → "Export JSON", or from an existing `/cc add type:embed` custom command) into a builder session — to keep editing or send directly.
-
-```
-/embed from-json json:{"title": "Announcement", "description": "Text here", "color": "#5865F2"}
-```
-
-**Permission:** `Manage Guild`
-
----
-
-## What Each Form Sets
-
-| Button | Fields |
-|---|---|
-| 📝 Title & Text | Title, description, color (hex, e.g. `#5865F2`), link (URL) |
+| 📝 Title & text | Title, description, colour (hex, e.g. `#5865F2`), link (URL) |
 | 👤 Author | Name, icon URL, link |
 | 🦶 Footer | Text, icon URL |
-| 🖼️ Images | Thumbnail URL (small, top right), image URL (large, bottom) |
-| ➕ Field + | Field name, field value, "show inline?" (`yes`/`no`) — up to 25 fields |
+| 🖼️ Images | Thumbnail (small, top right), image (large, bottom) |
+| Field + / Field - | Add a field (name, value, inline yes/no) or remove the last one |
+| Import JSON | Paste existing embed JSON |
+| Send | Posts the embed in the current channel |
+| Export JSON | Shows the JSON (compatible with `/cc add type:embed`) |
+| Cancel | Discards the draft |
 
-Clearing a field's value removes that value again (e.g. clearing the title field makes the title disappear from the preview).
+## Settings
 
-> **Author/Footer rule:** An icon or link in the author section requires a name too (otherwise an error) — same for a footer icon requiring footer text. Discord doesn't allow an icon without its associated text.
+No YAML and no database. Limits:
 
----
-
-## Send, Export, Cancel
-
-- **✅ Send** — posts the finished embed **into the channel where `/embed build` was run** (not selectable). The builder session ends afterward.
-- **📋 Export JSON** — shows the current embed as a JSON code block (ephemeral, in addition to the still-open builder session). This format is **identical** to what `/cc add type:embed` expects as its value — an embed built here can be reused directly as a custom command.
-- **❌ Cancel** — discards the session without sending.
-
-The "Send" button is disabled while the preview is empty or the total length exceeds Discord's 6000-character limit (title + text + all field names/values + footer + author combined).
-
----
-
-## Interplay With Other Modules
-
-The builder internally uses the same `EmbedConfigSchema`/`buildEmbed()` code as:
-- [Custom Commands](GrumpyCommands-EN) (`/cc add type:embed`)
-- Welcome embeds
-- Ticket panels
-- Help hub
-
-That means an embed built here can be pasted 1:1 as JSON into `/cc add type:embed` to save it as a reusable custom command — the builder itself doesn't persist anything.
-
----
-
-## Deliberate Limits
-
-- **No save/templates** — every session is single-use. For reusable embeds, save the exported JSON via `/cc add type:embed`.
-- **No Components V2** (Discord's newer container/section/media-gallery system) — deliberately classic embed JSON only. The full drag-and-drop Components V2 UI would only make sense with a web dashboard.
-- **Session auto-expires after 30 minutes of inactivity** (purely internal, no notice needed) — just run `/embed build` again.
-- **Only one active session per person** — running `/embed build` again discards an unfinished prior session.
-
----
-
-## Permissions
-
-| Command | Permission |
+| Rule | Value |
 |---|---|
-| `/embed build` | Manage Guild |
-| `/embed from-json` | Manage Guild |
+| Fields per embed | max. 25 |
+| Total length | max. 6000 characters (Discord limit) – sending is blocked above that |
+| Session | one per person, expires after 30 minutes of inactivity |
+| URLs | `http(s)://` only |
+| Author icon/link | only together with an author name |
+| Footer icon | only together with a footer text |
 
-Discord-side default via `setDefaultMemberPermissions` — server admins can override this per role/channel in the server's Integrations settings. All commands are guild-only (no DM context).
+Placeholders such as `%guild_name%` or `%user_mention%` are replaced in the preview and when sending.
+
+## Examples
+
+### Scenario: rules embed as a custom command
+
+1. `/embed build`, title "📜 Rules", text with the rules, colour `#ED4245`.
+2. **Export JSON** and copy it.
+3. `/cc add name:rules type:embed response:<JSON>` – now everyone can show the rules with `/cmd name:rules`.
+
+> `/cc` and [triggers](GrumpyTriggers-EN) only use `title`, `description` and `color` from the JSON.
+
+### Scenario: rework an existing embed
+
+`/embed from-json json:{"title":"Old","description":"…"}` → make changes → **Send**.
+
+## Troubleshooting
+
+**"Session expired or replaced"** – 30 minutes without activity, or you opened a newer builder. Start again with `/embed build`.
+
+**"The embed is too large"** – Title, text and fields together exceed 6000 characters. Shorten them.
+
+**"The bot cannot send in this channel"** – Grumpy lacks "Send Messages" / "Embed Links" in the channel.
+
+**URL rejected** – Only complete `https://…` addresses.
+
+## See also
+
+- [Custom commands](GrumpyCommands-EN)
+- [Announcements](GrumpyAnnouncements-EN)
+- [Dashboard: content & automations](Dashboard-Content-EN)

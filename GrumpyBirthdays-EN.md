@@ -1,129 +1,91 @@
-# Birthdays — Birthday Congrats & Role
+# Birthdays (`birthdays`)
 
-GrumpyBirthdays lets every user store their birth date. On the day itself, the bot automatically posts a congrats message and can optionally assign a temporary "birthday" role.
+> 🇩🇪 [Deutsche Version](GrumpyBirthdays)
 
----
+Members save their birthday. On the day itself Grumpy posts a congratulation and optionally assigns a birthday role.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.birthdays` in `config.yml` |
+| Settings | `configs/modules/birthdays.yml` (dashboard: Modules → Geburtstage) |
+| Dashboard | yes – Mitglieder & Moderation → Geburtstage (list, remove entries) |
+| Channels/roles from config.yml | none – channel and role are in the module YAML |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  birthdays: true
-```
+- Every member stores day and month (no year) with `/birthday set`.
+- On the birthday Grumpy posts the congratulation message in the configured channel and assigns the birthday role.
+- On the following day Grumpy removes the role again automatically.
+- The calendar day in **UTC** is what counts. Grumpy checks hourly, so a restart at midnight doesn't skip a birthday. Each birthday is celebrated only once per year.
+- Members born on **29 Feb** are only celebrated in leap years.
 
-On first start, `configs/modules/birthdays.yml` is created.
+## Setup
 
----
+### In the dashboard
 
-## birthdays.yml
+1. Select the main server → **Modules → Geburtstage**.
+2. Choose the **Kanal** (channel) for congratulations (empty = no post).
+3. Optionally choose the **Geburtstagsrolle** (birthday role; empty = no role).
+4. Adjust **Glückwunsch-Text** (message text) and save.
 
-```yaml
-enabled: true
+Under **Mitglieder & Moderation → Geburtstage** you see all saved birthdays, sorted by the next one ("today 🎂", "tomorrow", "in N days"). With "Manage Server" you can delete entries there.
 
-channelId: ""      # Channel for the congrats message. "" = nothing is posted
-roleId: ""         # Role assigned on the birthday. "" = no role assignment
+### Via command
 
-message: "🎉 Happy Birthday {{user}}! 🎂"
-# Placeholder: {{user}} is replaced with a mention
-```
-
----
+1. Set `channelId`, optionally `roleId` and `message` in `configs/modules/birthdays.yml`.
+2. `/birthday reload` reloads the file without a restart.
+3. Grumpy's role must be above the birthday role so it can assign it.
 
 ## Commands
 
-### `/birthday set <date>`
+| Command | Who | What happens |
+|---|---|---|
+| `/birthday set date` | Everyone | Saves your birthday. Format `DD.MM`, e.g. `24.12` (also `24-12` or `24/12`). Overwrites an earlier entry. |
+| `/birthday remove` | Everyone | Deletes your own entry. |
+| `/birthday upcoming` | Everyone | Birthdays in the next 30 days (ephemeral). |
+| `/birthday reload` | "Manage Server" | Reloads `birthdays.yml`. |
 
-Sets (or overwrites) your own birth date.
+## Settings
 
-| Option | Description |
-|---|---|
-| `date` | Format `DD.MM`, e.g. `24.12` (`DD-MM` or `DD/MM` are also accepted) |
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | **Birthdays active** – off = no posts and no role. |
+| `channelId` | `""` | **Channel** for the congratulation message. Empty = nothing is posted. |
+| `roleId` | `""` | **Birthday role** – assigned for the birthday (UTC day) and removed the next day. Empty = no role. |
+| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Congratulation text**. `{{user}}` (with double curly braces) is replaced with a mention. |
 
-```
-/birthday set date:24.12
-```
+Stored per member and server: month, day and the year of the last congratulation.
 
-The year is **not** stored — only day and month.
+## Examples
 
----
+### Scenario: congratulation with role
 
-### `/birthday remove`
-
-Removes your own stored birthday.
-
-```
-/birthday remove
-```
-
-Fails (with an error message) if no birthday is set.
-
----
-
-### `/birthday upcoming`
-
-Shows all birthdays in the next **30 days**, sorted by proximity.
-
-```
-/birthday upcoming
+```yaml
+enabled: true
+channelId: "123456789012345678"   # #general
+roleId: "234567890123456789"      # role "Birthday kid 🎂"
+message: "🎉 Happy birthday, {{user}}! Cake for everyone today. 🎂"
 ```
 
-Format per line: `@User — DD.MM · in X day(s)`, or `🎉 today!` on the day itself.
+A member runs `/birthday set date:03.07`. On 3 July (UTC) the congratulation appears in `#general` and the member has the role "Birthday kid 🎂" for one day.
 
----
+### Scenario: role only, no post
 
-### `/birthday reload`
+Leave `channelId` empty and set `roleId`. Birthday members quietly get the role – handy if the role is highlighted in colour in the member list.
 
-Reloads `birthdays.yml` without restarting the bot.
+## Troubleshooting
 
-```
-/birthday reload
-```
+**No congratulation appeared** – `channelId` is empty or Grumpy can't send messages in the channel. The day still counts as done; there's no retry in the same year.
 
-**Permission:** `Manage Guild`
+**Congratulation comes "too early" or "too late"** – Grumpy uses UTC. In Central Europe the birthday starts for Grumpy at 01:00 or 02:00 (summer time).
 
----
+**Name doesn't appear in the text** – The placeholder is `{{user}}` with double braces. There is no placeholder for the age because no birth year is stored.
 
-## Flow: Congrats Post & Role Assignment
+**Role isn't assigned** – Grumpy's highest role must be above the birthday role, and it needs "Manage Roles".
 
-An hourly runner (not daily!) checks whether anyone has a birthday today (UTC).
+**"Invalid date"** – Only `DD.MM` is allowed, e.g. `05.11`. Don't include a year.
 
-> **Why hourly instead of once a day?** A bot restart exactly at midnight UTC would completely miss the window with a daily check. The hourly check self-corrects quickly.
+## See also
 
-**Per due birthday (today, not yet congratulated this year):**
-1. If `channelId` is set → the congrats message is posted there (`message` with `{{user}}` replaced).
-2. If `roleId` is set → the role is assigned to the member.
-3. The user is marked as "already congratulated this year" (`lastCongratsYear`) — **even if the post or role assignment fails** (e.g. due to a missing permission). This avoids retrying every hour against a broken setup; the role cleanup logic (see below) corrects it the following day regardless.
-
-**Role cleanup (the following day):**
-Anyone who received the birthday role on a past day this year but **no longer has a birthday today** loses the role again — so it doesn't linger permanently.
-
-```
-Hourly tick
-  ├─ Due birthdays today (not yet congratulated this year)
-  │    ├─ post in channelId (if set)
-  │    ├─ assign role roleId (if set)
-  │    └─ mark as "congratulated" (best effort, even on failure)
-  └─ Expired role holders (congratulated, but no longer a birthday today)
-       └─ remove the role again
-```
-
----
-
-## Leap Year Handling (February 29)
-
-February 29 is allowed as a valid date — the bot simply stores `month: 2, day: 29`. Since the due-date check (`findDueToday`) is based on the **actual current UTC date**, this birthday only fires **in leap years**, when February 29 actually exists. There is no automatic fallback day (e.g. March 1) in non-leap years — the congrats simply doesn't happen that year.
-
----
-
-## Permissions
-
-| Command | Permission |
-|---|---|
-| `/birthday set` | Everyone |
-| `/birthday remove` | Everyone (own entry only) |
-| `/birthday upcoming` | Everyone |
-| `/birthday reload` | Manage Guild |
-
-For automatic role assignment, the bot needs `Manage Roles`, and its own role must be **above** the birthday role in the hierarchy. All commands are guild-only (no DM context).
+- [Dashboard: Members & Moderation](Dashboard-Members-EN)
+- [Permission model](Permissions-EN)

@@ -1,187 +1,176 @@
-# Welcome
+# Willkommen & Verifizierung (`welcome`)
 
-Zuständig für Willkommens- und Leave-Nachrichten, Verifizierung mit CAPTCHA, Raid-Schutz, Boost-Ankündigungen
-und Sticky Roles.
+> 🇬🇧 [English version](GrumpyWelcome-EN)
 
----
+Begrüßt neue Mitglieder mit Banner oder Embed, verabschiedet sie, schützt den Server mit Verifizierung, CAPTCHA und Raid-Schutz, kündigt Boosts an und gibt Rückkehrern ihre Rollen zurück (Sticky Roles).
 
-## Modi: Banner · Embed · Text
-
-**Join** unterstützt `embed` und `banner`, **Leave** unterstützt zusätzlich `text`:
-
-| Modus | Beschreibung |
+| | |
 |---|---|
-| `banner` | Canvas-gerendertes Bild, eigene Farben, optionaler Hintergrund (Cover-Fit, beliebiges Seitenverhältnis) |
-| `embed` | Voll konfigurierbarer Discord-Embed (Titel, Beschreibung, Farbe, Thumbnail, Footer, Timestamp) |
-| `text` *(nur Leave)* | Zufällige Text-Nachricht aus einer Liste |
+| Addon-Schalter | `addons.welcome` in `config.yml` |
+| Einstellungen | `configs/modules/welcome.yml` (im Dashboard: Module → Willkommen, mit Live-Vorschau für Embeds und Banner) |
+| Dashboard | ja – Module → Willkommen |
+| Kanäle/Rollen aus config.yml | `channels.welcome` (Begrüßung, Abschied, Boosts), `channels.verify` (Verifizierungs-Panel), `roles.unverified`, `roles.member` |
 
-**Ziel-Channel** kommt aus `channels.welcome` in `configs/config.yml` (NICHT aus der Modul-YAML) — derselbe
-Channel für Join, Leave und Boost.
+## Wofür
 
-**In `configs/modules/welcome.yml`:**
+- **Begrüßung:** ein gerendertes Banner-Bild mit Avatar oder ein Embed, optional mit Begleittext (z. B. mit Erwähnung).
+- **Abschied:** zufälliger Text, Embed oder Banner, wenn jemand geht.
+- **Verifizierung:** Neue Mitglieder bekommen die Rolle `roles.unverified`, klicken im Verify-Kanal auf den Button und lösen per DM ein CAPTCHA (Mathe-Aufgabe oder Bild). Danach wird `roles.unverified` entfernt und `roles.member` vergeben.
+- **Schutz vor dem Start der Verifizierung:** Mindestalter des Kontos, Profilbild-Pflicht, gesperrte Namensmuster.
+- **Raid-Schutz:** Kommen zu viele Mitglieder in kurzer Zeit, sperrt Grumpy die Verifizierung für eine Weile (Lockdown) und kann Neuzugänge währenddessen kicken oder bannen.
+- **Boost-Ankündigung:** eine Nachricht, sobald jemand den Server boostet.
+- **Sticky Roles:** Wer geht und innerhalb der Frist zurückkommt, bekommt seine Rollen wieder.
 
-```yaml
-join:
-  enabled: true
-  mode: banner                # embed | banner
-  contentMessage: "%user_mention% Willkommen auf **%guild_name%**!"
-  embed:
-    title: "Welcome to %guild_name%!"
-    description: "Hey %user_mention%, glad you made it.\nYou are member **#%guild_members%**."
-    color: "#57F287"
-    thumbnail: "%user_avatar%"
-    footer:
-      text: "Joined %now_relative%"
-    timestamp: true
-  banner:
-    backgroundColor: "#1a1a2e"
-    accentColor: "#ff6b35"
-    textColor: "#ffffff"
-    backgroundUrl: ""         # eigenes Hintergrundbild (https://...), leer = Farbverlauf
-    label: "· WELCOME ·"
+Alle Funktionen arbeiten nur auf dem **Hauptserver** (`guildId`).
 
-leave:
-  enabled: true
-  mode: banner                # text | embed | banner
-  messages:
-    - "👋 **%user_name%** hat den Server verlassen."
-    - "👋 **%user_name%** ist gegangen."
-  embed:
-    title: "Auf Wiedersehen 👋"
-    description: "**%user_name%** hat den Server verlassen."
-    color: "#ED4245"
-  banner:
-    backgroundColor: "#2a1a1a"
-    accentColor: "#ed4245"
-    textColor: "#ffffff"
-    label: "· GOODBYE ·"
-    subText: "Auf Wiedersehen!"
-```
+## Einrichten
 
-Platzhalter (`%user_mention%`, `%guild_name%`, `%user_avatar%`, `%guild_members%` usw.) werden in Text-,
-Embed- und Banner-Feldern ersetzt.
+### Im Dashboard
 
----
+1. **Kanäle & Rollen:** `welcome` und `verify` als Kanäle, `unverified` und `member` als Rollen setzen.
+2. **Module → Willkommen:** Begrüßungsart, Texte, Farben und Verifizierung einstellen. Embeds zeigen eine Discord-ähnliche Vorschau, Banner eine echte Bildvorschau mit den noch nicht gespeicherten Werten.
+3. Das Verifizierungs-Panel postet Grumpy beim nächsten Start automatisch in `channels.verify`, wenn noch keines existiert. Sofort geht es mit `/welcome setup-verify`.
 
-## Verifizierung
+### Per Befehl
 
-**Ablauf:**
-1. Neuer Member joined → bekommt `roles.unverified` (aus `configs/config.yml`)
-2. Im `channels.verify`-Channel hängt ein **dauerhaftes** Panel mit Button, wird beim Bot-Start automatisch
-   neu gepostet falls die gespeicherte Nachricht fehlt
-3. User klickt den Button
-4. Bot schickt CAPTCHA per DM — Standard ist ein **Bild-CAPTCHA**, alternativ `math` (Matheaufgabe als Text)
-5. Richtig beantwortet → `unverified`-Rolle weg, `roles.member`-Rolle drauf
+1. Kanäle und Rollen mit `/settings channel` bzw. in `config.yml` eintragen (siehe [Einstellungen](GrumpySettings)).
+2. `/welcome setup-verify` postet das Panel.
+3. Einzelne Funktionen schaltest du mit `/welcome toggle` an und aus, den Verifizierungs-Log setzt du mit `/welcome set-channel`. Nach Änderungen an der YAML: `/welcome reload`.
 
-**Bei gesperrten DMs:** Bot zeigt eine Anleitung, wie man DMs für den Server aktiviert.
+**Wichtig für die Rechte:** Grumpys Rolle muss **über** `unverified`, `member` und allen Sticky-Rollen stehen, und Grumpy braucht „Rollen verwalten“. Richte die Kanalrechte so ein, dass `unverified` nur den Verify-Kanal sieht.
 
-**Fehlversuche/Timeout:** `maxAttempts` (Default 3), `timeoutSeconds` (Default 300). Was danach passiert,
-steuert `failAction`: `kick` (Default), `ban` oder `nothing`.
+## Befehle
 
-```yaml
-verification:
-  enabled: true
-  logChannelId: "0"           # optional, Verify-Events extra protokollieren
-  captcha:
-    type: image                # image | math
-    timeoutSeconds: 300
-    maxAttempts: 3
-    sessionCooldownSeconds: 60
-  panel:
-    embed:
-      title: "✅ Verifizierung"
-      description: "Willkommen! Klicke unten, um dich zu verifizieren."
-      color: "#5865F2"
-    buttonLabel: "Regeln akzeptieren & Verifizieren"
-    buttonStyle: "Primary"
-    buttonEmoji: "📜"
-  failAction: kick
-```
+Standard-Freigabe in Discord: **Server verwalten**. Die `preview`-Befehle sind nur für dich sichtbar (ephemeral) und brauchen keine zusätzliche Prüfung; alle anderen prüft Grumpy bei jeder Ausführung erneut auf „Server verwalten“.
 
----
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/welcome preview` | Server verwalten | Zeigt dir die Begrüßung (Banner oder Embed), als wärst du gerade beigetreten |
+| `/welcome preview-leave` | Server verwalten | Zeigt eine zufällige Abschiedsnachricht mit deinem Namen |
+| `/welcome preview-verify` | Server verwalten | Zeigt das Verifizierungs-Panel mit Button, ohne es zu posten |
+| `/welcome preview-captcha` | Server verwalten | Zeigt ein Beispiel-Bild-CAPTCHA mit Lösung (nur im Bild-Modus) |
+| `/welcome setup-verify` | Server verwalten | Postet das Verifizierungs-Panel in `channels.verify` |
+| `/welcome force-verify user` | Server verwalten | Verifiziert ein Mitglied sofort ohne CAPTCHA |
+| `/welcome reset user` | Server verwalten | Setzt die laufende CAPTCHA-Sitzung und die Wartezeit eines Mitglieds zurück |
+| `/welcome clear-lockdown` | Server verwalten | Beendet einen Raid-Lockdown vorzeitig |
+| `/welcome set-channel feature channel` | Server verwalten | Setzt den Verifizierungs-Log (`feature: Verify log` → `verification.logChannelId`) |
+| `/welcome toggle feature enabled` | Server verwalten | Schaltet Begrüßung (`join`), Abschied (`leave`) oder Verifizierung (`verification`) an/aus |
+| `/welcome show` | Server verwalten | Zeigt eine Zusammenfassung der aktuellen Einstellungen |
+| `/welcome reload` | Server verwalten | Liest `welcome.yml` neu ein |
 
-## Schutz vor Fake-/Alt-Accounts & Raid-Schutz
+## Einstellungen
 
-Blockiert den Verify-Start schon **vor** dem CAPTCHA:
+Datei `configs/modules/welcome.yml`. Standardwerte = die Vorlage, die Grumpy beim ersten Start anlegt.
 
-```yaml
-verification:
-  protection:
-    minAccountAgeDays: 7           # 0 = deaktiviert
-    requireAvatar: false           # true = Accounts ohne eigenes Profilbild ablehnen
-    blockedUsernamePatterns: []    # Regex-Muster für gesperrte Namen
-    raid:
-      enabled: true
-      joinThreshold: 5             # ab X Joins ...
-      windowSeconds: 30            # ... innerhalb von Y Sekunden ...
-      lockdownSeconds: 600         # ... löst Z Sekunden Lockdown aus
-      onJoinDuringLockdown: nothing  # nothing | kick | ban
-```
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `join.enabled` | `true` | Begrüßung aktiv |
+| `join.mode` | `banner` | Begrüßungsart: `banner` (Bild) oder `embed` |
+| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | Begleittext über Embed/Banner, Platzhalter erlaubt |
+| `join.embed` | Titel „Welcome to %guild_name%!“ … | Embed: Titel, Beschreibung, Farbe, Bilder, Autor, Footer, Felder, Zeitstempel – siehe [Konfiguration](Configuration#embed-felder) |
+| `join.banner.backgroundColor` | `#1a1a2e` | Banner-Hintergrund |
+| `join.banner.accentColor` | `#ff6b35` | Banner-Akzent |
+| `join.banner.textColor` | `#ffffff` | Banner-Textfarbe |
+| `join.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL), direkter Link auf ein öffentliches Bild |
+| `join.banner.label` | `· WELCOME ·` | Banner-Überschrift |
+| `leave.enabled` | `true` | Abschied aktiv |
+| `leave.mode` | `banner` | Abschiedsart: `text`, `embed` oder `banner` |
+| `leave.messages` | drei Texte | Abschiedstexte – einer wird zufällig gewählt (im Modus `text` allein, sonst als Begleittext) |
+| `leave.embed` | Titel „Auf Wiedersehen 👋“ … | Embed (Modus `embed`) – siehe [Konfiguration](Configuration#embed-felder) |
+| `leave.banner.backgroundColor` | `#2a1a1a` | Banner-Hintergrund |
+| `leave.banner.accentColor` | `#ed4245` | Banner-Akzent |
+| `leave.banner.textColor` | `#ffffff` | Banner-Textfarbe |
+| `leave.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL) |
+| `leave.banner.label` | `· GOODBYE ·` | Banner-Überschrift |
+| `leave.banner.subText` | `Auf Wiedersehen!` | Banner-Untertitel |
+| `verification.enabled` | `true` | Verifizierung aktiv |
+| `verification.logChannelId` | `"0"` | Verifizierungs-Log – Kanal für alle Verifizierungs-Ereignisse (`0` = aus) |
+| `verification.captcha.type` | `image` | CAPTCHA-Art: `math` (Rechenaufgabe) oder `image` (verzerrtes Bild) |
+| `verification.captcha.timeoutSeconds` | `300` | Zeit zum Lösen (Sekunden), 30–3600 |
+| `verification.captcha.maxAttempts` | `3` | Versuche, 1–10 |
+| `verification.captcha.sessionCooldownSeconds` | `60` | Wartezeit nach Fehlschlag (Sekunden) |
+| `verification.protection.minAccountAgeDays` | `7` | Mindestalter des Kontos (Tage); `0` = aus |
+| `verification.protection.requireAvatar` | `false` | Profilbild verlangen |
+| `verification.protection.blockedUsernamePatterns` | `[]` | Gesperrte Namensmuster (reguläre Ausdrücke); ungültige Muster werden übersprungen |
+| `verification.protection.raid.enabled` | `true` | Raid-Schutz aktiv |
+| `verification.protection.raid.joinThreshold` | `5` | Beitritte bis Alarm |
+| `verification.protection.raid.windowSeconds` | `30` | Zeitfenster (Sekunden) |
+| `verification.protection.raid.lockdownSeconds` | `600` | Sperrdauer (Sekunden) |
+| `verification.protection.raid.onJoinDuringLockdown` | `nothing` | Beitritt während Sperre: `nothing`, `kick` oder `ban` |
+| `verification.panel.embed` | Titel „✅ Verifizierung“ … | Embed des Verifizierungs-Panels – siehe [Konfiguration](Configuration#embed-felder) |
+| `verification.panel.buttonLabel` | `Regeln akzeptieren & Verifizieren` | Button-Text |
+| `verification.panel.buttonStyle` | `Primary` | Button-Farbe: `Primary`, `Secondary`, `Success`, `Danger` |
+| `verification.panel.buttonEmoji` | `📜` | Button-Emoji |
+| `verification.failAction` | `kick` | Bei Fehlschlag (alle Versuche verbraucht): `kick`, `ban` oder `nothing` |
+| `boost.enabled` | `true` | Boost-Ankündigung aktiv (Kanal: `channels.welcome`) |
+| `boost.embed` | Titel „💜 Neuer Boost!“ … | Embed der Boost-Ankündigung – siehe [Konfiguration](Configuration#embed-felder) |
+| `stickyRoles.enabled` | `true` | Sticky Roles aktiv |
+| `stickyRoles.maxAgeDays` | `30` | Merken für (Tage) – so lange bleiben Rollen nach dem Verlassen gespeichert |
 
-Lockdown manuell beenden: `/welcome clear-lockdown`.
+### Platzhalter
 
----
+In Texten und Embeds ersetzt Grumpy: `%user%`, `%user_name%`, `%user_tag%` (Benutzername), `%user_mention%` (Erwähnung), `%user_id%`, `%user_avatar%`, `%user_created_date%`, `%member_joined_date%`, `%member_nickname%`, `%guild_name%`, `%guild_id%`, `%guild_icon%`, `%guild_members%`, `%guild_owner_id%`, `%guild_created_date%`, `%now_date%`, `%now_relative%`.
 
-## Boost-Ankündigungen
+Begrüßungen erwähnen nur Nutzer – `@everyone`, `@here` und Rollen werden nie ausgelöst, auch wenn sie im Text stehen.
 
-Startet ein Mitglied das Boosten des Servers, postet der Bot **einmalig** eine Danke-Nachricht im
-Welcome-Channel. Das ist etwas anderes als der reine Boost-**Zähler** im [Serverstats-Modul](GrumpyServerstats)
-(zeigt nur "aktuell X Boosts" als Channel-Name) — hier geht's um die konkrete Nachricht direkt beim Ereignis.
+### Ablauf der Verifizierung
 
-```yaml
-boost:
-  enabled: true
-  embed:
-    title: "💜 Neuer Boost!"
-    description: "%user_mention% hat **%guild_name%** geboostet! Danke für die Unterstützung!"
-    color: "#F47FFF"
-    thumbnail: "%user_avatar%"
-    timestamp: true
-```
+1. Beitritt: Raid-Zähler läuft mit. Im Lockdown greift ggf. `onJoinDuringLockdown`.
+2. Sticky Roles werden zurückgegeben (falls vorhanden). Wer dabei `roles.member` zurückbekommt, erhält kein `unverified`.
+3. Sonst vergibt Grumpy `roles.unverified` und postet die Begrüßung.
+4. Klick auf den Button: Während eines Lockdowns wird abgewiesen. Dann prüft Grumpy Kontoalter, Profilbild und Namensmuster – wer durchfällt, bekommt einen Hinweis, wird aber nicht bestraft.
+5. CAPTCHA per DM. Richtig → `unverified` weg, `member` dazu. Alle Versuche falsch → `failAction`.
 
-Postet nichts, wenn `channels.welcome` nicht gesetzt ist (kein Fehler, einfach still übersprungen).
+Jeder Schritt landet im Verifizierungs-Log, sofern gesetzt.
 
----
+### Sticky Roles
 
-## Sticky Roles — Rollen bei Rejoin automatisch zurückbekommen
+- Grumpy merkt sich die Rollen beim Verlassen und gibt sie bei Rückkehr innerhalb von `maxAgeDays` zurück.
+- Nie zurückgegeben werden: Rollen über Grumpy, von Integrationen verwaltete Rollen und Rollen mit gefährlichen Rechten (Administrator, Server/Rollen/Kanäle/Webhooks/Nachrichten verwalten, Bannen, Kicken, Moderieren, @everyone erwähnen).
+- [Rollen auf Zeit](GrumpyTempRoles), die in der Zwischenzeit abgelaufen sind, kommen nicht zurück.
+- Ein Bann löscht die gespeicherten Rollen – nach einer Entbannung startet das Mitglied von vorn.
 
-Verlässt jemand den Server und tritt später wieder bei, bekommt er seine vorherigen Rollen **automatisch
-zurück**, ohne dass ein Mod sie manuell neu vergeben muss.
+## Beispiele
 
-**Wird NICHT wiederhergestellt:**
-- `@everyone` (hat sowieso jeder)
-- **Managed Rollen** (von einer Integration/einem anderen Bot verwaltet, z.B. Twitch-Sub-Rolle) — die vergibt
-  die jeweilige Integration selbst neu
-- Inzwischen gelöschte Rollen
-- Rollen, die höher stehen als die höchste Rolle des Bots selbst (Discord verbietet das grundsätzlich) — nur
-  diese eine Rolle wird übersprungen, der Rest trotzdem wiederhergestellt
+### Szenario: Bild-Begrüßung einrichten
 
-**Zeitfenster:** Nur innerhalb von `maxAgeDays` (Standard 30 Tage) nach dem Verlassen. Danach gilt die
-Rollen-Historie als zu alt/nicht mehr passend.
+1. Dashboard → Module → Willkommen: `join.mode` auf `banner`, Farben und `join.banner.label` anpassen, Vorschau prüfen, speichern.
+2. `/welcome preview` zeigt dir das Ergebnis mit deinem Avatar.
 
-```yaml
-stickyRoles:
-  enabled: true
-  maxAgeDays: 30
-```
+### Szenario: Schutz gegen Bot-Wellen
 
----
+- `verification.protection.minAccountAgeDays: 14`, `requireAvatar: true`
+- `blockedUsernamePatterns: ["^free.?nitro", "discord.?gift"]`
+- Raid-Schutz: `joinThreshold: 8`, `windowSeconds: 20`, `onJoinDuringLockdown: kick`
+- Ist der Angriff vorbei: `/welcome clear-lockdown`.
 
-## /welcome — Admin-Commands (`Manage Guild`)
+### Szenario: Mitglied hängt in der Verifizierung
 
-| Command | Funktion |
-|---|---|
-| `/welcome preview` | Welcome-Embed/-Banner mit deinem eigenen Avatar |
-| `/welcome preview-leave` | Zufällige Leave-Nachricht |
-| `/welcome preview-verify` | Verify-Panel-Vorschau |
-| `/welcome preview-captcha` | Beispiel-Bild-CAPTCHA |
-| `/welcome setup-verify` | Postet das Verify-Panel neu und speichert die Nachrichten-ID |
-| `/welcome force-verify <user>` | Überspringt das CAPTCHA, verifiziert sofort |
-| `/welcome reset <user>` | Setzt aktive CAPTCHA-Session/Cooldown eines Users zurück |
-| `/welcome clear-lockdown` | Beendet eine aktive Raid-Lockdown manuell |
-| `/welcome set-channel feature:verify-log channel:<#channel>` | Setzt den Verify-Log-Channel |
-| `/welcome toggle feature:<join\|leave\|verification> enabled:<bool>` | Schaltet ein Feature an/aus |
-| `/welcome show` | Zeigt eine Zusammenfassung der aktuellen Einstellungen |
-| `/welcome reload` | Lädt `configs/modules/welcome.yml` neu |
+Hat jemand keine DMs erlaubt oder alle Versuche verbraucht: erst `/welcome reset user:@Name` (neuer Versuch ohne Wartezeit). Wenn es trotzdem nicht klappt: `/welcome force-verify user:@Name`.
 
-→ Siehe auch [[Preview-Commands]]
+### Szenario: Verifizierung vorübergehend abschalten
+
+`/welcome toggle feature:verification enabled:false` – neue Mitglieder bekommen dann kein `unverified` mehr. Zurück mit `enabled:true`.
+
+## Häufige Probleme
+
+**Neue Mitglieder bekommen keine `unverified`-Rolle** – Grumpys Rolle steht unter `unverified` oder ihm fehlt „Rollen verwalten“. Grumpy meldet das einmalig im Verifizierungs-Log.
+
+**CAPTCHA kommt nicht an** – Das Mitglied hat DMs von Servermitgliedern deaktiviert. Grumpy sagt das beim Klick auf den Button; Lösung: DMs erlauben oder `/welcome force-verify`.
+
+**Button meldet „Raid-Schutz-Modus“** – Ein Raid-Lockdown läuft. Warten (`lockdownSeconds`) oder `/welcome clear-lockdown`.
+
+**Banner zeigt Kästchen statt Zeichen** – Auf minimalen Hosts fehlen Schriftarten für Sonderzeichen. Nur einfache Zeichen in `label`/`subText` verwenden.
+
+**Hintergrundbild erscheint nicht** – `backgroundUrl` muss ein direkter Link auf ein öffentlich erreichbares Bild sein. Die Vorschau im Dashboard lädt nur öffentliche Adressen.
+
+**Kein Verify-Panel im Kanal** – `channels.verify` fehlt oder `verification.enabled` ist aus. Mit `/welcome setup-verify` neu posten.
+
+**Rückkehrer bekommt eine Rolle nicht zurück** – Die Rolle hat gefährliche Rechte, liegt über Grumpy oder die Frist `stickyRoles.maxAgeDays` ist abgelaufen.
+
+## Siehe auch
+
+- [Moderation](GrumpyMod) – AutoMod, Anti-Nuke
+- [Schutzfunktionen](Security)
+- [Konfiguration](Configuration) – `channels`, `roles`, Embed-Felder
+- [Einstellungs-Editor im Dashboard](Dashboard-Settings)

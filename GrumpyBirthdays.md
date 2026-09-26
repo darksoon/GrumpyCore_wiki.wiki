@@ -1,129 +1,91 @@
-# Birthdays — Geburtstags-Glückwünsche & Rolle
+# Geburtstage (`birthdays`)
 
-GrumpyBirthdays lässt jeden User sein Geburtsdatum hinterlegen. Am Tag selbst postet der Bot automatisch eine Glückwunsch-Nachricht und kann optional eine temporäre "Geburtstagskind"-Rolle vergeben.
+> 🇬🇧 [English version](GrumpyBirthdays-EN)
 
----
+Mitglieder tragen ihren Geburtstag ein. Am Tag selbst postet Grumpy einen Glückwunsch und vergibt auf Wunsch eine Geburtstagsrolle.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.birthdays` in `config.yml` |
+| Einstellungen | `configs/modules/birthdays.yml` (im Dashboard: Module → Geburtstage) |
+| Dashboard | ja – Mitglieder & Moderation → Geburtstage (Liste, Einträge entfernen) |
+| Kanäle/Rollen aus config.yml | keine – Kanal und Rolle stehen in der Modul-YAML |
 
-In `configs/config.yml`:
+## Wofür
 
-```yaml
-addons:
-  birthdays: true
-```
+- Jedes Mitglied speichert Tag und Monat (ohne Jahr) mit `/birthday set`.
+- Am Geburtstag postet Grumpy die Glückwunsch-Nachricht im eingestellten Kanal und gibt die Geburtstagsrolle.
+- Am Folgetag nimmt Grumpy die Rolle automatisch wieder weg.
+- Maßgeblich ist der Kalendertag in **UTC**. Grumpy prüft stündlich, ein Neustart um Mitternacht lässt also keinen Geburtstag ausfallen. Jeder Geburtstag wird pro Jahr nur einmal gefeiert.
+- Wer am **29.02.** Geburtstag hat, wird nur in Schaltjahren gefeiert.
 
-Beim ersten Start wird `configs/modules/birthdays.yml` erzeugt.
+## Einrichten
 
----
+### Im Dashboard
 
-## birthdays.yml
+1. Hauptserver wählen → **Module → Geburtstage**.
+2. **Kanal** für Glückwünsche wählen (leer = kein Post).
+3. Optional **Geburtstagsrolle** wählen (leer = keine Rolle).
+4. **Glückwunsch-Text** anpassen und speichern.
+
+Unter **Mitglieder & Moderation → Geburtstage** siehst du alle eingetragenen Geburtstage, sortiert nach dem nächsten („heute 🎂“, „morgen“, „in N Tagen“). Mit „Server verwalten“ kannst du dort Einträge löschen.
+
+### Per Befehl
+
+1. In `configs/modules/birthdays.yml` `channelId`, optional `roleId` und `message` eintragen.
+2. `/birthday reload` lädt die Datei ohne Neustart neu.
+3. Grumpys Rolle muss über der Geburtstagsrolle stehen, damit er sie vergeben kann.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/birthday set date` | Alle | Speichert deinen Geburtstag. Format `TT.MM`, z. B. `24.12` (auch `24-12` oder `24/12`). Überschreibt einen früheren Eintrag. |
+| `/birthday remove` | Alle | Löscht deinen eigenen Eintrag. |
+| `/birthday upcoming` | Alle | Geburtstage der nächsten 30 Tage (nur für dich sichtbar). |
+| `/birthday reload` | „Server verwalten“ | Lädt `birthdays.yml` neu. |
+
+## Einstellungen
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | **Geburtstage aktiv** – aus = keine Posts und keine Rolle. |
+| `channelId` | `""` | **Kanal** für die Glückwunsch-Nachricht. Leer = es wird nichts gepostet. |
+| `roleId` | `""` | **Geburtstagsrolle** – wird für den Geburtstag (UTC-Tag) vergeben und am Folgetag entfernt. Leer = keine Rolle. |
+| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Glückwunsch-Text**. `{{user}}` (mit doppelten geschweiften Klammern) wird durch eine Erwähnung ersetzt. |
+
+Gespeichert wird pro Mitglied und Server: Monat, Tag und das Jahr des letzten Glückwunschs.
+
+## Beispiele
+
+### Szenario: Glückwunsch mit Rolle
 
 ```yaml
 enabled: true
-
-channelId: ""      # Kanal für die Glückwunsch-Nachricht. "" = es wird nichts gepostet
-roleId: ""         # Rolle, die am Geburtstag vergeben wird. "" = keine Rollenvergabe
-
-message: "🎉 Happy Birthday {{user}}! 🎂"
-# Platzhalter: {{user}} wird durch eine Mention ersetzt
+channelId: "123456789012345678"   # #allgemein
+roleId: "234567890123456789"      # Rolle „Geburtstagskind 🎂“
+message: "🎉 Alles Gute zum Geburtstag, {{user}}! Heute gibt's Kuchen für alle. 🎂"
 ```
 
----
+Ein Mitglied gibt `/birthday set date:03.07` ein. Am 3. Juli (UTC) erscheint der Glückwunsch in `#allgemein`, das Mitglied hat einen Tag lang die Rolle „Geburtstagskind 🎂“.
 
-## Commands
+### Szenario: Nur Rolle, kein Post
 
-### `/birthday set <date>`
+`channelId` leer lassen, `roleId` setzen. Geburtstagskinder bekommen still die Rolle – praktisch, wenn die Rolle farbig in der Mitgliederliste hervorgehoben ist.
 
-Setzt (oder überschreibt) das eigene Geburtsdatum.
+## Häufige Probleme
 
-| Option | Beschreibung |
-|---|---|
-| `date` | Format `DD.MM`, z.B. `24.12` (auch `DD-MM` oder `DD/MM` werden akzeptiert) |
+**Kein Glückwunsch erschienen** – `channelId` ist leer oder Grumpy darf im Kanal nicht schreiben. Der Tag gilt trotzdem als erledigt; ein Nachholen im selben Jahr gibt es nicht.
 
-```
-/birthday set date:24.12
-```
+**Glückwunsch kommt „zu früh“ oder „zu spät“** – Grumpy rechnet in UTC. In Deutschland beginnt der Geburtstag für Grumpy um 01:00 bzw. 02:00 Uhr (Sommerzeit).
 
-Das Jahr wird **nicht** gespeichert — nur Tag und Monat.
+**Name erscheint nicht im Text** – Der Platzhalter lautet `{{user}}` mit doppelten Klammern. Ein Platzhalter für das Alter existiert nicht, weil kein Geburtsjahr gespeichert wird.
 
----
+**Rolle wird nicht vergeben** – Grumpys höchste Rolle muss über der Geburtstagsrolle stehen, und er braucht „Rollen verwalten“.
 
-### `/birthday remove`
+**„Ungültiges Datum“** – Nur `TT.MM` ist erlaubt, z. B. `05.11`. Ein Jahr darf nicht dabei sein.
 
-Entfernt den eigenen gespeicherten Geburtstag.
+## Siehe auch
 
-```
-/birthday remove
-```
-
-Schlägt fehl (mit Fehlermeldung), wenn kein Geburtstag gesetzt ist.
-
----
-
-### `/birthday upcoming`
-
-Zeigt alle Geburtstage der nächsten **30 Tage**, sortiert nach Nähe.
-
-```
-/birthday upcoming
-```
-
-Format je Zeile: `@User — TT.MM · in X Tag(en)` bzw. `🎉 heute!` am Tag selbst.
-
----
-
-### `/birthday reload`
-
-Lädt `birthdays.yml` neu, ohne den Bot neu zu starten.
-
-```
-/birthday reload
-```
-
-**Berechtigung:** `Server verwalten` (Manage Guild)
-
----
-
-## Ablauf: Congrats-Post & Rollenvergabe
-
-Ein stündlicher Runner (nicht täglich!) prüft, ob heute (UTC) jemand Geburtstag hat.
-
-> **Warum stündlich statt einmal täglich?** Ein Bot-Neustart genau um Mitternacht UTC würde bei einer täglichen Prüfung das Zeitfenster komplett verpassen. Die stündliche Prüfung korrigiert sich selbst schnell wieder.
-
-**Pro fälligem Geburtstag (heute, noch nicht dieses Jahr gratuliert):**
-1. Ist `channelId` gesetzt → Glückwunsch-Nachricht wird dort gepostet (`message` mit ersetztem `{{user}}`).
-2. Ist `roleId` gesetzt → die Rolle wird dem Mitglied zugewiesen.
-3. Der User wird als "dieses Jahr bereits gratuliert" markiert (`lastCongratsYear`) — **auch wenn Post oder Rollenvergabe fehlschlagen** (z.B. wegen fehlender Berechtigung). So wird nicht stündlich erneut gegen ein kaputtes Setup angerannt; die Rollen-Aufräum-Logik (siehe unten) korrigiert das am Folgetag ohnehin.
-
-**Rollen-Aufräumen (am Folgetag):**
-Wer die Geburtstagsrolle an einem vergangenen Tag dieses Jahres erhalten hat, aber **heute nicht mehr** Geburtstag hat, verliert die Rolle wieder — so bleibt sie nicht dauerhaft hängen.
-
-```
-Stündlicher Tick
-  ├─ Fällige Geburtstage heute (noch nicht gratuliert dieses Jahr)
-  │    ├─ Post in channelId (falls gesetzt)
-  │    ├─ Rolle roleId vergeben (falls gesetzt)
-  │    └─ als "gratuliert" markieren (best effort, auch bei Fehlern)
-  └─ Abgelaufene Rolleninhaber (gratuliert, aber heute nicht mehr Geburtstag)
-       └─ Rolle wieder entfernen
-```
-
----
-
-## Schaltjahr-Behandlung (29. Februar)
-
-Der 29. Februar ist als gültiges Datum erlaubt — der Bot merkt sich einfach `month: 2, day: 29`. Da die Fälligkeitsprüfung (`findDueToday`) auf dem **tatsächlichen aktuellen UTC-Datum** basiert, feuert dieser Geburtstag **nur in Schaltjahren**, wenn der 29. Februar real existiert. In Nicht-Schaltjahren gibt es keinen automatischen Ausweichtag (z.B. 1. März) — der Glückwunsch fällt in diesem Jahr einfach aus.
-
----
-
-## Berechtigungen
-
-| Command | Berechtigung |
-|---|---|
-| `/birthday set` | Jeder |
-| `/birthday remove` | Jeder (nur eigener Eintrag) |
-| `/birthday upcoming` | Jeder |
-| `/birthday reload` | Manage Guild |
-
-Für die automatische Rollenvergabe benötigt der Bot `Manage Roles`, und seine eigene Rolle muss in der Hierarchie **über** der Geburtstagsrolle stehen. Alle Commands sind nur auf Servern nutzbar (kein DM-Kontext).
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Rechtemodell](Permissions)

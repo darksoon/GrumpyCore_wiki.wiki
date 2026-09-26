@@ -1,196 +1,140 @@
-# Music — Internet-Radio im Voice-Channel
+# Radio (`music`)
 
-GrumpyMusic streamt Internet-Radio (SHOUTcast / Icecast) in einen Voice-Channel — entweder **interaktiv** (User startet aus seinem Voice-Channel) oder **passiv** (Bot lebt permanent in einem festen Channel und pausiert, wenn niemand zuhört).
+> 🇬🇧 [English version](GrumpyMusic-EN)
 
-> Beim Track-Wechsel zeigt der Bot „🎵 Station · Artist - Title" als **Voice-Channel-Status** unter dem Channel-Namen — sichtbar in der Voice-Liste.
+Grumpy spielt Internet-Radio (Icecast/SHOUTcast-Streams) in einem Sprachkanal – entweder auf Zuruf per `/radio start` oder als **Dauerradio**, das fest in einem Kanal bleibt. Der laufende Sender erscheint als Status des Sprachkanals.
 
----
+| | |
+|---|---|
+| Addon-Schalter | `addons.music` in `config.yml` |
+| Einstellungen | `configs/modules/music.yml` (im Dashboard: Module → Radio) |
+| Dashboard | ja – Mitglieder & Moderation → Radio (was läuft, Sender wechseln, Dauerradio) |
+| Kanäle/Rollen aus config.yml | `channels.radio` (Fallback für den Dauerradio-Kanal) |
 
-## Aktivierung
+## Wofür
 
-In `configs/config.yml`:
+- **Gemeinsam Musik hören** in einem Sprachkanal, ohne Musik-Bot mit Warteschlange.
+- **Hintergrundmusik** in einer Lounge, die von allein läuft.
+
+Es gibt zwei Betriebsarten:
+
+| Modus | Start | Verhalten bei leerem Kanal |
+|---|---|---|
+| **Gestartet per /radio** (interaktiv) | `/radio start` aus einem Sprachkanal | Grumpy verlässt den Kanal nach `autoLeaveSeconds`. |
+| **Dauerradio** (passiv) | `/radio passive enable` oder Dashboard | Grumpy bleibt im Kanal und pausiert (`passive.pauseWhenEmpty`), sobald jemand kommt, läuft es weiter. |
+
+Grumpy kann pro Server nur in **einem** Kanal gleichzeitig spielen.
+
+**Wiederverbindung:** Bricht der Stream ab oder verliert Grumpy die Sprachverbindung, startet er das Dauerradio selbst neu – mit wachsendem Abstand (5 s, 15 s, 1 min, 5 min, danach alle 10 min), bis es klappt. Nach einem Bot-Neustart läuft das Dauerradio automatisch wieder an.
+
+**Kanalstatus:** Grumpy setzt den Status des Sprachkanals auf den laufenden Sender. Dafür braucht er das Recht „Sprachkanalstatus festlegen“; fehlt es, spielt das Radio trotzdem.
+
+## Einrichten
+
+### Im Dashboard
+
+1. **Module → Radio**: Sender (Presets) pflegen, Standard-Lautstärke und Auto-Leave einstellen. Nur auf dem Hauptserver bearbeitbar.
+2. **Mitglieder & Moderation → Radio**: Sieh, was gerade läuft (Sender, Kanal, Hörer, Zustand), **Sender wechseln** oder das **Dauerradio** mit Sprachkanal und Sender **einrichten & starten** bzw. **abschalten**. Steuern darfst du dort mit „Server verwalten“.
+
+Ein interaktives Radio *starten* geht nur per `/radio start`, weil Grumpy dafür deinen aktuellen Sprachkanal braucht.
+
+### Per Befehl
+
+- Interaktiv: In einen Sprachkanal gehen und `/radio start station:technobase` ausführen.
+- Dauerradio: `/radio passive enable channel:#lounge station:technobase`. Die Einstellung wird in `music.yml` gespeichert und bleibt über Neustarts erhalten.
+
+> Grumpy braucht im Sprachkanal „Kanal ansehen“, „Verbinden“ und „Sprechen“. Stage-Kanäle werden nicht unterstützt.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/radio start station` | Alle (in einem Sprachkanal) | Startet den Sender in deinem Sprachkanal. Läuft Grumpy schon in einem anderen Kanal, darf nur „Server verwalten“ ihn herüberholen. |
+| `/radio stop` | Hörer im selben Kanal oder Server verwalten | Stoppt das Radio. Das **Dauerradio** darf nur „Server verwalten“ stoppen. |
+| `/radio info` | Alle | Zeigt den laufenden Sender. |
+| `/radio list` | Alle | Listet alle Sender mit ID und Beschreibung. |
+| `/radio reload` | Server verwalten | Liest `music.yml` neu ein. |
+| `/radio passive enable channel station` | Server verwalten | Richtet das Dauerradio in einem Sprachkanal ein, speichert es in `music.yml` und startet es. Eine laufende interaktive Session wird dabei beendet. |
+| `/radio passive disable` | Server verwalten | Schaltet das Dauerradio ab (auch in `music.yml`). |
+| `/radio passive status` | Server verwalten | Zeigt, ob das Dauerradio aktiv ist, Zustand (spielt, pausiert, puffert, wartet), Kanal, Sender und Pause-Verhalten. |
+
+Die Sender-ID wählst du per Autovervollständigung.
+
+## Einstellungen
+
+Datei: `configs/modules/music.yml`
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Radio aktiv. |
+| `autoLeaveSeconds` | `60` | Verlassen bei Leere nach (Sekunden), 10–3600. Nur für interaktives Radio; das Dauerradio pausiert stattdessen. |
+| `defaultVolume` | `80` | Standard-Lautstärke, 0–200 (100 = Original). |
+| `presets[].id` | – | Sender-ID für `/radio start`, max. 32 Zeichen, wird kleingeschrieben und muss eindeutig sein. |
+| `presets[].label` | – | Sendername (Anzeige). |
+| `presets[].url` | – | Stream-URL (Icecast/SHOUTcast, `http(s)://`). |
+| `presets[].description` | `""` | Kurzbeschreibung, max. 100 Zeichen. |
+| `presets[].color` | `#5865F2` | Farbe des Embeds, `#RRGGBB`. |
+| `passive.enabled` | `false` | Dauerradio aktiv. |
+| `passive.channelId` | `"0"` | Voice-Kanal für das Dauerradio. `0` = `channels.radio` aus `config.yml`. |
+| `passive.stationId` | `technobase` | Sender (Preset-ID) für das Dauerradio. |
+| `passive.pauseWhenEmpty` | `true` | Pausieren, wenn niemand zuhört. Aus = Stream läuft durch. |
+
+Es muss mindestens ein Sender eingetragen sein. Mitgeliefert werden sieben Sender:
+
+| ID | Sender | Stil |
+|---|---|---|
+| `technobase` | TechnoBase.FM | Hands Up & Dance |
+| `hardbase` | HardBase.FM | Hardstyle / Hardcore |
+| `housetime` | HouseTime.FM | House |
+| `trancebase` | TranceBase.FM | Trance |
+| `clubtime` | ClubTime.FM | Club & EDM |
+| `coretime` | CoreTime.FM | Hardcore & Frenchcore |
+| `replayfm` | ReplayFM | 90s/2000s |
+
+## Beispiele
+
+### Szenario: Eigenen Sender ergänzen
 
 ```yaml
-addons:
-  music: true
-
-channels:
-  radio: "VOICE_CHANNEL_ID"   # Optional — Fallback-Channel für Passive-Mode
-```
-
-Beim ersten Start wird `configs/modules/music.yml` aus dem Template erzeugt. Anschließend `/radio reload` oder Bot neu starten.
-
----
-
-## music.yml
-
-`configs/modules/music.yml`:
-
-```yaml
-enabled: true
-autoLeaveSeconds: 60         # Interactive: wie lange bleiben, wenn alle Listener weg sind
-defaultVolume: 80            # Lautstärke 0-200 (Discord-Skala; 100 = Originallautstärke)
-
 presets:
-  - id: technobase
-    label: TechnoBase.FM
-    url: https://listen.technobase.fm/tunein-mp3
-    description: Hands Up & Dance — der Klassiker
-    color: '#FF1F4A'
-  - id: hardbase
-    label: HardBase.FM
-    url: https://listen.hardbase.fm/tunein-mp3
-    description: Hardstyle / Hardcore — keine Schonkost
-    color: '#FF6F00'
-  - id: housetime
-    label: HouseTime.FM
-    url: https://listen.housetime.fm/tunein-mp3
-    description: House — entspannt bis treibend
-    color: '#1E88E5'
-  - id: trancebase
-    label: TranceBase.FM
-    url: https://listen.trancebase.fm/tunein-mp3
-    description: Trance — episch & uplifting
-    color: '#7B1FA2'
-  - id: clubtime
-    label: ClubTime.FM
-    url: https://listen.clubtime.fm/tunein-mp3
-    description: Club & EDM — Party-Sound
-    color: '#E91E63'
-  - id: coretime
-    label: CoreTime.FM
-    url: https://listen.coretime.fm/tunein-mp3
-    description: Hardcore & Frenchcore
-    color: '#B71C1C'
-  - id: replayfm
-    label: ReplayFM
-    url: https://listen.replay.fm/tunein-mp3
-    description: 90s/2000s Throwback Hits
-    color: '#00897B'
-
-passive:
-  enabled: false
-  channelId: "0"            # 0 = Fallback auf channels.radio aus config.yml
-  stationId: technobase
-  pauseWhenEmpty: true
+  - id: lofi
+    label: "Lo-Fi Radio"
+    url: "https://example.com/stream.mp3"
+    description: "Zum Lernen und Chillen"
+    color: "#8E7CC3"
 ```
 
-### Felder
+Danach `/radio reload` oder im Dashboard speichern – der Sender erscheint in `/radio list`.
 
-| Feld | Default | Bedeutung |
-|---|---|---|
-| `enabled` | `true` | Master-Toggle. Auch bei `addons.music: true` lässt sich das Modul hier ausschalten. |
-| `autoLeaveSeconds` | `60` | Interactive-Mode: Wie lange der Bot bleibt, wenn niemand mehr im Channel ist (0 = sofort gehen). |
-| `defaultVolume` | `80` | Lautstärke 0-200 (Discord-Skala; 100 = Originallautstärke). |
-| `presets` | 7 Default-Stationen | Liste der verfügbaren Radio-Stationen (siehe oben). Beliebig erweiterbar. |
-| `presets[].id` | — | Eindeutige ID für `/radio start` (lowercase, keine Leerzeichen). |
-| `presets[].url` | — | Direkte Stream-URL (Icecast/SHOUTcast — `.mp3`/`.aac`). |
-| `presets[].color` | — | Hex-Farbe `#RRGGBB` für die Embed-Farbe. |
-| `passive.enabled` | `false` | Passive-Mode aktivieren (Bot lebt permanent in einem Channel). |
-| `passive.channelId` | `"0"` | Voice-Channel für Passive-Mode. `0` → nutzt `channels.radio` aus `config.yml`. |
-| `passive.stationId` | `technobase` | Welche Preset-Station permanent gespielt wird. |
-| `passive.pauseWhenEmpty` | `true` | Pausiert den Stream, wenn niemand zuhört — entlastet CPU + Bandbreite. |
-
----
-
-## Modi
-
-### Interactive
-
-User joint einen Voice-Channel und ruft `/radio start <station>` auf — der Bot joint denselben Channel und spielt den Stream. Sobald der Channel **leer** ist, läuft `autoLeaveSeconds` ab und der Bot disconnected automatisch.
+### Szenario: Lounge mit Dauerradio
 
 ```
-1. User in #voice-3 → /radio start station: technobase
-2. Bot joint #voice-3, spielt TechnoBase.FM
-3. User leavt → 60s Timer startet
-4. Niemand kommt zurück → Bot disconnected, Status wird gecleart
+/radio passive enable channel:#🎵-lounge station:housetime
 ```
 
-### Passive
+Grumpy sitzt dauerhaft in der Lounge, pausiert bei Leere und spielt weiter, sobald jemand reinkommt.
 
-Der Bot lebt permanent im konfigurierten Channel und spielt **immer** den Passive-Stream. `pauseWhenEmpty: true` pausiert den Stream, wenn keiner zuhört, und resumed sobald jemand joint.
+### Szenario: Party-Abend
 
-Steuerung:
+Alle sind im Kanal „Party“: `/radio start station:clubtime`. Wenn alle gegangen sind, verlässt Grumpy den Kanal nach 60 Sekunden.
 
-```
-/radio passive enable channel: <voice-channel> station: technobase
-/radio passive disable
-/radio passive status
-```
+## Häufige Probleme
 
-`/radio passive enable` schreibt die Settings in `music.yml` und joint den Channel sofort.
+**„Du musst in einem Voice-Channel sein“** – `/radio start` erst ausführen, wenn du in einem Sprachkanal bist.
 
----
+**„Bot ist bereits aktiv in …“** – Grumpy spielt schon woanders. Geh in diesen Kanal, oder jemand mit „Server verwalten“ holt ihn herüber bzw. schaltet das Dauerradio ab.
 
-## Commands
+**Nur ein Admin kann das Dauerradio stoppen** – Absicht, damit einzelne Hörer es nicht abschalten.
 
-| Command | Berechtigung | Funktion |
-|---|---|---|
-| `/radio start <station>` | Alle (im Voice-Channel) | Startet einen Stream im aktuellen Voice-Channel |
-| `/radio stop` | Alle | Stoppt den Stream und cleart den Channel-Status |
-| `/radio info` | Alle | Aktueller Stream + Now-Playing |
-| `/radio list` | Alle | Liste aller verfügbaren Stationen |
-| `/radio reload` | Server verwalten | `music.yml` neu laden |
-| `/radio passive enable channel:<ch> station:<id>` | Server verwalten | Passive-Mode aktivieren |
-| `/radio passive disable` | Server verwalten | Passive-Mode deaktivieren, Bot disconnected |
-| `/radio passive status` | Server verwalten | Aktueller Passive-Status |
+**Kein Ton / Stream endet sofort** – Stream-URL prüfen (direkter Audio-Stream, keine Webseite). Grumpy braucht „Verbinden“ und „Sprechen“.
 
----
+**Kanalstatus zeigt nichts** – Grumpy fehlt „Sprachkanalstatus festlegen“. Das Radio läuft trotzdem.
 
-## Voice-Channel-Status (Now-Playing)
+**„Konnte music.yml nicht schreiben“** – Der Bot hat keine Schreibrechte auf `configs/modules/`.
 
-Bei jedem Track-Wechsel updated der Bot den **Voice-Channel-Status** auf:
+## Siehe auch
 
-```
-🎵 TechnoBase.FM · Cascada - Everytime We Touch
-```
-
-Der Status erscheint unter dem Channel-Namen in der Discord-Voice-Liste — keine zusätzliche Text-Message nötig. Bei `/radio stop` wird der Status gecleart.
-
-> **Permission:** Der Bot braucht `SET_VOICE_CHANNEL_STATUS` (1<<48) für den Channel oder den Server. Ohne diese Permission läuft das Radio normal weiter — nur der Now-Playing-Status fehlt.
-
-Die Track-Info kommt aus dem **Icecast-Inline-Metadata-Stream** (`icy-metaint`-Header). Der Bot liest die Metadata-Frames parallel zum Audio.
-
----
-
-## Robustheit
-
-GrumpyMusic ist auf instabile Streams ausgelegt:
-
-- **Pre-Buffer 1 MB** (≈ 60 s @ 128 kbps) absorbiert CDN-Jitter — Playback bleibt smooth, auch wenn der Stream kurz wackelt.
-- **Browser-User-Agent** beim HTTP-Fetch. Manche CDNs blocken ffmpeg's Default `Lavf/...` UA — der Bot stellt sich als normaler Player vor.
-- **Exponential-Backoff** bei Stream-Errors: 1s → 2s → 4s → 8s → 16s. Maximal 5 Versuche in einem 60s-Fenster, dann Stop mit Log-Eintrag.
-- **Per-Guild Start-Lock:** Klickt jemand `/radio start` mehrfach hintereinander, wird die Race-Condition gelockt — keine geleakten Voice-Connections.
-- **Color-coded Embeds:** Jede Station hat ihre eigene `color` — Embeds bei `/radio start`, `/radio info` etc. sind direkt visuell zuordenbar.
-
----
-
-## Permissions
-
-Der Bot braucht im Voice-Channel:
-
-| Permission | Pflicht? | Grund |
-|---|---|---|
-| `View Channel` | ✅ | Channel sichtbar |
-| `Connect` | ✅ | In den Channel joinen |
-| `Speak` | ✅ | Audio senden |
-| `Set Voice Channel Status` (1<<48) | optional | Now-Playing-Status — ohne läuft Audio normal weiter |
-
----
-
-## FAQ
-
-**Was passiert, wenn die Station-URL einen 403/404 wirft?**
-Der Bot loggt den Fehler, versucht 5x mit Exponential-Backoff und gibt dann auf. `/radio info` zeigt den letzten Fehler.
-
-**Kann ich eigene Stationen hinzufügen?**
-Ja — neuen Block in `presets:` einfügen, `/radio reload` ausführen. Wichtig: `id` muss eindeutig sein (lowercase, kein Leerzeichen).
-
-**Funktioniert das mit YouTube / Spotify?**
-Nein — GrumpyMusic ist explizit auf **Internet-Radio-Streams** (Icecast/SHOUTcast) ausgelegt. Kein Search, keine Queue, keine YouTube-Integration. Für solche Use-Cases ist SinusBot oder ein dedizierter Music-Bot besser.
-
-**Was passiert beim Bot-Restart im Passive-Mode?**
-Der Bot rejoined automatisch den konfigurierten Channel und startet den Stream neu — ohne weiteren Eingriff.
-
-**Wie ändere ich den Passive-Channel?**
-`/radio passive enable channel: <neuer-channel> station: <id>` — der Bot disconnected vom alten und joint den neuen.
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Sprachkanäle](GrumpyVoice)
+- [Konfiguration](Configuration)
+- [Befehlsübersicht](Command-Reference)

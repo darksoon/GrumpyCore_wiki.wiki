@@ -1,120 +1,96 @@
-# Suggestions — Vorschlags-System
+# Vorschläge (`suggestions`)
 
-GrumpySuggestions ermöglicht Mitgliedern, Feedback und Ideen einzureichen. Vorschläge werden als Embeds im konfigurierten Kanal gepostet — mit automatischen 👍/👎-Reaktionen. Staff kann den Status ändern und den Autor per DM benachrichtigen.
+> 🇬🇧 [English version](GrumpySuggestions-EN)
 
----
+Mitglieder reichen Vorschläge per Slash-Befehl ein, die Community stimmt mit Reaktionen ab, das Team setzt einen Status. Der Autor wird bei jeder Statusänderung per DM informiert.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.suggestions` in `config.yml` |
+| Einstellungen | `configs/modules/suggestions.yml` (im Dashboard: Module → Vorschläge) |
+| Dashboard | ja – Mitglieder & Moderation → Vorschläge (sichten, Status setzen) |
+| Kanäle/Rollen aus config.yml | `channels.suggestions` (Fallback, wenn `channelId` leer ist) |
 
-In `configs/config.yml`:
+## Wofür
 
-```yaml
-addons:
-  suggestions: true
+- Ein fester Kanal als „Vorschlagsbrett“: Jeder Vorschlag wird als Embed mit fortlaufender Nummer (`#12`) gepostet.
+- Unter jedem Vorschlag setzt Grumpy automatisch 👍 und 👎 (einstellbar) als Abstimmung.
+- Auf Wunsch entsteht zu jedem Vorschlag ein eigener Diskussions-Thread.
+- Das Team vergibt einen von fünf Status: **Offen** (`pending`), **Angenommen** (`approved`), **Abgelehnt** (`denied`), **In Arbeit** (`in-progress`), **Umgesetzt** (`implemented`). Das Embed wird aktualisiert, optional mit Notiz.
 
-channels:
-  suggestions: "CHANNEL_ID"   # Wo Vorschläge gepostet werden
-```
+## Einrichten
 
-Beim ersten Start wird `configs/modules/suggestions.yml` erzeugt.
+### Im Dashboard
 
----
+1. Wähle den Hauptserver und öffne **Module → Vorschläge**.
+2. Trage bei **Kanal** den Vorschlagskanal ein (oder lass das Feld leer und setze unter **Kanäle & Rollen** den Kanal `suggestions`).
+3. Lege bei **Team-Rollen** fest, wer außer „Server verwalten“ den Status ändern darf.
+4. Speichern – die Änderung wirkt sofort.
 
-## suggestions.yml
+Eingereichte Vorschläge verwaltest du unter **Mitglieder & Moderation → Vorschläge**: nach Status filtern, Status ändern, Notiz mitgeben. Der Autor wird genauso benachrichtigt wie beim Befehl.
 
-```yaml
-enabled: true
-channelId: ""               # Leer = Fallback auf channels.suggestions in config.yml
-cooldownMinutes: 60         # Minuten zwischen zwei Vorschlägen pro User (0 = kein Cooldown)
-minLength: 10               # Mindestlänge in Zeichen
-maxLength: 500              # Maximallänge in Zeichen
-voteUpEmoji: "👍"
-voteDownEmoji: "👎"
-dmOnStatusChange: true      # User per DM benachrichtigen wenn Status sich ändert
-staffRoles: []              # Rollen-IDs die /suggestion status nutzen dürfen
-                            # Leer = nur Manage Guild
-```
+### Per Befehl
 
-> **Kanal-Fallback:** Ist `channelId` leer, wird `channels.suggestions` aus `config.yml` verwendet.
+1. Kanal-ID in `configs/modules/suggestions.yml` → `channelId` eintragen oder zentral mit `/settings channel` den Kanal `suggestions` setzen.
+2. Bot neu starten oder warten, bis die YAML neu geladen wird (Dashboard-Speichern lädt sofort).
+3. Testen mit `/suggestion submit`.
 
----
+## Befehle
 
-## Commands
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/suggestion submit text` | Alle | Reicht einen Vorschlag ein. Länge zwischen `minLength` und `maxLength`, danach gilt der Cooldown. Antwort nur für dich sichtbar mit der Nummer. |
+| `/suggestion status id status [note]` | „Server verwalten“ oder eine der `staffRoles` | Setzt den Status (Offen, Angenommen, Abgelehnt, In Arbeit, Umgesetzt), aktualisiert das Embed und schickt dem Autor eine DM (wenn `dmOnStatusChange` an ist). Notiz max. 300 Zeichen. |
+| `/suggestion list [status]` | Alle | Zeigt die letzten 15 Vorschläge, optional nach Status gefiltert (nur für dich sichtbar). |
+| `/suggestion top [limit]` | Alle | Rangliste nach Stimmen (👍 minus 👎), live aus den Reaktionen gelesen. Betrachtet werden die 50 neuesten Vorschläge; `limit` 1–25, Standard 10. |
 
-### `/suggestion submit <text>`
+## Einstellungen
 
-Vorschlag einreichen.
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | **Vorschläge aktiv** – aus = alle Befehle antworten mit „deaktiviert“. |
+| `channelId` | `""` | **Kanal** für neue Vorschläge. Leer = `channels.suggestions` aus `config.yml`. |
+| `cooldownMinutes` | `60` | **Cooldown (Minuten)** zwischen zwei Vorschlägen desselben Mitglieds (0–1440, 0 = aus). |
+| `minLength` | `10` | **Mindestlänge (Zeichen)** eines Vorschlags. |
+| `maxLength` | `500` | **Höchstlänge (Zeichen)**. Wird zusätzlich als Eingabegrenze im Slash-Befehl registriert (max. 4000) – diese Grenze ändert sich erst nach einem Neustart. |
+| `voteUpEmoji` | `👍` | **Emoji für Zustimmung**. |
+| `voteDownEmoji` | `👎` | **Emoji für Ablehnung**. |
+| `dmOnStatusChange` | `true` | **Autor bei Statuswechsel per DM informieren**. |
+| `staffRoles` | `[]` | **Team-Rollen**, die den Status ändern dürfen. Leer = nur „Server verwalten“. |
+| `threadEnabled` | `true` | **Diskussions-Thread anlegen** zu jedem neuen Vorschlag. Schlägt das fehl, wird der Vorschlag trotzdem gepostet. |
+| `threadAutoArchiveMinutes` | `1440` | **Thread archivieren nach (Minuten)** – erlaubt: `60`, `1440`, `4320`, `10080`. |
 
-- **Berechtigung:** Jeder (mit Cooldown)
-- **Text:** 10–500 Zeichen (konfigurierbar)
-- **Cooldown:** Standard 60 Minuten
-- **Ergebnis:** Embed im Vorschlagskanal mit 👍/👎-Reaktionen + Vorschlags-ID (`#N`)
+Gespeichert wird pro Vorschlag in der Datenbank: Nummer, Autor, Text, Status, Kanal, Nachricht und Notiz.
 
----
+## Beispiele
 
-### `/suggestion status <id> <status> [note]`
+### Szenario: Vorschlagsbrett mit Team-Rolle
 
-Status eines Vorschlags ändern. Aktualisiert das Embed-Design.
+Du willst, dass die Rolle „Community-Team“ Vorschläge bearbeiten kann, ohne „Server verwalten“ zu haben.
 
-- **Berechtigung:** Manage Guild oder konfigurierte Staff-Rollen
-- **Args:**
-  - `id` — Vorschlags-Nummer (#N)
-  - `status` — Auswahl aus 5 Zuständen
-  - `note` — Admin-Notiz (optional, max 300 Zeichen)
+1. Dashboard → **Module → Vorschläge** → **Team-Rollen**: „Community-Team“ hinzufügen.
+2. Ein Mitglied schreibt `/suggestion submit text:Ein Minecraft-Eventkanal wäre cool`.
+3. Grumpy postet `#7` im Vorschlagskanal, setzt 👍/👎 und öffnet einen Thread.
+4. Das Team schreibt `/suggestion status id:7 status:In Arbeit note:Kommt nächste Woche` – das Embed zeigt den neuen Status, der Autor bekommt eine DM.
 
-| Status | Emoji | Farbe | Bedeutung |
-|---|---|---|---|
-| `pending` | ⏳ | Gelb | Noch offen |
-| `approved` | ✅ | Grün | Angenommen |
-| `denied` | ❌ | Rot | Abgelehnt |
-| `in-progress` | 🔄 | Blau | In Arbeit |
-| `implemented` | 💡 | Lila | Umgesetzt |
+### Szenario: Spam bremsen
 
-Wenn `dmOnStatusChange: true` ist, wird der Autor automatisch per DM informiert (inkl. Note falls angegeben).
+Setze `cooldownMinutes` auf `720` und `minLength` auf `30`. So kommen höchstens zwei Vorschläge pro Tag und Mitglied, und Ein-Wort-Vorschläge werden abgelehnt.
 
----
+## Häufige Probleme
 
-### `/suggestion list [status]`
+**„Kein Vorschlagskanal eingerichtet“** – Weder `channelId` noch `channels.suggestions` ist gesetzt. Einen der beiden Werte eintragen.
 
-Letzte 15 Vorschläge anzeigen, optional nach Status filtern.
+**Kein Thread erscheint** – Grumpy braucht im Vorschlagskanal das Recht „Öffentliche Threads erstellen“. Fehlt es, wird der Vorschlag ohne Thread gepostet.
 
-- **Berechtigung:** Jeder
+**Mitglied bekommt keine DM** – Das Mitglied hat DMs von Servermitgliedern deaktiviert. Der Status wird trotzdem gesetzt.
 
----
+**`/suggestion top` zeigt alte Vorschläge nicht** – Ausgewertet werden nur die 50 neuesten Vorschläge, weil die Stimmen live aus Discord gelesen werden.
 
-### `/suggestion top [limit]`
+**Team-Mitglied darf keinen Status setzen** – Die Rolle fehlt in `staffRoles`, oder das Mitglied hat nicht „Server verwalten“.
 
-Zeigt die meistgevoteten (aktuellen) Vorschläge, sortiert nach 👍-Reaktionen.
+## Siehe auch
 
-- **Berechtigung:** Jeder
-- **`limit`:** wie viele angezeigt werden (Standard 10, max. 25)
-
-```
-/suggestion top
-/suggestion top limit: 5
-```
-
----
-
-## Vorschlags-Embed
-
-```
-┌─────────────────────────────────────────┐
-│ ⏳ Vorschlag #42                        │
-│                                         │
-│ Neuer Kanal für Minecraft-Screenshots   │
-│                                         │
-│ Status: Ausstehend · Von @Jonas · #42   │
-└─────────────────────────────────────────┘
-👍  👎
-```
-
-Nach Status-Änderung durch Staff ändert sich Farbe und Emoji des Embeds. Eine Admin-Notiz erscheint als Extra-Feld.
-
----
-
-## Tipps
-
-- **Mehrere Admins entlasten:** `staffRoles` auf Support-Rollen setzen, damit nicht alle Admins brauchen.
-- **Ohne Cooldown:** `cooldownMinutes: 0` für Events / Feedbackphasen.
-- **Eigener Kanal:** Für Übersicht einen eigenen `#vorschläge`-Channel anlegen und in `channels.suggestions` eintragen.
+- [Umfragen](GrumpyPolls) – für schnelle Abstimmungen mit festen Antworten
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Konfiguration](Configuration)

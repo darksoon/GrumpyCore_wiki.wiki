@@ -1,135 +1,97 @@
-# Help — Help-Hub-Channel
+# Hilfe (`help`)
 
-Auto-deploytes Help-Embed mit Modul-Dropdown und Quick-Action-Buttons. User kriegen alle Commands auf einen Blick und können typische Aktionen (Ticket öffnen, Verifizieren) direkt vom Embed aus ansteuern.
+> 🇬🇧 [English version](GrumpyHelp-EN)
 
----
+Ein automatisch gepflegter **Help-Hub**: ein Embed im Hilfe-Kanal mit Modul-Dropdown und Schnellzugriff-Buttons. Jedes Mitglied bekommt die Befehle des gewählten Moduls als private Antwort – kein Spam im Kanal.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.help` in `config.yml` |
+| Einstellungen | `configs/modules/help.yml` (im Dashboard: Module → Hilfe) |
+| Dashboard | ja – nur die Einstellungen (Module → Hilfe) |
+| Kanäle/Rollen aus config.yml | `channels.help` (Hub-Kanal), `channels.support` und `channels.verify` (Ziele der Quick-Actions) |
 
-In `configs/config.yml`:
+## Wofür
+
+- Neue Mitglieder finden alle Funktionen an einer Stelle.
+- Das Dropdown zeigt nur **aktive** Module (abgeschaltete Addons sind ausgeblendet).
+- Team-Befehle erscheinen in der Modul-Hilfe nur für Mitglieder mit Moderationsrechten (Mitglieder moderieren, kicken, bannen, Nachrichten verwalten oder Server verwalten).
+- Bis zu fünf **Quick-Actions** unter dem Dropdown: Sprung in einen Kanal oder eingebaute Aktionen „Ticket öffnen“ / „Verifizieren“.
+
+## Einrichten
+
+### Im Dashboard
+
+1. **Kanäle & Rollen**: Kanal **Hilfe** (`channels.help`) setzen.
+2. **Module → Hilfe**: Embed-Text, Quick-Actions und eigene Modul-Beschreibungen anpassen, speichern.
+3. Der Hub erscheint beim nächsten Bot-Start automatisch – oder sofort mit `/help redeploy`.
+
+### Per Befehl
+
+1. `/settings channel key:help channel:#hilfe`
+2. `/help redeploy` – postet den Hub.
+3. Nach Änderungen an `help.yml`: `/help reload` – aktualisiert den bestehenden Hub **an Ort und Stelle** (postet keinen neuen).
+
+> Beim Start prüft Grumpy den gespeicherten Hub: Existiert die Nachricht noch, wird sie bearbeitet; fehlt sie, wird sie neu gepostet.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/help show` | Alle | Zeigt den Help-Hub privat (nur für dich sichtbar). |
+| `/help module name` | Alle | Befehlsliste eines Moduls (Autovervollständigung, nur aktive Module). Team-Befehle nur mit Moderationsrechten. |
+| `/help redeploy` | Server verwalten | Postet den Hub neu in `channels.help`. Die alte Nachricht wird erst gelöscht, wenn die neue steht. |
+| `/help reload` | Server verwalten | Lädt `help.yml` neu und aktualisiert den bestehenden Hub. |
+
+## Einstellungen
+
+Datei: `configs/modules/help.yml`
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Help-Hub aktiv |
+| `embed` | „📚 Befehlsübersicht“ | Embed: Titel, Beschreibung, Farbe, Bilder, Autor, Footer, Felder, Zeitstempel – siehe [Konfiguration](Configuration#embed-felder) |
+| `quickActions[].label` | – | Beschriftung des Buttons (max. 80 Zeichen) |
+| `quickActions[].emoji` | `""` | Emoji |
+| `quickActions[].style` | `Secondary` | Stil: `Primary` (blau), `Secondary` (grau), `Success` (grün), `Danger` (rot) |
+| `quickActions[].jumpToChannelId` | – | Springt zu Kanal (Kanal-ID) |
+| `quickActions[].action` | – | Aktion: `ticket` (verweist auf `channels.support`) oder `verify` (verweist auf `channels.verify`) |
+| `moduleDescriptions` | `{}` | Eigene Modul-Beschreibungen: Modul-Key → Text. Leer = Standardtext |
+
+Standard-Quick-Actions: „Ticket öffnen“ (🎫, `ticket`) und „Verifizieren“ (✅, `verify`). Pro Quick-Action entweder `jumpToChannelId` **oder** `action`. Maximal 5 Buttons.
+
+## Beispiele
+
+### Szenario: Regeln-Button ergänzen
 
 ```yaml
-addons:
-  help: true
-
-channels:
-  help: "HELP_CHANNEL_ID"   # Channel in dem das Help-Embed gepostet wird
-```
-
-Beim nächsten Start postet der Bot automatisch das Embed. Idempotent — beim erneuten Start nur, wenn das gespeicherte Embed gelöscht wurde.
-
----
-
-## help.yml
-
-`configs/modules/help.yml`:
-
-```yaml
-enabled: true
-embed:
-  author:
-    name: "%guild_name%"
-    iconUrl: "%guild_icon%"
-  title: 📚 Befehlsübersicht
-  description: |-
-    **Willkommen im Help-Hub!**
-
-    Hier findest du alle Funktionen des Bots auf einen Blick.
-
-    **🎯 So funktioniert es:**
-    1️⃣ Wähle ein Modul aus dem Dropdown
-    2️⃣ Du bekommst eine Liste aller verfügbaren Befehle
-    3️⃣ Klicke auf einen Quick-Action-Button für häufige Aktionen
-  color: "#5865F2"
-  thumbnail: "%guild_icon%"
-  footer:
-    text: "%guild_name% · Help-Hub"
-  timestamp: true
 quickActions:
   - label: Ticket öffnen
-    emoji: 🎫
+    emoji: "🎫"
     style: Primary
     action: ticket
-  - label: Verifizieren
-    emoji: ✅
-    style: Success
-    action: verify
-moduleDescriptions: {}
+  - label: Regeln
+    emoji: "📜"
+    style: Secondary
+    jumpToChannelId: "123456789012345678"
+moduleDescriptions:
+  leveling: "Sammle XP im Chat und im Voice – /rank zeigt deinen Stand."
 ```
 
-### Felder
+Danach `/help reload`.
 
-| Feld | Bedeutung |
-|---|---|
-| `enabled` | Master-Toggle. Auch bei `addons.help: true` lässt sich das Modul hier ausschalten. |
-| `embed` | Vollständiges Embed (Title, Description, Color, Author, Thumbnail, Footer, Fields, Timestamp). Placeholders: `%guild_name%`, `%guild_icon%`. |
-| `quickActions` | Liste von Buttons unter dem Embed. `action`: `ticket` (springt in den Support-Channel), `verify` (in den Verify-Channel) oder `link` (mit `url`-Feld). `style`: `Primary` / `Secondary` / `Success` / `Danger` / `Link`. |
-| `moduleDescriptions` | Optionale Per-Modul-Texte für das Dropdown. Key = Modul-Name, Value = Description. |
+## Häufige Probleme
 
----
+**Hub erscheint nicht** – `channels.help` ist leer oder kein Textkanal (Log: `channels.help not set`). Kanal setzen, dann `/help redeploy`.
 
-## Commands
+**Änderungen an `help.yml` sind nicht zu sehen** – `/help reload` bearbeitet nur einen bereits geposteten Hub. Gibt es noch keinen, zuerst `/help redeploy`.
 
-| Command | Berechtigung | Funktion |
-|---|---|---|
-| `/help show` | Alle | Inline-Help mit Modul-Dropdown (ephemeral) |
-| `/help module <name>` | Alle | Direkt die Commands eines Moduls zeigen |
-| `/help redeploy` | Server verwalten | Help-Embed neu posten (löscht das alte, postet ein neues) |
-| `/help reload` | Server verwalten | `help.yml` neu laden |
+**Quick-Action „Ticket öffnen“ meldet fehlenden Kanal** – `channels.support` ist nicht gesetzt. Für „Verifizieren“ entsprechend `channels.verify`.
 
----
+**Modul fehlt im Dropdown** – Das Addon ist in `config.yml` abgeschaltet.
 
-## Verhalten
+## Siehe auch
 
-### Auto-Deploy
-
-Beim Start prüft der Bot:
-
-- Liegt eine Message-ID in der DB (`HelpHubMessage`)?
-- Existiert die Message noch im konfigurierten `channels.help`?
-- Falls nein → neu posten, neue ID speichern.
-
-### Channel-Wechsel
-
-Wird `channels.help` auf einen anderen Channel geändert:
-
-- Beim nächsten Start löscht der Bot das alte Embed im alten Channel
-- Postet das neue Embed im neuen Channel
-- DB-Eintrag wird aktualisiert
-
-### Modul-Dropdown
-
-Das Dropdown unter dem Embed listet alle aktivierten Module aus `addons:`. Der Filter zeigt User-Commands für alle, Staff-only-Commands nur Usern mit der entsprechenden Discord-Permission (`ModerateMembers`, `KickMembers`, `BanMembers`, `Manage*`).
-
-### Unbekannter Modul-Key
-
-`/help module <name>` mit einem nicht existierenden oder deaktivierten Modul zeigt eine freundliche Fehler-Embed (statt einer leeren Liste).
-
-### Lange Command-Listen
-
-Lange Modul-Command-Listen werden **zeilenweise** abgeschnitten (kein Mid-Line-Cut) und mit `…und N weitere` ergänzt — das hält das Embed immer unter dem Discord-Limit ohne unleserliche Halb-Sätze.
-
-### Quick-Action-Buttons
-
-`action: ticket` → Link zu `channels.support`
-`action: verify` → Link zu `channels.verify`
-`action: link` → frei wählbare URL (z.B. zum Forum)
-
-Wenn der referenzierte Channel nicht konfiguriert ist, wird der Button automatisch ausgeblendet.
-
-### Stale-Button-Schutz
-
-Die Button- und Dropdown-IDs werden anhand der **Konfiguration** validiert (nicht über die `customId` der Discord-Komponente). Klickt jemand auf einen alten Button aus einem nicht mehr deployten Embed, kriegt er eine ephemeral „Diese Aktion ist nicht mehr verfügbar"-Antwort.
-
----
-
-## FAQ
-
-**Wie ändere ich die Buttons?**
-`configs/modules/help.yml > quickActions` editieren, dann `/help reload` und `/help redeploy`.
-
-**Können User das Embed im Channel benutzen, ohne dass es ihnen gehört?**
-Ja — alle Interaktionen (Dropdown, Button) sind ephemeral. Nur der klickende User sieht die Antwort.
-
-**Brauche ich für `/help` einen eigenen Channel?**
-Für `/help show` nicht — der Command funktioniert überall ephemeral. Der `channels.help`-Channel ist nur für das **Auto-deployte Hub-Embed**.
+- [Befehlsübersicht](Command-Reference)
+- [Tickets](GrumpyTickets) · [Willkommen & Verifizierung](GrumpyWelcome)
+- [Einstellungen (`/settings`)](GrumpySettings)

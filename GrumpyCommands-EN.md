@@ -1,177 +1,109 @@
-# Custom Commands (CustomCmd)
+# Custom commands (`customcmd`)
 
-Admins can define custom slash commands via `/cc add`. Users invoke them with `/cmd <name>` — autocomplete lists all available commands.
+> 🇩🇪 [Deutsche Version](GrumpyCommands)
 
----
+Server-defined commands without programming: a text reply, an embed or a role toggle. Admins create them with `/cc` or in the dashboard, members run them with `/cmd <name>`.
 
-## Activation
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  customcmd: true
-```
-
-**No YAML** — custom commands are stored in the database (`CustomCommand` table). `/cc add`/`edit`/`delete` are the only interface.
-
----
-
-## Three Command Types
-
-### `text`
-
-Plain-text response with placeholder support.
-
-```
-/cc add name: rules type: text response: "%user_mention%, please read the rules in #rules!"
-```
-
-| Placeholder | Replaced with |
+| | |
 |---|---|
-| `%user_mention%` | `<@USER_ID>` |
-| `%user_name%` | Display name of the user |
-| `%user_id%` | User ID |
-| `%guild_name%` | Server name |
+| Addon toggle | `addons.customcmd` in `config.yml` |
+| Settings | no YAML – everything lives in the database (per server) |
+| Dashboard | yes – Content & automations → Commands & triggers → tab "Custom commands" |
+| Channels/roles from config.yml | none |
 
-### `embed`
+## Purpose
 
-JSON-defined embed. Only `title`, `description`, and `color` are extracted from the JSON — all other fields are ignored (security constraint).
+- Answer frequent questions ("What's the server IP?") with one command.
+- Make rules or info available as a nice embed.
+- Let members toggle a harmless role on and off themselves (e.g. a notification role).
+
+All custom commands run through **one** slash command `/cmd` with autocomplete – Discord doesn't need to re-register anything, new commands are usable immediately.
+
+## Setup
+
+### In the dashboard
+
+**Content & automations → Commands & triggers → Custom commands → New command**: name, type (Text / Embed (JSON) / Role on/off), response or "role to toggle", description and optionally "only for these roles (empty = everyone)". The type cannot be changed after creation. The dashboard shows how often each command has been used.
+
+### With commands
 
 ```
-/cc add name: discord type: embed response: '{"title":"Discord","description":"We are here!","color":"#5865F2"}'
+/cc add name:ip type:text response:Our server IP: play.example.net description:Server address
 ```
-
-### `role-toggle`
-
-Toggles a role on the invoking user. `response` is the **role ID**.
-
-```
-/cc add name: notify type: role-toggle response: "1234567890123456" description: "Toggle notify pings"
-```
-
-User without the role → receives it. User with the role → loses it.
-
----
 
 ## Commands
 
-### For Users
+| Command | Who may use it | What happens |
+|---|---|---|
+| `/cmd name` | Everyone (or only the allowed role) | Runs a custom command. Autocomplete only shows commands you may use. |
+| `/cc add name type response [description] [allowed-role]` | Manage Server | Creates a command. `type`: `text`, `embed` (JSON) or `role-toggle`. |
+| `/cc edit name [response] [description] [allowed-role] [clear-permissions]` | Manage Server | Changes response, description or role restriction. `clear-permissions:true` removes the restriction (not together with `allowed-role`). |
+| `/cc delete name` | Manage Server | Deletes the command. |
+| `/cc list` | Everyone | Lists the commands. Role-restricted ones are only shown to those who may use them (admins see all). |
+| `/cc info name` | Everyone (same visibility rule) | Type, uses, creator, description. |
 
-| Command | Function |
-|---|---|
-| `/cmd <name>` | Execute a command. Autocomplete suggests names + descriptions — commands with `allowed-role` that the user doesn't have are **hidden** in autocomplete. |
-| `/cc list` | Show all custom commands (long lists are truncated line by line and appended with `…and N more`) |
-| `/cc info <name>` | Details (type, response, description, allowed role) |
+### Command types
 
-### For Admins (Manage Guild)
+| Type | `response` contains | Behaviour |
+|---|---|---|
+| `text` | Text (max. 2000 characters) | Replies with the text. Placeholders such as `%user_mention%`, `%guild_name%` are replaced; mentions ping nobody. |
+| `embed` | JSON with `title` and/or `description`, optional `color` (hex) | Replies with an embed. The format matches the JSON export of the [embed builder](GrumpyEmbed-EN). |
+| `role-toggle` | Role ID | Gives the caller the role or takes it away again (private reply). |
 
-| Command | Function |
-|---|---|
-| `/cc add <name> <type> <response> [description] [allowed-role]` | Create a new command |
-| `/cc edit <name> [response] [description] [allowed-role] [clear-permissions]` | Edit an existing command |
-| `/cc delete <name>` | Delete a command |
+**Names:** 1–32 characters, only `a–z`, `0–9`, `_` and `-` (lower-cased).
 
----
+## Settings
 
-## Name Validation
+No YAML. For each command Grumpy stores in the database: name, type, response, description, allowed roles, creator and use counter.
 
-- Allowed: lowercase `a-z`, digits `0-9`, `_`, `-`
-- Max **32 characters**
-- Unique per server (duplicate → P2002 error with a friendly message)
-- **Anti-spoofing sanitization:** `name` and `description` are automatically stripped of RTL-override and zero-width characters before being saved — prevents spoofing tricks (e.g. `admin` rendered backwards)
+### Safety rules for `role-toggle`
 
----
+Grumpy rejects a role if it …
 
-## Security
+- is managed by an integration (bot/booster role),
+- is as high as or higher than Grumpy's highest role,
+- has dangerous permissions: Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Ban/Kick/Moderate Members, Manage Messages or Mention @everyone,
+- is as high as or higher than your own highest role (unless you are the server owner).
 
-Role-toggle is a direct privilege escalation vector — the bot takes this seriously.
-
-### Blocked Role Permissions
-
-A role **cannot** be set up as a role-toggle if it has any of the following permissions:
-
-```
-Administrator
-ManageGuild
-ManageRoles
-ManageChannels
-ManageWebhooks
-BanMembers
-KickMembers
-ModerateMembers
-ManageMessages
-MentionEveryone
-```
-
-### Hierarchy Check
-
-When running `/cc add`, the target role must be **below** the highest role of the creator. Otherwise, non-owner admins could create commands that elevate users above themselves.
-
-### `role.managed` blocked
-
-Bot and integration roles (managed by Discord) cannot be toggled.
-
-### Defense in Depth
-
-The permission check runs **twice**:
-
-1. On `/cc add` — the command is rejected if the role is dangerous.
-2. On `/cmd <name>` — checked again on every invocation. If someone later grants the role manager permissions, the toggle still refuses.
-
-### Mention Safety
-
-All replies use `allowedMentions: { parse: [] }` — no `@everyone`/`@here` possible, even if an admin included them in the response.
-
-### Code Block Sanitization
-
-`/cc info` displays the response. Backticks inside it are neutralized with zero-width spaces, so code blocks cannot break out of the display format.
-
----
-
-## Per-Command Restriction
-
-Use `allowed-role` to restrict a command to users with a specific role:
-
-```
-/cc add name: vipchat type: text response: "Welcome to VIP!" allowed-role: @VIP
-```
-
-Invocation by a user without `@VIP` → ephemeral rejection.
-
-`/cc edit name: vipchat clear-permissions: true` removes the restriction.
-
-> ⚠️ Using `clear-permissions: true` together with `allowed-role` in a single `/cc edit` is rejected with a clear error message — the two options contradict each other, and the bot asks you to pick just one.
-
----
-
-## Rate Limits / Race Conditions
-
-- Duplicate name → friendly P2002 message
-- All write commands are transactional — no partially-created state
-
----
+The check runs on creation **and** on every execution.
 
 ## Examples
 
-### Server FAQ
+### Scenario: rules embed
 
 ```
-/cc add name: ip type: text response: "Server IP: play.example.com (1.21.x)"
-/cc add name: discord type: text response: "https://discord.gg/example"
-/cc add name: shop type: text response: "https://shop.example.com"
+/cc add name:rules type:embed response:{"title":"📜 Server rules","description":"1. Respect\n2. No spam","color":"#5865F2"}
 ```
 
-### Self-Assign Role
+Tip: design it with `/embed build`, **export JSON** and paste the result here.
+
+### Scenario: self-service notification role
 
 ```
-/cc add name: announcements type: role-toggle response: "ANNOUNCEMENT_ROLE_ID" description: "Pings for updates"
+/cc add name:news-ping type:role-toggle response:123456789012345678 description:News ping on/off
 ```
 
-User runs `/cmd announcements` → role is added/removed.
+Members type `/cmd name:news-ping` – once on, again off.
 
-### Embed with Color Code
+### Scenario: team-only command
 
 ```
-/cc add name: rules type: embed response: '{"title":"📜 Rules","description":"1. Be nice\n2. No spam\n3. See #rules for the rest","color":"#FFA500"}'
+/cc add name:mod-help type:text response:Guide: … allowed-role:@Team
 ```
+
+## Troubleshooting
+
+**"Command already exists"** – Names are unique per server. Use `/cc edit`.
+
+**Embed JSON rejected** – It must be a JSON object with `title` or `description` as text.
+
+**Role toggle says "role too high" / "dangerous"** – See the safety rules above. Drag Grumpy's role above the target role in the server settings.
+
+**Command missing from autocomplete** – It is restricted to a role you don't have.
+
+## See also
+
+- [Triggers](GrumpyTriggers-EN) – automatic replies without a command
+- [Embed builder](GrumpyEmbed-EN)
+- [Self-assignable roles](GrumpyReactionRoles-EN) – roles via button/menu
+- [Dashboard: content & automations](Dashboard-Content-EN)

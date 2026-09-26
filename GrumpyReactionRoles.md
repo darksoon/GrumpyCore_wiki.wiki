@@ -1,112 +1,120 @@
-# Reaction Roles — Self-Service Rollen-Panels
+# Selbst wählbare Rollen (`reactionroles`)
 
-GrumpyReactionRoles ermöglicht es Mitgliedern, sich Rollen selbst zu vergeben — per Button oder Dropdown-Menü, ohne einen Mod fragen zu müssen. Admins richten einmalig Panels ein, User klicken einfach.
+> 🇬🇧 [English version](GrumpyReactionRoles-EN)
 
----
+Mitglieder holen sich Rollen selbst – per Button oder Auswahlmenü in einem Panel, das Grumpy in einen Kanal postet. Typisch für Ping-Rollen, Spiele, Pronomen oder Farben.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  reactionroles: true
-```
-
-Beim ersten Start wird `configs/modules/reactionroles.yml` erzeugt.
-
----
-
-## reactionroles.yml
-
-```yaml
-enabled: true
-defaultColor: "#5865F2"    # Standard-Farbe für neue Panels
-```
-
----
-
-## Setup-Workflow
-
-Ein Panel besteht aus mehreren **Gruppen** — jede Gruppe ist eine Button-Zeile oder ein Dropdown. Jede Gruppe enthält **Rollen-Einträge**.
-
-```
-Panel
- └── Gruppe 1 (z.B. Buttons, max 1 Wahl → Farb-Rollen)
- │    ├── Blau-Rolle
- │    ├── Rot-Rolle
- │    └── Grün-Rolle
- └── Gruppe 2 (z.B. Dropdown, unbegrenzt → Ping-Rollen)
-      ├── @Events-Ping
-      └── @Updates-Ping
-```
-
-### Schritt 1 — Panel erstellen
-
-```
-/reactionrole panel create #kanal Wähle deine Rollen
-```
-
-### Schritt 2 — Gruppe hinzufügen
-
-```
-/reactionrole group add <panel-id> buttons label:"Farb-Rollen" max:1
-```
-
-- `style`: `buttons` (Buttons) oder `select` (Dropdown)
-- `max`: `0` = unbegrenzt · `1` = Exklusiv-Wahl (alte Rolle wird automatisch entfernt) · `2–25` = Multi-Select
-- `required-role`: User braucht diese Rolle um die Gruppe zu nutzen (optional)
-- `placeholder`: Dropdown-Platzhaltertext
-
-### Schritt 3 — Rollen hinzufügen
-
-```
-/reactionrole role add <panel-id> <group-id> @Blaue-Rolle label:"💙 Blau"
-/reactionrole role add <panel-id> <group-id> @Rote-Rolle label:"❤️ Rot" emoji:"❤️"
-```
-
-### Schritt 4 — Deployen
-
-```
-/reactionrole panel deploy <panel-id>
-```
-
-Das Panel wird in den konfigurierten Kanal gepostet. Wenn die Nachricht gelöscht wird, einfach erneut `/reactionrole panel deploy` ausführen — postet automatisch neu.
-
----
-
-## Commands-Übersicht
-
-| Command | Beschreibung | Berechtigung |
-|---|---|---|
-| `/reactionrole panel create` | Panel erstellen | Manage Roles |
-| `/reactionrole panel deploy` | Panel posten / aktualisieren | Manage Roles |
-| `/reactionrole panel delete` | Panel löschen | Manage Roles |
-| `/reactionrole panel list` | Alle Panels anzeigen | Manage Roles |
-| `/reactionrole panel info` | Panel-Details | Manage Roles |
-| `/reactionrole group add` | Gruppe hinzufügen | Manage Roles |
-| `/reactionrole group remove` | Gruppe entfernen | Manage Roles |
-| `/reactionrole role add` | Rolle zur Gruppe hinzufügen | Manage Roles |
-| `/reactionrole role remove` | Rolle entfernen | Manage Roles |
-
-> Alle Subcommands haben Autocomplete für Panel-ID und Gruppe-ID.
-
----
-
-## Limits
-
-| Was | Limit |
+| | |
 |---|---|
-| Gruppen pro Panel | 5 (Discord: max 5 Action Rows) |
-| Buttons pro Gruppe | 25 (5 Rows × 5 Buttons) |
-| Optionen pro Dropdown | 25 |
-| Panels pro Server | Unbegrenzt |
+| Addon-Schalter | `addons.reactionroles` in `config.yml` |
+| Einstellungen | `configs/modules/reactionroles.yml` (im Dashboard: Module → Selbst wählbare Rollen); Panels, Gruppen und Rollen liegen in der Datenbank |
+| Dashboard | ja – Inhalte & Automationen → Selbst wählbare Rollen |
+| Kanäle/Rollen aus config.yml | keine |
 
----
+## Wofür
 
-## Sicherheit
+Ein **Panel** ist eine Embed-Nachricht mit Titel, Beschreibung und Farbe. Darin liegen bis zu **5 Gruppen** (Discord erlaubt 5 Zeilen pro Nachricht). Jede Gruppe ist entweder:
 
-- **Rollen-Validierung:** Button-CustomIDs werden gegen die DB validiert — manipulierte Klicks mit fremden Rollen-IDs werden abgelehnt.
-- **Per-User-Lock:** Doppel-Klick-Schutz verhindert Race Conditions bei `maxSelections`.
-- **Hierarchie-Check:** Bot kann keine Rollen vergeben, die höher als seine eigene Höchst-Rolle sind.
-- **Guild-Ownership:** Alle Subcommands prüfen, dass das Panel zum eigenen Server gehört.
+- **Buttons** – ein Klick schaltet die Rolle an oder aus, oder
+- **Dropdown (Auswahlmenü)** – man wählt Rollen aus einer Liste; abgewählte Rollen werden entfernt.
+
+Pro Gruppe gehen bis zu **25 Rollen**. Zusätzlich kannst du pro Gruppe festlegen:
+
+- **Max. Auswahl** – `0` = unbegrenzt, `1` = exklusiv (bei Buttons tauscht Grumpy die alte Rolle automatisch gegen die neue), sonst die Höchstzahl.
+- **Pflicht-Rolle** – nur wer diese Rolle hat, darf in der Gruppe wählen (z. B. „Verifiziert“).
+- **Platzhalter** für das Dropdown.
+
+## Einrichten
+
+### Im Dashboard
+
+1. **Inhalte & Automationen → Selbst wählbare Rollen** öffnen. Zum Bearbeiten brauchst du „Rollen verwalten“, sonst kannst du nur ansehen.
+2. **Neues Panel** anlegen: Kanal, Titel, Beschreibung, Farbe.
+3. **Gruppe hinzufügen**: Darstellung (Buttons oder Auswahlmenü), Max. Auswahl, Pflicht-Rolle, Überschrift.
+4. **Rolle hinzufügen**: Rolle, Beschriftung, Emoji, Beschreibung (nur Auswahlmenü), Button-Farbe (Blau, Grau, Grün, Rot). Gruppen und Rollen lassen sich mit „Nach oben/Nach unten“ sortieren.
+5. **Posten** klicken. Nach Änderungen zeigt das Dashboard „Aktualisieren“ – dann wird die bestehende Nachricht angepasst.
+
+### Per Befehl
+
+1. `/reactionrole panel create channel:#rollen title:"Wähle deine Rollen"`
+2. `/reactionrole group add panel-id:… style:Buttons max:0`
+3. `/reactionrole role add panel-id:… group-id:… role:@Minecraft emoji:⛏️`
+4. `/reactionrole panel deploy panel-id:…`
+
+`panel-id` und `group-id` wählst du bequem über die Autovervollständigung aus.
+
+## Befehle
+
+Alle Befehle brauchen **Rollen verwalten**.
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/reactionrole panel create channel title [description] [color]` | Rollen verwalten | Legt ein neues Panel an (noch nicht gepostet). Farbe als `#RRGGBB`, sonst `defaultColor`. |
+| `/reactionrole panel edit panel-id [title] [description] [color]` | Rollen verwalten | Ändert Titel, Beschreibung oder Farbe. Danach neu posten. |
+| `/reactionrole panel delete panel-id` | Rollen verwalten | Löscht das Panel samt Discord-Nachricht. |
+| `/reactionrole panel deploy panel-id` | Rollen verwalten | Postet das Panel oder aktualisiert die bestehende Nachricht. |
+| `/reactionrole panel list` | Rollen verwalten | Alle Panels mit Kanal und Status (gepostet / nicht gepostet). |
+| `/reactionrole panel info panel-id` | Rollen verwalten | Details: Gruppen, Rollen, Max. Auswahl, Pflicht-Rolle. |
+| `/reactionrole group add panel-id style [label] [max] [required-role] [placeholder]` | Rollen verwalten | Fügt eine Gruppe hinzu. `style`: Buttons oder Dropdown. `max` 0–25. |
+| `/reactionrole group remove panel-id group-id` | Rollen verwalten | Entfernt die Gruppe mit allen Rollen. |
+| `/reactionrole role add panel-id group-id role [label] [emoji] [description] [style]` | Rollen verwalten | Fügt eine Rolle hinzu. `label` max. 80 Zeichen, `description` max. 100 (nur Dropdown), `style` = Button-Farbe. |
+| `/reactionrole role remove panel-id group-id role` | Rollen verwalten | Entfernt die Rolle aus der Gruppe. |
+
+Nach Änderungen an Gruppen oder Rollen erinnert Grumpy dich an `/reactionrole panel deploy`.
+
+## Einstellungen
+
+Datei: `configs/modules/reactionroles.yml`
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Reaction Roles aktiv. Aus = Buttons und Menüs antworten mit „deaktiviert“. |
+| `defaultColor` | `#5865F2` | Standardfarbe für neue Panels (`#RRGGBB`). |
+
+In der Datenbank gespeichert werden je **Panel**: Kanal, Titel, Beschreibung, Farbe, Nachrichten-ID; je **Gruppe**: Darstellung, Überschrift, Max. Auswahl, Pflicht-Rolle, Platzhalter, Reihenfolge; je **Rolle**: Rollen-ID, Beschriftung, Emoji, Beschreibung, Button-Farbe, Reihenfolge.
+
+### Schutz vor Rechteausweitung
+
+Beim Hinzufügen einer Rolle prüft Grumpy (im Befehl und im Dashboard gleich):
+
+- Du selbst brauchst „Rollen verwalten“, und die Rolle muss **unter deiner höchsten Rolle** liegen.
+- Die Rolle muss unter Grumpys höchster Rolle liegen.
+- Verwaltete Rollen (Bots, Integrationen, Booster) und `@everyone` sind nicht erlaubt.
+- Rollen mit Team-/Admin-Rechten (z. B. Administrator, Rollen verwalten, Bannen) darf nur ein **Administrator** in ein Panel aufnehmen.
+
+## Beispiele
+
+### Szenario: Benachrichtigungs-Rollen per Button
+
+Gruppe `style:Buttons max:0`, Rollen „Update-Ping“, „Event-Ping“, „Stream-Ping“. Jeder Klick schaltet die jeweilige Rolle um.
+
+### Szenario: Genau eine Farbe
+
+Gruppe `style:Buttons max:1` mit Farbrollen. Klickt jemand eine neue Farbe, nimmt Grumpy die alte automatisch weg.
+
+### Szenario: Spiele-Auswahl nur für Verifizierte
+
+Gruppe `style:Dropdown max:5 required-role:@Mitglied placeholder:"Deine Spiele…"`. Ohne die Rolle „Mitglied“ lehnt Grumpy die Auswahl ab.
+
+## Häufige Probleme
+
+**„Zu hoch in der Hierarchie“** – Die Rolle liegt über Grumpys höchster Rolle. In den Servereinstellungen Grumpys Rolle nach oben ziehen.
+
+**„Steht gleich hoch oder über deiner höchsten Rolle“** – Du kannst nur Rollen unterhalb deiner eigenen höchsten Rolle aufnehmen.
+
+**„Trägt Team-/Admin-Rechte“** – Solche Rollen darf nur ein Administrator in ein Panel aufnehmen.
+
+**Panel-Nachricht gelöscht** – Grumpy merkt das und vergisst die Nachricht. Mit `/reactionrole panel deploy` (oder „Posten“ im Dashboard) neu posten.
+
+**„Zu viele Action Rows“ / „Maximal 5 Gruppen“** – Discord erlaubt 5 Zeilen pro Nachricht. Gruppen reduzieren oder ein zweites Panel anlegen.
+
+**„Diese Gruppe existiert nicht mehr“** beim Klick – Das gepostete Panel ist veraltet. Neu posten.
+
+**„Ich habe keine SendMessages-Berechtigung“** – Grumpy braucht im Zielkanal „Nachrichten senden“ und „Kanal ansehen“.
+
+## Siehe auch
+
+- [Dashboard: Inhalte & Automationen](Dashboard-Content)
+- [Rechtemodell](Permissions)
+- [Rollen auf Zeit](GrumpyTempRoles)
+- [Level & XP](GrumpyLeveling)

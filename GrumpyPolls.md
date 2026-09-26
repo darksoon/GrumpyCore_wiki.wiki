@@ -1,106 +1,82 @@
-# Polls — Live-Abstimmungen
+# Umfragen (`polls`)
 
-GrumpyPolls erstellt interaktive Abstimmungen mit bis zu 10 Optionen. User stimmen per Button-Klick ab — die Stimmen werden live im Embed aktualisiert. Nach dem Beenden zeigt das Ergebnis Balkendiagramme mit Prozentwerten.
+> 🇬🇧 [English version](GrumpyPolls-EN)
 
----
+Umfragen mit 2 bis 10 Antworten, abgestimmt wird per Schaltfläche. Das Ergebnis aktualisiert sich live im Embed, am Ende gibt es ein Balkendiagramm.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.polls` in `config.yml` |
+| Einstellungen | `configs/modules/polls.yml` (im Dashboard: Module → Umfragen) |
+| Dashboard | ja – Inhalte & Automationen → Inhalte erstellen → Tab „Umfragen“ |
+| Kanäle/Rollen aus config.yml | keine |
 
-In `configs/config.yml`:
+## Wofür
 
-```yaml
-addons:
-  polls: true
+- Schnelle Abstimmungen im Kanal: Frage plus bis zu 10 Antworten.
+- Jede Antwort ist eine Schaltfläche. Ein Klick gibt deine Stimme ab, ein Klick auf eine andere Antwort ändert sie, ein erneuter Klick auf dieselbe Antwort zieht sie zurück. Pro Mitglied zählt eine Stimme.
+- Das Embed zeigt den Zwischenstand als Textbalken und aktualisiert sich bei jeder Stimme.
+- Beim Ende (automatisch nach Ablauf oder manuell) werden die Schaltflächen entfernt und ein Ergebnis-Diagramm angehängt.
+
+## Einrichten
+
+### Im Dashboard
+
+1. **Module → Umfragen** (nur im Hauptserver): **Maximale Dauer (Stunden)** festlegen.
+2. **Inhalte & Automationen → Inhalte erstellen → Umfragen**: Kanal, **Frage**, **Antworten (2–10)** und Dauer eintragen, erstellen.
+3. Laufende Umfragen erscheinen in der Liste mit Stimmenzahl und lassen sich dort mit **Beenden** abschließen.
+
+Umfragen erstellen und beenden braucht im Dashboard wie beim Befehl das Discord-Recht „Nachrichten verwalten“.
+
+### Per Befehl
+
+Keine Einrichtung nötig – `/poll create` funktioniert sofort, sobald das Addon aktiv ist.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/poll create question option1 option2 [option3 … option10] [channel] [duration]` | „Nachrichten verwalten“ (und Schreibrecht im Zielkanal) | Postet die Umfrage im aktuellen oder angegebenen Kanal. Frage max. 256, Antworten max. 80 Zeichen. `duration` in Stunden (0–168); 0 oder leer = die eingestellte Maximaldauer, ohne Maximum unbegrenzt. |
+| `/poll end message-id` | „Nachrichten verwalten“ | Beendet die Umfrage sofort (Nachrichten-ID der Umfrage-Nachricht) und zeigt das Ergebnis. |
+| Schaltflächen unter der Umfrage | Alle | Stimme abgeben, ändern oder zurückziehen. |
+
+## Einstellungen
+
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | **Umfragen aktiv**. |
+| `maxDurationHours` | `24` | **Maximale Dauer (Stunden)**, 0–168. Längere Angaben werden gekürzt, 0 bei der Erstellung bedeutet „Maximum“. Steht hier `0`, gibt es kein Limit und Umfragen ohne Dauer laufen, bis sie beendet werden. |
+| `allowMultiVote` | `false` | **Mehrfachauswahl erlauben**. Derzeit ohne Wirkung – jedes Mitglied hat genau eine Stimme. |
+
+Gespeichert werden pro Umfrage Kanal, Nachricht, Frage, Antworten, Ende und Status, pro Stimme die gewählte Antwort.
+
+## Beispiele
+
+### Szenario: Termin abstimmen
+
+```
+/poll create question:Wann soll das Community-Event stattfinden?
+             option1:Freitag 20 Uhr option2:Samstag 18 Uhr option3:Sonntag 15 Uhr
+             duration:48
 ```
 
-Beim ersten Start wird `configs/modules/polls.yml` erzeugt.
+Bei `maxDurationHours: 24` läuft die Umfrage trotzdem nur 24 Stunden. Willst du 48 Stunden, erhöhe vorher die maximale Dauer.
 
----
+### Szenario: Umfrage vorzeitig beenden
 
-## polls.yml
+Rechtsklick auf die Umfrage-Nachricht → **Nachrichten-ID kopieren** (Entwicklermodus nötig) → `/poll end message-id:<ID>`. Im Dashboard reicht **Beenden** in der Liste.
 
-```yaml
-enabled: true
-maxDurationHours: 24     # Max. Laufzeit in Stunden (0 = unbegrenzt)
-allowMultiVote: false    # false = ein Vote pro User (empfohlen)
-```
+## Häufige Probleme
 
----
+**„Zu wenige Antworten“** – Mindestens zwei nicht leere Antworten angeben.
 
-## Commands
+**Umfrage läuft kürzer als angegeben** – Die Dauer wird auf `maxDurationHours` begrenzt.
 
-### `/poll create <question> <option1> <option2> … [channel] [duration]`
+**Umfrage wurde während eines Neustarts fällig** – Kein Problem: Nach dem Start prüft Grumpy alle fälligen Umfragen und beendet sie nachträglich (Prüfung jede Minute).
 
-Neue Abstimmung starten.
+**`/poll end` findet die Umfrage nicht** – Du hast die ID einer anderen Nachricht kopiert, oder die Umfrage ist schon beendet.
 
-- **Berechtigung:** Manage Messages
-- **Args:**
-  - `question` — Frage (max 256 Zeichen)
-  - `option1` · `option2` — Pflichtfelder (mind. 2)
-  - `option3` … `option10` — Optional
-  - `channel` — Zielkanal (Standard: aktueller Kanal)
-  - `duration` — Laufzeit in Stunden (0 = unbegrenzt)
+## Siehe auch
 
-**Beispiele:**
-```
-/poll create question:"Lieblingsfarbe?" option1:"Blau" option2:"Rot" option3:"Grün"
-/poll create question:"Server-Event?" option1:"Minecraft-Tag" option2:"Among Us" duration:48
-```
-
----
-
-### `/poll end <message-id>`
-
-Abstimmung manuell beenden — zeigt das Endresultat mit Balkendiagramm.
-
-- **Berechtigung:** Manage Messages
-- **Args:** `message-id` — Discord-Message-ID der Poll-Nachricht
-
----
-
-## Abstimmungs-Embed
-
-**Während der Abstimmung:**
-```
-📊 Lieblingsfarbe?
-
-1️⃣ Blau
-2️⃣ Rot
-3️⃣ Grün
-
-[1️⃣] [2️⃣] [3️⃣]   [🔒 Abstimmung beenden]
-
-Abstimmen mit den Buttons · 12 Stimmen
-```
-
-**Nach dem Beenden:**
-```
-📊 Lieblingsfarbe?
-
-1️⃣ Blau
-   ███████░░░  70% (7)
-2️⃣ Rot
-   ██░░░░░░░░  20% (2)
-3️⃣ Grün
-   █░░░░░░░░░  10% (1)
-
-Abstimmung beendet · 10 Stimmen
-```
-
----
-
-## Voting-Verhalten
-
-- **Ein Vote pro User** — der Bot verhindert Mehrfach-Abstimmung
-- **Vote ändern** — einfach andere Option anklicken (alter Vote wird automatisch entfernt)
-- **Vote zurückziehen** — dieselbe Option nochmals klicken → Vote weg
-- **Live-Update** — Gesamtzahl im Footer wird nach jedem Klick aktualisiert
-- **Beenden-Button** (🔒) — nur für User mit `Manage Messages`-Berechtigung sichtbar/nutzbar
-
----
-
-## Tipps
-
-- **Event-Abstimmungen:** `duration: 0` für unbegrenzte Laufzeit bei längeren Events
-- **Schnell-Vote:** Kurze Polls ohne Laufzeit für spontane Entscheidungen in Meetings
-- **Ergebnis archivieren:** Nach dem Beenden bleibt das Embed mit Balkendiagramm dauerhaft sichtbar
+- [Vorschläge](GrumpySuggestions)
+- [Dashboard: Inhalte & Automationen](Dashboard-Content)

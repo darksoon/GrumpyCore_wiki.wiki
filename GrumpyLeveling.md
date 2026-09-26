@@ -1,211 +1,157 @@
-# Leveling — XP, Ränge & Leaderboard
+# Level & XP (`leveling`)
 
-GrumpyLeveling vergibt XP für Nachrichten und Voice-Aktivität, zeigt Rang-Karten an und kann beim Level-Up automatisch Rollen vergeben.
+> 🇬🇧 [English version](GrumpyLeveling-EN)
 
----
+Mitglieder sammeln XP für Nachrichten und Zeit im Sprachkanal, steigen im Level auf und bekommen automatisch Belohnungsrollen. Rang-Karte, Ranglisten (gesamt, Woche, Monat) und zeitlich begrenzte XP-Boosts sind eingebaut.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.leveling` in `config.yml` |
+| Einstellungen | `configs/modules/leveling.yml` (im Dashboard: Module → Level & XP) |
+| Dashboard | ja – Mitglieder & Moderation → Level & XP (Rangliste, XP anpassen, XP-Boost, Belohnungsrollen) |
+| Kanäle/Rollen aus config.yml | `channels.levelup` (Fallback für den Level-Up-Kanal) |
 
-In `configs/config.yml`:
+## Wofür
 
-```yaml
-addons:
-  leveling: true
+- **Aktivität belohnen:** Wer schreibt oder im Sprachkanal redet, steigt im Level auf.
+- **Rollen automatisch vergeben:** z. B. „Stammgast“ ab Level 10.
+- **Wettbewerb:** Wochen- und Monatsranglisten mit Saison-Abschluss.
+- **Aktionen:** „Doppel-XP-Wochenende“ per `/xp boost`.
 
-channels:
-  levelup: ""        # "" = gleicher Kanal, "dm" = DM, oder Channel-ID
-```
+XP werden nur auf dem Hauptserver (`guildId` aus `config.yml`) vergeben.
 
-Beim ersten Start wird `configs/modules/leveling.yml` erzeugt.
+### So werden XP berechnet
 
----
+- **Nachrichten:** Pro Nachricht eine Zufallsmenge zwischen `messageXp.min` und `messageXp.max` (Standard 15–25). Danach gilt ein Cooldown pro Person (Standard 60 Sekunden) – Spam bringt also nichts. Bots bekommen keine XP.
+- **Sprachkanal:** Jede Minute gibt es `voiceXp.xpPerMinute` XP (Standard 2). Voraussetzung: nicht vom Server stummgeschaltet/taub, nicht selbst taub gestellt, und – solange `voiceXp.soloAllowed` aus ist – mindestens zwei Nicht-Bots im Kanal (Anti-AFK).
+- **Level-Formel** (MEE6-kompatibel): Von Level *n* auf *n+1* brauchst du `5·n² + 50·n + 100` XP. Level 1 = 100 XP, Level 2 = 255 XP insgesamt, Level 5 = 1.075 XP insgesamt.
+- **Multiplikatoren** werden miteinander multipliziert: Kanal-Multiplikator × Rollen-Multiplikator × aktiver XP-Boost.
+  - **Kanal:** exakter Treffer auf den Kanal; `0` bedeutet „hier gibt es nie XP“, egal welcher Boost läuft.
+  - **Rolle:** Hat jemand mehrere Rollen mit Multiplikator, zählt nur der **höchste** (kein Aufaddieren).
+  - **Boost:** serverweiter Faktor aus `/xp boost`, bis er abläuft.
 
-## leveling.yml
+### Level-Up
 
-```yaml
-enabled: true
+Beim Aufstieg postet Grumpy den Text aus `levelUp.message` plus eine Level-Up-Karte (Bild). Wohin:
 
-messageXp:
-  enabled: true
-  min: 15                    # Min XP pro Nachricht
-  max: 25                    # Max XP pro Nachricht
-  cooldownSeconds: 60        # Cooldown zwischen XP-Awards pro User
-  ignoredChannels: []        # Channel-IDs ohne XP
+1. `levelUp.channel` aus `leveling.yml`, sonst
+2. `channels.levelup` aus `config.yml`, sonst
+3. im Kanal, in dem die Nachricht geschrieben wurde.
 
-voiceXp:
-  enabled: true
-  xpPerMinute: 2             # XP pro Minute im Voice-Channel
-  excludedChannels: []       # Ausgeschlossene Voice-Channels (z.B. AFK)
+Der Wert `dm` schickt die Meldung stattdessen per Direktnachricht.
 
-levelUp:
-  channel: ""                # "" = Kanal der Nachricht | "dm" | Channel-ID
-                             # Fallback: channels.levelup in config.yml
-  message: "🎉 {user} hat **Level {level}** erreicht!"
-  # Placeholders: {user}, {level}, {xp}
+## Einrichten
 
-roleRewards: []
-# Rollen-Belohnungen bei bestimmten Levels, z.B.:
-#   - level: 5
-#     roleId: "123456789"
-#   - level: 10
-#     roleId: "987654321"
+### Im Dashboard
 
-stackRoles: true             # true = alle Level-Rollen behalten
-                             # false = nur höchste aktuelle Level-Rolle
+1. **Module → Level & XP** öffnen (nur auf dem Hauptserver bearbeitbar, die Einstellungen gelten global).
+2. XP-Bereich, Cooldown, Voice-XP und Level-Up-Text einstellen. Die Rang-Karte siehst du dort direkt als Vorschau mit deiner Akzentfarbe.
+3. Unter **Mitglieder & Moderation → Level & XP** Belohnungsrollen pflegen, XP einzelner Mitglieder anpassen oder einen XP-Boost starten.
 
-accentColor: "#5865F2"       # Akzentfarbe für Rang-Karten und Level-Up-Karten
-```
+### Per Befehl
 
----
+1. `configs/modules/leveling.yml` bearbeiten (wird beim ersten Start mit Standardwerten angelegt).
+2. Bot neu starten oder die Einstellungen im Dashboard speichern – Änderungen im Dashboard wirken sofort.
+3. Mit `/rank` prüfen, ob XP ankommen.
 
-## XP-Formel
+> **Wichtig für Belohnungsrollen:** Grumpy braucht „Rollen verwalten“, und seine höchste Rolle muss **über** allen Belohnungsrollen liegen.
 
-GrumpyLeveling verwendet die **MEE6-kompatible Formel**:
+## Befehle
 
-```
-XP für Level n → n+1 = 5 × n² + 50 × n + 100
-```
-
-| Level | XP für diesen Level | Gesamt-XP |
+| Befehl | Wer darf | Was passiert |
 |---|---|---|
-| 0 → 1 | 100 XP | 100 XP |
-| 1 → 2 | 155 XP | 255 XP |
-| 5 → 6 | 475 XP | 1.700 XP |
-| 10 → 11 | 1.100 XP | 5.500 XP |
-| 20 → 21 | 3.100 XP | 27.200 XP |
+| `/rank [user]` | Alle | Zeigt die Rang-Karte (Bild) mit Level, XP-Balken und Platz – für dich oder ein anderes Mitglied. |
+| `/leaderboard [timeframe] [page]` | Alle | Rangliste mit Blätter-Buttons. `timeframe`: Gesamt, Diese Woche, Dieser Monat. |
+| `/xp give user amount` | Server verwalten | Gibt 1 bis 1.000.000 XP. Level und Belohnungsrollen werden angepasst. |
+| `/xp take user amount` | Server verwalten | Zieht XP ab. Fällt das Level, entfernt Grumpy Belohnungsrollen oberhalb des neuen Levels. |
+| `/xp set user amount` | Server verwalten | Setzt die Gesamt-XP auf einen festen Wert (0 bis 100.000.000). |
+| `/xp reset user` | Server verwalten | Setzt die XP eines Mitglieds auf 0. |
+| `/xp boost multiplier duration` | Server verwalten | Startet einen serverweiten XP-Boost, z. B. `multiplier:2 duration:2d`. Faktor 0,1–10. Die Meldung ist öffentlich sichtbar. |
+| `/xp boost-status` | Server verwalten | Zeigt den aktiven Boost und wann er endet. |
+| `/xp boost-stop` | Server verwalten | Beendet den Boost vorzeitig. |
+| `/xp season-reset timeframe` | Server verwalten | Postet die Top 10 der Woche bzw. des Monats als „Saison-Abschluss“ und setzt diese Rangliste zurück. Gesamt-XP bleiben unberührt. |
 
-Nur `totalXp` wird gespeichert — Level und Fortschritt werden immer daraus berechnet.
+Dauerangaben: `30m`, `2h`, `1d` usw.
 
----
+## Einstellungen
 
-## Voice-XP
+Datei: `configs/modules/leveling.yml`
 
-Alle **60 Sekunden** scannt der Bot alle Voice-Channels und vergibt `xpPerMinute` XP an berechtigte Mitglieder.
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Leveling aktiv. Aus = keine XP, `/xp` antwortet mit „deaktiviert“. |
+| `messageXp.enabled` | `true` | XP für Nachrichten vergeben. |
+| `messageXp.min` | `15` | XP pro Nachricht (min.). 1–1000, muss ≤ Maximum sein. |
+| `messageXp.max` | `25` | XP pro Nachricht (max.). 1–1000. |
+| `messageXp.cooldownSeconds` | `60` | Cooldown (Sekunden) zwischen zwei XP-Nachrichten pro Person. 0–3600. |
+| `messageXp.ignoredChannels` | `[]` | Kanäle ohne XP für Nachrichten. |
+| `voiceXp.enabled` | `true` | XP für Zeit im Sprachkanal. |
+| `voiceXp.xpPerMinute` | `2` | XP pro Minute. 0 schaltet Voice-XP praktisch ab. |
+| `voiceXp.excludedChannels` | `[]` | Ausgenommene Sprachkanäle (z. B. AFK-Kanal). |
+| `voiceXp.soloAllowed` | `false` | Auch allein im Kanal XP bekommen. Aus = mindestens zwei Nicht-Bots nötig. |
+| `levelUp.channel` | `""` | Kanal für Level-Ups. Leer = `channels.levelup` bzw. Kanal der Nachricht, `dm` = per Direktnachricht, sonst eine Kanal-ID. |
+| `levelUp.message` | `🎉 {user} hat **Level {level}** erreicht!` | Level-Up-Text, max. 500 Zeichen. Platzhalter: `{user}`, `{level}`, `{xp}`. |
+| `roleRewards[].level` | – | Level, ab dem die Belohnungsrolle vergeben wird. |
+| `roleRewards[].roleId` | – | Die Belohnungsrolle. |
+| `stackRoles` | `true` | Belohnungen behalten. Aus = nur die höchste verdiente Rolle bleibt, niedrigere werden entfernt. |
+| `roleMultipliers[].roleId` | – | Rolle mit XP-Multiplikator (z. B. Server-Booster). |
+| `roleMultipliers[].multiplier` | – | Faktor 0–10 (1 = normal, 2 = doppelt). Bei mehreren Rollen zählt der höchste. |
+| `channelMultipliers[].channelId` | – | Kanal mit eigenem Multiplikator. |
+| `channelMultipliers[].multiplier` | – | Faktor 0–10. `0` = in diesem Kanal nie XP. |
+| `accentColor` | `#5865F2` | Farbe der Rank-Karte (XP-Balken), Format `#RRGGBB`. |
 
-**Berechtigt:** User ist im Voice-Channel + mind. 1 weiterer nicht-Bot-User + nicht server-gemutet + nicht gedeafened.
+## Beispiele
 
----
-
-## Level-Up Karte
-
-Beim Level-Up postet der Bot automatisch eine **Canvas-Karte** (900×300 px):
-
-```
-╔══════════════════════════════════════════════════════╗
-║ ⬆ LEVEL UP!                                         ║
-║ [Avatar]  Username                                   ║
-║           Level 12                                   ║
-║           ████████░░  2450 / 3050 XP                ║
-╚══════════════════════════════════════════════════════╝
-```
-
-- Gleicher Stil wie die Rang-Karte (`/rank`)
-- Akzentfarbe aus `accentColor` in `leveling.yml`
-- Fallback auf Text-only wenn Avatar-Fetch fehlschlägt
-
-**Kanal-Priorität:** `levelUp.channel` in `leveling.yml` → `channels.levelup` in `config.yml` → gleicher Kanal wie Trigger-Nachricht
-
----
-
-## Commands
-
-### `/rank [@user]`
-
-Zeigt die Canvas-Rang-Karte (900×280 px) mit:
-- Rundes Avatar mit Akzent-Glow-Ring
-- Username, Level, Server-Rang (#N)
-- XP-Fortschrittsbalken
-
-```
-/rank
-/rank @Jonas
-```
-
----
-
-### `/leaderboard [timeframe] [page]`
-
-XP-Rangliste des Servers — 10 User pro Seite mit ◀▶-Navigation. Zeigt Level und Gesamt-XP.
-
-| Timeframe | Beschreibung |
-|---|---|
-| `all` *(Default)* | Gesamt-XP seit jeher |
-| `week` | Nur XP dieser Woche |
-| `month` | Nur XP dieses Monats |
-
-```
-/leaderboard
-/leaderboard timeframe: week
-/leaderboard timeframe: month page: 2
-```
-
----
-
-### `/xp give|take|set|reset @user [amount]`
-
-Admin-Verwaltung der XP. Löst Level-Up-Karte aus wenn nötig.
-
-| Subcommand | Beschreibung |
-|---|---|
-| `give @user 500` | 500 XP hinzufügen |
-| `take @user 200` | 200 XP abziehen (min. 0) |
-| `set @user 5000` | Total-XP auf 5000 setzen |
-| `reset @user` | Alles auf 0 zurücksetzen |
-
-**Berechtigung:** Manage Guild
-
----
-
-### `/xp boost` — Server-weiter temporärer XP-Multiplikator
-
-Startet einen zeitlich befristeten XP-Boost für den ganzen Server (z.B. für ein Event-Wochenende).
-
-```
-/xp boost multiplier: 2 duration: 2h
-```
-
-| Option | Beschreibung |
-|---|---|
-| `multiplier` | Faktor, z.B. `2` für doppelte XP (erlaubt 0.1–10) |
-| `duration` | Dauer, z.B. `2h`, `1d`, `30m` |
-
-Weitere Befehle:
-
-| Command | Funktion |
-|---|---|
-| `/xp boost-status` | Zeigt den aktuell aktiven Boost (Multiplikator, verbleibende Zeit) |
-| `/xp boost-stop` | Beendet einen aktiven Boost vorzeitig |
-
----
-
-### `/xp season-reset <timeframe>`
-
-Setzt die Wochen- oder Monats-Rangliste zurück (`week` oder `month`) — postet vorher automatisch eine
-Abschluss-Top-10 als Embed, damit die letzte Rangliste nicht einfach verschwindet.
-
-```
-/xp season-reset timeframe: week
-```
-
-**Berechtigung für alle `/xp`-Befehle:** Manage Guild
-
----
-
-## Rollen-Belohnungen
-
-In `leveling.yml` können Rollen bei bestimmten Levels automatisch vergeben werden:
+### Szenario: Belohnungsrollen für Stammgäste
 
 ```yaml
 roleRewards:
   - level: 5
-    roleId: "1234567890"    # Rolle "Aktiv"
-  - level: 10
-    roleId: "9876543210"    # Rolle "Veteran"
-  - level: 25
-    roleId: "1122334455"    # Rolle "Legend"
-
-stackRoles: true   # User behält alle Rollen (empfohlen)
-                   # false = bei Level 10 wird Rolle Level 5 entfernt
+    roleId: "111111111111111111"   # „Neuling+“
+  - level: 20
+    roleId: "222222222222222222"   # „Stammgast“
+stackRoles: false
 ```
 
-> Der Bot benötigt `Manage Roles` und seine Rolle muss in der Hierarchie **über** den Belohnungsrollen stehen.
+Mit `stackRoles: false` hat jemand auf Level 20 nur noch „Stammgast“, „Neuling+“ wird entfernt.
+
+### Szenario: Doppel-XP-Wochenende
+
+```
+/xp boost multiplier:2 duration:2d
+```
+
+Grumpy kündigt den Boost öffentlich an. Mit `/xp boost-status` siehst du die Restlaufzeit, mit `/xp boost-stop` beendest du ihn früher.
+
+### Szenario: Spam-Kanal ohne XP, Support-Kanal mit Bonus
+
+```yaml
+channelMultipliers:
+  - channelId: "333333333333333333"   # #memes
+    multiplier: 0
+  - channelId: "444444444444444444"   # #hilfe
+    multiplier: 1.5
+```
+
+### Szenario: Monatsrangliste abschließen
+
+Am Monatsende `/xp season-reset timeframe:Monat` ausführen: Grumpy postet die Top 10 mit Medaillen und startet die Monatswertung neu.
+
+## Häufige Probleme
+
+**Belohnungsrolle wird nicht vergeben** – Grumpy fehlt „Rollen verwalten“, oder die Rolle liegt über Grumpys höchster Rolle. Rolle in den Servereinstellungen unter Grumpys Rolle ziehen.
+
+**Im Dashboard lässt sich eine Belohnungsrolle nicht hinzufügen** – Neue Belohnungsrollen müssen unter deiner eigenen höchsten Rolle liegen. Rollen mit Team-Rechten (z. B. Administrator, Bannen, Rollen verwalten) dürfen nur Administratoren eintragen. Außerdem gelten Belohnungsrollen global und sind nur auf dem Hauptserver änderbar.
+
+**Keine Voice-XP** – Allein im Kanal gibt es nur mit `voiceXp.soloAllowed: true` XP. Selbst-taub oder server-stumm zählt nicht. Prüfe auch `voiceXp.excludedChannels` und Kanal-Multiplikatoren mit `0`.
+
+**Level-Up-Meldungen landen im falschen Kanal** – Reihenfolge beachten: `levelUp.channel` schlägt `channels.levelup`. Beide leer = Kanal der Nachricht.
+
+**`/xp boost` meldet ungültige Dauer** – Format wie `30m`, `2h`, `1d` verwenden.
+
+## Siehe auch
+
+- [Dashboard: Mitglieder & Moderation](Dashboard-Members)
+- [Selbst wählbare Rollen](GrumpyReactionRoles)
+- [Konfiguration](Configuration)
+- [Befehlsübersicht](Command-Reference)

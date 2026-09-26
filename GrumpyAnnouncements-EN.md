@@ -1,96 +1,90 @@
-# Announcements — Scheduled Announcements
+# Announcements (`announcements`)
 
-GrumpyAnnouncements schedules one-time or recurring messages that the bot automatically posts to a channel at a set time — optionally with a role ping.
+> 🇩🇪 [Deutsche Version](GrumpyAnnouncements)
 
----
+Schedule messages that Grumpy posts at a fixed time – once or recurring (daily, weekly, monthly), optionally with a role ping.
 
-## Activation
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  announcements: true   # Default: true
-```
-
-There is no dedicated `configs/modules/announcements.yml` — the module is purely database-backed. Announcements are only created/managed via the `/announce` command, not via a config file.
-
----
-
-## How It Works
-
-The bot checks **every minute** for due announcements:
-
-1. All announcements with `scheduledFor <= now` are atomically "claimed" (a database update that includes the state change in the same operation, so overlapping ticks can't send the same one twice).
-2. One-time announcements are then set to `inactive`.
-3. Recurring announcements immediately get their next due date.
-4. Only after that is the actual message sent to the target channel — if sending fails (e.g. channel deleted), the schedule still advances; there's no automatic retry loop for a permanently broken channel.
-
----
-
-## Recurrence
-
-| Value | Meaning |
+| | |
 |---|---|
-| `none` (default) | One-time — automatically inactive afterward |
-| `daily` | Daily, same time |
-| `weekly` | Weekly, same weekday/time |
-| `monthly` | Monthly, same day of the month |
+| Addon toggle | `addons.announcements` in `config.yml` |
+| Settings | no YAML, everything lives in the database |
+| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Inhalte erstellen (Create content) → tab “Ankündigungen” (area “Inhalte erstellen”) |
+| Channels/roles from config.yml | none |
 
-**Monthly edge case:** If the scheduled day doesn't exist in the target month (e.g. Jan 31 → February has no 31st), it's clamped to the last day of the target month (Feb 28/29) instead of rolling over into the following month.
+## Purpose
 
-> **No catch-up spam after downtime:** If the bot was offline longer than the recurrence interval (e.g. several days for a daily announcement), on the next start it does **not** replay every missed occurrence in rapid succession. Instead, the schedule jumps straight to the next **future** point in time — the announcement is sent at most once per tick, no matter how many intervals were missed during the downtime.
+- Recurring notices (“community evening every Friday”, “backup tonight”) without anyone having to remember them.
+- One-off announcements you prepare now and that go out automatically later.
 
----
+Grumpy checks every minute whether an announcement is due. Recurring announcements are then moved to their next date. If the bot was offline for a while it does **not** replay every missed repetition; it posts once and jumps to the next date in the future.
+
+## Setup
+
+### In the dashboard
+
+1. Open **Inhalte & Automationen → Inhalte erstellen** and pick the **Ankündigungen** tab.
+2. Choose channel, time, text, repetition and optionally a ping role.
+3. Save. Existing announcements can also be **edited** there (channel, text, time, repetition, ping role) or cancelled.
+
+The dashboard additionally checks:
+- Grumpy must be able to read and write in the channel, and **you** must be allowed to write there yourself.
+- A ping role that is not “mentionable” (or @everyone) can only be set if you yourself have “Mention @everyone, @here and All Roles” (or are Administrator/owner).
+
+### Via command
+
+```
+/announce create channel:#news in:2h message:"Server maintenance at 10 pm" recurring:Weekly ping-role:@Updates
+```
 
 ## Commands
 
-### `/announce create`
-
-Schedules a new announcement.
-
-| Option | Required | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `channel` | ✅ | Target text channel (text or announcement channel) |
-| `in` | ✅ | Time until first send, e.g. `30m`, `2h`, `1d`, `1h30m` |
-| `message` | ✅ | Announcement text (max 1800 characters) |
-| `recurring` | ❌ | `none` (default) \| `daily` \| `weekly` \| `monthly` |
-| `ping-role` | ❌ | Role to ping when it's sent |
+| `/announce create` | Manage Server | Schedules an announcement. Options: `channel` (text or announcement channel, required), `in` (first send from now, e.g. `30m`, `2h`, `1d`, required), `message` (max. 1800 characters, required), `recurring` (One-time only / Daily / Weekly / Monthly, default: one-time), `ping-role` (optional). |
+| `/announce list` | Manage Server | Lists all active announcements with ID, channel, next date, repetition and the start of the text (only visible to you). |
+| `/announce cancel` | Manage Server | Cancels the announcement with the given `id` (autocomplete suggests active announcements). |
 
-```
-/announce create channel:#announcements in:2h message:"Server maintenance tonight at 10 PM!"
-/announce create channel:#events in:1d message:"Weekly community night!" recurring:weekly ping-role:@Event-Ping
-```
+Durations: number + unit `s`, `m`, `h`, `d`, combinable (`1d12h`). A bare number counts as minutes.
 
-A maximum of **25 active announcements per server** at once.
+## Settings
 
----
+No YAML file. Per announcement Grumpy stores in the database:
 
-### `/announce list`
+| Field | Meaning |
+|---|---|
+| Channel | Target channel (text or announcement channel) |
+| Text | Message text, max. 1800 characters |
+| Ping role | optional; mentioned on its own line before the text |
+| Next date | Time of the next send, at most about 1 year in the future |
+| Repetition | none, daily, weekly or monthly |
+| Created by | who created the announcement |
 
-Lists all active (not yet fired, or ongoing recurring) announcements with ID, channel, next send time (relative), recurrence, and a text preview.
+Limits: at most **25 active announcements per server**.
 
-```
-/announce list
-```
+## Examples
 
----
+### Scenario: Weekly community evening
 
-### `/announce cancel`
+1. `/announce create channel:#announcements in:3d message:"Community evening in voice tonight at 8 pm!" recurring:Weekly ping-role:@Events`
+2. The first message goes out in three days, then every week at the same time.
+3. No longer needed? `/announce list` → note the ID → `/announce cancel id:<ID>`.
 
-Cancels a scheduled announcement. The `id` option offers autocomplete based on text/ID.
+### Scenario: One-off maintenance notice
 
-| Option | Required | Description |
-|---|---|---|
-| `id` | ✅ | Announcement ID (autocomplete available) |
+`/announce create channel:#status in:90m message:"Maintenance starts now, about 15 minutes."` – without `recurring` it is sent exactly once.
 
-```
-/announce cancel id:12
-```
+## Troubleshooting
 
----
+**“Invalid duration”** – The format is wrong (`2h30m` works, `2 hours` does not) or the time is more than one year ahead.
 
-## Permissions
+**Announcement was not posted** – The channel was deleted or Grumpy may not write there. The error is in the bot log (`[announcements]`). Recurring announcements still move on to their next date.
 
-- **Command usage:** `Manage Guild` — set as the Discord default permission, additionally re-checked at runtime (defense-in-depth, in case a server admin has loosened the default permission via Integrations).
-- **Bot permission:** The bot needs send permissions in the target channel, plus `@&Role` mention permissions when `ping-role` is used.
+**Limit reached** – There are already 25 active announcements. Cancel old ones with `/announce cancel`.
+
+**Command missing** – `addons.announcements` is off; restart the bot after switching it on.
+
+## See also
+
+- [Content & automations in the dashboard](Dashboard-Content-EN)
+- [News](GrumpyNews-EN) – formatted news posts via DM
+- [Events](GrumpyEvents-EN)

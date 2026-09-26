@@ -1,89 +1,88 @@
-# YouTube — Upload-Benachrichtigungen
+# YouTube (`youtube`)
 
-GrumpyYoutube beobachtet YouTube-Kanäle und postet automatisch eine Ankündigung, sobald ein neues Video hochgeladen wird. Kein API-Key nötig — der Bot liest den öffentlichen Atom-Feed jedes Kanals.
+> 🇬🇧 [English version](GrumpyYoutube-EN)
 
----
+Grumpy beobachtet YouTube-Kanäle und meldet neue Uploads automatisch in einem Discord-Kanal – optional mit Rollen-Ping. Kein API-Schlüssel nötig.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  youtube: true   # Standard: true (aktiv sobald der Bot startet)
-```
-
-Keine weiteren Pflichtfelder in `config.yml` — Ziel-Channel, Ping-Rolle und die beobachteten Kanäle werden komplett per Slash-Command in der Datenbank verwaltet.
-
-> **Kein API-Key erforderlich!** Anders als die meisten YouTube-Integrationen nutzt GrumpyYoutube keine YouTube-Data-API. Stattdessen wird pro beobachtetem Kanal `https://www.youtube.com/feeds/videos.xml?channel_id=...` abgerufen — ein öffentlicher Atom-Feed, den YouTube für jeden Kanal kostenlos und ohne Anmeldung bereitstellt. Das Modul funktioniert damit **sofort** nach Aktivierung, ohne Google-Cloud-Projekt, Quota oder Zugangsdaten.
-
----
-
-## Konfigurationsdatei
-
-Es gibt **keine** `configs/modules/youtube.yml`. Das Modul hat keine eigenen einstellbaren Werte (Poll-Intervall, Limits etc. sind fest im Code verdrahtet) — die gesamte Konfiguration passiert über `/youtube add`.
-
----
-
-## Commands
-
-Alle Unterbefehle benötigen die Berechtigung **Manage Guild** und sind nur auf Servern nutzbar (kein DM).
-
-### `/youtube add`
-
-Beobachtet einen neuen YouTube-Kanal.
-
-| Option | Pflicht | Beschreibung |
-|---|---|---|
-| `channel-id` | ✅ | YouTube-Kanal-ID (beginnt mit `UC`, 24 Zeichen gesamt) |
-| `channel` | ❌ | Text-/Ankündigungskanal für die Ankündigungen (Standard: aktueller Kanal) |
-| `ping-role` | ❌ | Rolle, die bei neuen Videos gepingt wird |
-| `label` | ❌ | Anzeigename für den Kanal, z. B. `"MainChannel"` |
-
-```
-/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx
-/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx channel:#videos ping-role:@YouTube-Fans label:MainChannel
-```
-
-> Die Kanal-ID ist **nicht** der `@handle`-Name aus der URL — sie muss mit `UC` beginnen. Man findet sie z. B. im Seitenquelltext des Kanals oder über diverse Online-Tools.
-
-**Limit:** maximal **10** beobachtete Kanäle pro Server.
-
----
-
-### `/youtube remove <id>`
-
-Entfernt eine Beobachtung anhand der ID aus `/youtube list`.
-
-```
-/youtube remove id:3
-```
-
----
-
-### `/youtube list`
-
-Listet alle beobachteten Kanäle des Servers mit ID, Ziel-Channel, Label/Kanal-ID und ggf. Ping-Rolle.
-
-```
-/youtube list
-```
-
----
-
-## Ablauf & Besonderheiten
-
-- **Poll-Intervall:** alle **10 Minuten** wird jeder aktive Watch geprüft.
-- **Kein Backlog beim ersten Abo:** Wird ein Kanal neu hinzugefügt, postet der Bot **nicht** die komplette Upload-Historie. Beim allerersten Poll-Durchlauf wird nur das aktuell neueste Video als Baseline (`lastVideoId`) gespeichert — erst ab dem nächsten wirklich neuen Video gibt es eine Ankündigung.
-- **Mehrere neue Videos pro Tick:** Sind seit dem letzten Check mehrere Videos hochgeladen worden, postet der Bot maximal **3** davon pro Durchlauf (älteste zuerst), um ein Zufluten des Kanals zu verhindern.
-- **Fehler-Backoff:** Schlägt der Feed-Abruf oder das Parsen fehl, wird ein Fehlerzähler (`consecutiveFailures`) hochgezählt. Nach **10 aufeinanderfolgenden Fehlversuchen** wird der Watch pausiert und erst nach **24 Stunden** automatisch wieder aktiv. Ein einzelner erfolgreicher Abruf (auch ohne neues Video) setzt den Zähler zurück auf 0.
-- **Ankündigung:** rotes Embed mit Videotitel, Link und Zeitstempel; optional Ping der hinterlegten Rolle.
-
----
-
-## Berechtigungen
-
-| Aktion | Berechtigung |
+| | |
 |---|---|
-| `/youtube add` / `remove` / `list` | Manage Guild |
-| Bot zum Posten der Ankündigung | `Send Messages` im Ziel-Channel |
+| Addon-Schalter | `addons.youtube` in `config.yml` |
+| Einstellungen | keine YAML, alles in der Datenbank |
+| Dashboard | ja – Inhalte & Automationen → Feeds → „YouTube“ (Bereich „Feeds“) |
+| Kanäle/Rollen aus config.yml | keine |
+
+## Wofür
+
+„Neues Video!“-Meldungen für eigene oder befreundete Kanäle. Grumpy nutzt den öffentlichen Video-Feed von YouTube (`feeds/videos.xml`), deshalb brauchst du keinen Google-API-Key.
+
+So arbeitet die Beobachtung:
+- Alle **10 Minuten** werden alle beobachteten Kanäle abgefragt.
+- Beim **ersten** Abruf merkt sich Grumpy nur die vorhandenen Videos und postet **nichts**. Erst danach hochgeladene Videos werden gemeldet.
+- Pro Durchlauf höchstens **3 neue Videos** je Kanal, älteste zuerst.
+- Das Embed zeigt den Videotitel mit Link, Veröffentlichungszeit und als Autor „YouTube“ bzw. deinen Anzeigenamen.
+- Wird das neueste Video gelöscht oder privat gestellt, postet Grumpy **keine** älteren Videos erneut.
+- **10 Fehlschläge am Stück** → Pause für **24 Stunden**, danach automatischer neuer Versuch.
+
+## Einrichten
+
+Du brauchst die **Kanal-ID** (beginnt mit `UC`, 24 Zeichen). Du findest sie auf YouTube unter Kanal → „Info“ → „Kanal teilen“ → „Kanal-ID kopieren“, oder in einer Adresse der Form `youtube.com/channel/UC…`. Handles wie `@name` funktionieren **nicht**.
+
+### Im Dashboard
+
+1. **Inhalte & Automationen → Feeds**, Abschnitt **YouTube**.
+2. „YouTube-Kanal-ID (UC…) oder Kanal-Link“ eintragen (ein Link `youtube.com/channel/UC…` wird akzeptiert), optional „Anzeigename“, Zielkanal und Ping-Rolle wählen.
+3. Bestehende Einträge kannst du dort ändern (Kanal, Ping-Rolle, Anzeigename) oder entfernen.
+
+Das Dashboard prüft Kanalrechte (Grumpy und du müssen dort schreiben dürfen) und ob du die Ping-Rolle selbst erwähnen dürftest.
+
+### Per Befehl
+
+```
+/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx channel:#videos ping-role:@YouTube label:Hauptkanal
+```
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/youtube add` | Server verwalten | Beobachtet einen Kanal. Optionen: `channel-id` (UC…, Pflicht; ein `youtube.com/channel/…`-Link geht auch), `channel` (Zielkanal, Standard: aktueller Kanal), `ping-role` (optional), `label` (Anzeigename, optional, max. 100 Zeichen). |
+| `/youtube remove` | Server verwalten | Beendet die Beobachtung mit der angegebenen `id` (siehe `/youtube list`). |
+| `/youtube list` | Server verwalten | Listet alle beobachteten Kanäle mit ID, Zielkanal, Anzeigename, Kanal-ID und Ping-Rolle. |
+
+## Einstellungen
+
+Keine YAML-Datei. Pro Beobachtung speichert Grumpy:
+
+| Feld | Bedeutung |
+|---|---|
+| YouTube-Kanal-ID | `UC…`, 24 Zeichen |
+| Anzeigename | optional, erscheint als Autor im Embed |
+| Zielkanal | wohin Upload-Meldungen gehen |
+| Ping-Rolle | optional |
+| Gesehene Videos | intern, verhindert Doppelposts |
+| Fehlschläge / pausiert seit | intern |
+
+Grenzen: höchstens **10 YouTube-Kanäle pro Server**.
+
+## Beispiele
+
+### Szenario: Eigener Kanal mit Ping
+
+1. Kanal-ID kopieren.
+2. `/youtube add channel-id:UC… channel:#neue-videos ping-role:@Abonnenten label:MTW`
+3. Beim nächsten Upload (Meldung spätestens ca. 10 Minuten nach Erscheinen im Feed) pingt Grumpy @Abonnenten.
+
+## Häufige Probleme
+
+**„Ungültige YouTube-Kanal-ID“** – Die ID muss mit `UC` beginnen und 24 Zeichen lang sein. `@handle`-Links oder Video-Links gehen nicht.
+
+**Nach dem Hinzufügen kommt nichts** – Normal: Der erste Abruf legt nur die Grundlinie fest.
+
+**Video kommt verspätet** – YouTube aktualisiert den öffentlichen Feed teils mit Verzögerung; dazu kommen bis zu 10 Minuten Abfrage-Intervall.
+
+**Limit erreicht** – 10 Kanäle pro Server.
+
+## Siehe auch
+
+- [RSS](GrumpyRss) · [Twitch](GrumpyTwitch)
+- [Inhalte & Automationen im Dashboard](Dashboard-Content)

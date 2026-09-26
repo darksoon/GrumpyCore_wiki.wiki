@@ -1,96 +1,90 @@
-# Announcements — Geplante Ankündigungen
+# Ankündigungen (`announcements`)
 
-GrumpyAnnouncements plant einmalige oder wiederkehrende Nachrichten, die der Bot zu einem festgelegten Zeitpunkt automatisch in einen Kanal postet — optional mit Rollen-Ping.
+> 🇬🇧 [English version](GrumpyAnnouncements-EN)
 
----
+Plane Nachrichten, die Grumpy zu einem festen Zeitpunkt postet – einmalig oder wiederkehrend (täglich, wöchentlich, monatlich), optional mit Rollen-Ping.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  announcements: true   # Standard: true
-```
-
-Es gibt keine eigene `configs/modules/announcements.yml` — das Modul ist rein datenbankbasiert. Announcements werden ausschließlich über den `/announce`-Command angelegt/verwaltet, nicht über eine Konfigurationsdatei.
-
----
-
-## Ablauf
-
-Der Bot prüft **jede Minute**, ob fällige Announcements existieren:
-
-1. Alle Announcements mit `scheduledFor <= jetzt` werden atomar „geclaimt" (Datenbank-Update inkl. Statuswechsel in derselben Operation, damit bei überlappenden Ticks nichts doppelt verschickt wird).
-2. Einmalige Announcements werden danach auf `inaktiv` gesetzt.
-3. Wiederkehrende Announcements bekommen sofort den nächsten Fälligkeitstermin.
-4. Erst danach wird die eigentliche Nachricht in den Zielkanal gesendet — schlägt der Versand fehl (z. B. Kanal gelöscht), bleibt der Zeitplan trotzdem fortgeschritten; es gibt keinen automatischen Retry-Loop für dauerhaft kaputte Kanäle.
-
----
-
-## Wiederholung (Recurring)
-
-| Wert | Bedeutung |
+| | |
 |---|---|
-| `none` (Standard) | Einmalig — danach automatisch inaktiv |
-| `daily` | Täglich, gleiche Uhrzeit |
-| `weekly` | Wöchentlich, gleicher Wochentag/Uhrzeit |
-| `monthly` | Monatlich, gleicher Tag im Monat |
+| Addon-Schalter | `addons.announcements` in `config.yml` |
+| Einstellungen | keine YAML, alles in der Datenbank |
+| Dashboard | ja – Inhalte & Automationen → Inhalte erstellen → Reiter „Ankündigungen“ (Bereich „Inhalte erstellen“) |
+| Kanäle/Rollen aus config.yml | keine |
 
-**Monatliche Sonderfälle:** Fällt der geplante Tag in einem Zielmonat nicht (z. B. 31. Januar → Februar hat keinen 31.), wird auf den letzten Tag des Zielmonats geklemmt (28./29. Februar), statt ins nächste Monat überzulaufen.
+## Wofür
 
-> **Kein Nachhol-Spam nach Downtime:** War der Bot länger offline als das Wiederholungs-Intervall (z. B. mehrere Tage bei einer täglichen Ankündigung), wird beim nächsten Start **nicht** jede verpasste Wiederholung im Sekundentakt nachgeholt. Stattdessen springt der Termin direkt auf den nächsten **zukünftigen** Zeitpunkt — die Ankündigung wird höchstens einmal pro Tick verschickt, egal wie viele Intervalle in der Downtime verpasst wurden.
+- Regelmäßige Hinweise („Jeden Freitag Community-Abend“, „Backup heute Nacht“), ohne dass jemand daran denken muss.
+- Einmalige Ankündigungen, die du jetzt vorbereitest und die später automatisch rausgehen.
 
----
+Grumpy prüft jede Minute, ob eine Ankündigung fällig ist. Wiederkehrende Ankündigungen werden danach auf den nächsten Termin weitergeschoben. War der Bot länger offline, holt er **nicht** jede verpasste Wiederholung nach, sondern postet einmal und springt zum nächsten Termin in der Zukunft.
 
-## Commands
+## Einrichten
 
-### `/announce create`
+### Im Dashboard
 
-Plant eine neue Ankündigung.
+1. Öffne **Inhalte & Automationen → Inhalte erstellen** und wähle den Reiter **Ankündigungen**.
+2. Wähle Kanal, Zeitpunkt, Text, Wiederholung und optional eine Ping-Rolle.
+3. Speichern. Bestehende Ankündigungen kannst du dort auch **bearbeiten** (Kanal, Text, Zeitpunkt, Wiederholung, Ping-Rolle) oder abbrechen.
 
-| Option | Pflicht | Beschreibung |
+Das Dashboard prüft zusätzlich:
+- Grumpy muss im Kanal lesen und schreiben dürfen, und **du** musst dort selbst schreiben dürfen.
+- Eine Ping-Rolle, die nicht „erwähnbar“ ist (oder @everyone), darfst du nur setzen, wenn du selbst „@everyone, @here und alle Rollen erwähnen“ hast (oder Administrator/Inhaber bist).
+
+### Per Befehl
+
+```
+/announce create channel:#news in:2h message:"Server-Wartung um 22 Uhr" recurring:Weekly ping-role:@Updates
+```
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
 |---|---|---|
-| `channel` | ✅ | Ziel-Textkanal (Text oder Announcement-Kanal) |
-| `in` | ✅ | Zeit bis zum ersten Versand, z. B. `30m`, `2h`, `1d`, `1h30m` |
-| `message` | ✅ | Ankündigungstext (max. 1800 Zeichen) |
-| `recurring` | ❌ | `none` (Standard) \| `daily` \| `weekly` \| `monthly` |
-| `ping-role` | ❌ | Rolle, die beim Versand gepingt wird |
+| `/announce create` | Server verwalten | Plant eine Ankündigung. Optionen: `channel` (Text- oder Ankündigungskanal, Pflicht), `in` (erste Sendung ab jetzt, z. B. `30m`, `2h`, `1d`, Pflicht), `message` (max. 1800 Zeichen, Pflicht), `recurring` (One-time only / Daily / Weekly / Monthly, Standard: einmalig), `ping-role` (optional). |
+| `/announce list` | Server verwalten | Zeigt alle aktiven Ankündigungen mit ID, Kanal, nächstem Termin, Wiederholung und Textanfang (nur für dich sichtbar). |
+| `/announce cancel` | Server verwalten | Bricht die Ankündigung mit der angegebenen `id` ab (Autovervollständigung schlägt aktive Ankündigungen vor). |
 
-```
-/announce create channel:#ankündigungen in:2h message:"Server-Wartung heute Abend um 22 Uhr!"
-/announce create channel:#events in:1d message:"Wöchentlicher Community-Abend!" recurring:weekly ping-role:@Event-Ping
-```
+Zeitangaben: Zahl + Einheit `s`, `m`, `h`, `d`, kombinierbar (`1d12h`). Eine reine Zahl zählt als Minuten.
 
-Maximal **25 aktive Announcements pro Server** gleichzeitig.
+## Einstellungen
 
----
+Keine YAML-Datei. Pro Ankündigung speichert Grumpy in der Datenbank:
 
-### `/announce list`
+| Feld | Bedeutung |
+|---|---|
+| Kanal | Zielkanal (Text- oder Ankündigungskanal) |
+| Text | Nachrichtentext, max. 1800 Zeichen |
+| Ping-Rolle | optional; wird in einer eigenen Zeile vor dem Text erwähnt |
+| Nächster Termin | Zeitpunkt der nächsten Sendung, höchstens ca. 1 Jahr in der Zukunft |
+| Wiederholung | keine, täglich, wöchentlich oder monatlich |
+| Erstellt von | wer die Ankündigung angelegt hat |
 
-Listet alle aktiven (noch nicht ausgeführten bzw. laufend wiederkehrenden) Announcements mit ID, Kanal, nächstem Versandzeitpunkt (relativ), Wiederholung und Text-Vorschau.
+Grenzen: höchstens **25 aktive Ankündigungen pro Server**.
 
-```
-/announce list
-```
+## Beispiele
 
----
+### Szenario: Wöchentlicher Community-Abend
 
-### `/announce cancel`
+1. `/announce create channel:#ankündigungen in:3d message:"Heute 20 Uhr Community-Abend im Voice!" recurring:Weekly ping-role:@Events`
+2. Die erste Nachricht kommt in drei Tagen, danach jede Woche zur gleichen Uhrzeit.
+3. Kein Bedarf mehr? `/announce list` → ID ablesen → `/announce cancel id:<ID>`.
 
-Storniert eine geplante Ankündigung. Die `id`-Option bietet Autocomplete basierend auf Text/ID.
+### Szenario: Einmalige Wartungsmeldung
 
-| Option | Pflicht | Beschreibung |
-|---|---|---|
-| `id` | ✅ | ID der Ankündigung (Autocomplete verfügbar) |
+`/announce create channel:#status in:90m message:"Wartung startet jetzt, ca. 15 Minuten."` – ohne `recurring` wird sie genau einmal gesendet.
 
-```
-/announce cancel id:12
-```
+## Häufige Probleme
 
----
+**„Ungültige Dauer“** – Das Format stimmt nicht (`2h30m` geht, `2 Stunden` nicht) oder der Zeitpunkt liegt mehr als ein Jahr in der Zukunft.
 
-## Berechtigungen
+**Ankündigung wurde nicht gepostet** – Der Kanal wurde gelöscht oder Grumpy darf dort nicht schreiben. Der Fehler steht im Bot-Log (`[announcements]`). Wiederkehrende Ankündigungen laufen trotzdem weiter zum nächsten Termin.
 
-- **Command-Nutzung:** `Server verwalten` (Manage Guild) — als Discord-Default-Berechtigung gesetzt, zusätzlich zur Laufzeit erneut geprüft (Defense-in-Depth, falls ein Server-Admin die Default-Berechtigung über Integrationen gelockert hat).
-- **Bot-Berechtigung:** Der Bot benötigt Sende-Rechte im Zielkanal sowie `@&Rolle`-Erwähnungen, wenn `ping-role` genutzt wird.
+**Limit erreicht** – Es gibt schon 25 aktive Ankündigungen. Brich alte mit `/announce cancel` ab.
+
+**Befehl fehlt** – `addons.announcements` ist aus; nach dem Einschalten Bot neu starten.
+
+## Siehe auch
+
+- [Inhalte & Automationen im Dashboard](Dashboard-Content)
+- [News](GrumpyNews) – formatierte News-Posts per DM
+- [Events](GrumpyEvents)

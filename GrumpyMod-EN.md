@@ -1,278 +1,229 @@
-# Moderation
+# Moderation (`mod`)
 
-Handles auto-mod, anti-nuke, manual moderation, reports, message log — and the **server audit logger**.
+> 🇩🇪 [Deutsche Version](GrumpyMod)
 
----
+Warnings with case IDs, kick, ban, tempban, timeout, automatic escalation, AutoMod, anti-nuke, member reports via `/report` and a complete mod log – all in one module.
 
-## Auto-Mod
+| | |
+|---|---|
+| Addon toggle | `addons.mod` in `config.yml` |
+| Settings | `configs/modules/mod.yml` (dashboard: Modules → Moderation) |
+| Dashboard | yes – settings under **Modules → Moderation**, cases and mod actions under **Manage → Case history** |
+| Channels/roles from config.yml | `channels.mod-log` (mod log, server audit, message log), `channels.staff` (reports), `channels.alert` + `roles.alert-ping` (anti-nuke), `roles.support` (report buttons) |
 
-Every message is checked against the configured filters — in this **fixed order** (not configurable), the
-**first match** applies its action: `warn` · `delete` · `timeout` · `nothing`.
+## Purpose
 
-| Order | Check | What it does | Default action |
-|---|---|---|---|
-| 1 | **antiPhishing** | Fake Nitro/Steam links + external threat feed (see below) | `timeout` 60 min + delete |
-| 2 | **antiAd** | Blocks Discord invites; optionally all URLs (with allow-list) | `warn` + delete |
-| 3 | **antiFlood** | Too many user/role mentions in a single message | `warn` + delete |
-| 4 | **antiCaps** | More than N% uppercase (above a minimum length) | `delete` |
-| 5 | **wordFilter** | Configured words (exact / substring match) | off (empty) |
-| 6 | **antiRepeat** | Same message sent N times in a row | `warn` + delete |
-| 7 | **antiSpam** | N+ messages within Y seconds | `warn` + delete |
+- **Manual moderation:** `/mod warn`, `/mod kick`, `/mod ban`, `/mod tempban`, `/mod mute` etc. Every action gets a case ID (`P-123`) and lands in the mod log.
+- **Escalation:** from a certain number of active warnings, a timeout, kick or ban follows automatically.
+- **AutoMod:** spam, mention floods, advertising/invites, phishing links (incl. URLhaus), caps, repeated messages and a word filter.
+- **Anti-nuke:** detects mass deletion of channels/roles and mass bans, alerts the team and strips the offender's roles.
+- **Reports:** members report via `/report`, the team reacts with buttons directly on the report embed.
+- **Logs:** mod log, server audit logger (channels, roles, members, invites, webhooks, emojis) and message log (edits and deletions with content).
 
-antiPhishing is deliberately first — a phishing hit should never be masked by a weaker check (e.g. antiCaps)
-matching first.
+AutoMod, anti-nuke and the logs only run on the **main server** (`guildId` in `config.yml`).
 
-**Whitelisting:** Roles in `whitelistRoleIds` and channels in `whitelistChannelIds` are completely exempt —
-from ALL checks.
+## Setup
 
-**Escalation:** When a user reaches an `escalation` threshold of *active* warns, the corresponding action is
-automatically triggered (the highest matching threshold wins, see the config example below).
+### In the dashboard
 
----
+1. **Channels & roles:** set `mod-log` (required for all logs). For reports set `staff`, for anti-nuke `alert` and optionally the `alert-ping` role. Roles that may handle reports go into `support`.
+2. **Modules → Moderation:** configure AutoMod filters, escalation, reports and the message log. Changes apply immediately, no restart needed.
+3. **Manage → Case history:** look up a user's cases, lift warnings and run mod actions (warn, timeout, kick, ban, tempban) – with the same permission and hierarchy checks as the slash commands. See [Members & moderation](Dashboard-Members-EN).
 
-## Anti-Phishing — Protection Against Fake Nitro Links & Scam Sites
+### Via commands
 
-Catches things like fake "Free Discord Nitro" links (pattern: `dlscord-nitro.com`, `steam-community-gg.tk`).
-Two independent detection paths, both active at the same time:
+1. Set channels with `/settings channel` (see [Settings](GrumpySettings-EN)) or directly in `config.yml`.
+2. Edit `configs/modules/mod.yml` and reload it with `/mod reload`.
 
-**a) Built-in heuristics** (`useBuiltinHeuristics`, purely local):
-- **Brand impersonation** — detects `discord`/`nitro`/`steam` as a standalone part of a domain, but NOT the
-  real domains (`discord.com`, `steamcommunity.com` etc. are always safe). A link like `steamworks.dev` does
-  NOT trigger, even though "steam" appears — only when the brand forms its own clearly delimited part.
-- **Suspicious TLD + bait keyword** — `.tk`/`.ml`/`.ga`/`.cf`/`.gq`/`.zip`/`.mov` only trigger when the message
-  ALSO contains a bait keyword (`free`, `gratis`, `nitro`, `gift`, `geschenk`, `airdrop`, `claim`, `giveaway`)
-  — a plain `.tk` link by itself is not blocked.
+## Commands
 
-**b) URLhaus threat feed** (`useUrlhaus`) — an external, hourly-refreshed list of known malware/phishing URLs
-from [abuse.ch](https://urlhaus.abuse.ch/) (free, no API key). Currently around 15,000 entries, cached locally
-(`cache/urlhaus-urls.txt`) — the per-message check is therefore a pure memory lookup, no network call while
-chatting. Catches known, already-reported malicious URLs worldwide — not just brand fakes, any kind of
-reported malware/phishing site.
+Default Discord permission: **Moderate Members**. Some subcommands additionally need a stronger permission – Grumpy checks that itself on every run, even if the server's integration settings say otherwise.
 
-**c) Custom blocklist** (`customBlocklist`) — fixed domains that are ALWAYS blocked (subdomains included).
-
-**Example:** `Free Nitro: dlscord-glft.tk 🎁` → brand impersonation triggers immediately (recognizes
-"dlscord"). A URL with no recognizable brand name that's already listed in the URLhaus database is still
-caught — even if check (a) finds nothing.
-
----
-
-## Message Log — Content of Deleted/Edited Messages
-
-Discord's own native audit log (see server audit logger below) **never shows message content** and only
-records **deletions performed by a moderator on someone else's message** — if a user deletes their own
-message, it never shows up there. Edits aren't logged by Discord at all.
-
-Message Log closes that gap: it posts on **every** deletion/edit (regardless of who triggered it) with the
-actual content, into `channels.mod-log`:
-
-- **Deletion:** author, channel, full text, attachments
-- **Edit:** author, channel, link to the message, text **before** and **after**
-- **Bulk deletion:** channel, count, up to 10 example messages with content
-
-**Limitation:** If a message existed before the last bot restart, or is older than the last ~200 messages in
-that channel, the bot never learned its content — in that case nothing is posted at all (Discord simply never
-told the bot the content; this isn't a GrumpyCore limitation).
-
----
-
-## Anti-Nuke
-
-Detects coordinated or accidental server destruction in real time. **Hardcoded, not configurable via YAML** —
-runs automatically as long as `addons.mod: true`.
-
-**Triggers (10-second window):**
-- Mass channel deletions (3)
-- Mass bans (5)
-- Mass role deletions (3)
-
-**Response:**
-1. All roles are immediately **stripped** from the offender (a single API call, no rate-limit risk)
-2. A notification appears in the `alert` channel (optionally pinging the `alert-ping` role)
-3. A 60-second cooldown prevents double-neutralizing the same offender
-4. The server owner is exempt from role removal
-
----
-
-## `/mod nuke` — Fully Reset a Channel
-
-`/mod clear` and `/mod purge` **cannot delete messages older than 14 days** — a hard limit of Discord's own
-API. `/mod nuke` works around that: the channel is **cloned** (identical name, permissions, position) and the
-old one is then **fully deleted** — this affects every message regardless of age. Afterward the bot posts an
-embed in the fresh channel ("☢️ CHANNEL NUKED").
-
-**Cannot be undone.** Requires extra `Manage Channels` (not just `Manage Messages` like `clear`/`purge`), so a
-regular message moderator can't trigger it by accident.
-
-```
-/mod nuke
-```
-
----
-
-## Punishment System
-
-Every mod action receives a unique **P-#-ID** and is stored in the database. `active` controls whether an
-entry still counts toward escalation / is still in effect — default active status: `warn`/`mute`/`ban` →
-active; `kick`/`note`/`softban`/`unmute`/`unban`/`unwarn` → inactive.
-
-- View history: `/mod history @user` (up to 25 entries, 🟢 active / ⚫ inactive, moderator, timestamp, expiry if any)
-- Deactivate a single warn: `/mod unwarn <id>`
-- Remove a timeout: `/mod unmute @user`
-- Full command list: [[Mod-Commands-EN]]
-
-**Punishment types:**
-- **Note** (`/mod note`) — staff note without punishment, appears in `/mod history`
-- **Softban** (`/mod softban`) — kick + message cleanup (ban+unban) without a permanent ban
-- **Tempban** (`/mod tempban`) — a normal ban with an expiry, automatically lifted by the auto-unban runner (60s interval)
-
-**Searching & exporting the history:**
-
-| Command | Filters | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `/mod modlog-search` | `user`/`moderator`/`type` (warn/kick/ban/softban/mute/note)/`days` (1–3650), all optional | Shows up to 25 matches as an embed, footer states match count vs. total |
-| `/mod modlog-export` | `user`/`type`/`days`, all optional (no `moderator` filter) | CSV attachment (`id,type,userId,moderatorId,reason,active,createdAt,expiresAt`) |
+| `/mod warn user reason` | Moderate Members | Warning with case ID, mod log entry, then escalation check |
+| `/mod kick user [reason]` | Kick Members | Kicks the member |
+| `/mod ban user [reason] [delete-days]` | Ban Members | Permanent ban; `delete-days` (0–7) deletes messages from the last days |
+| `/mod tempban user duration [reason] [delete-days]` | Ban Members | Temporary ban (max. 365 days), automatic unban when it expires |
+| `/mod mute user duration [reason]` | Moderate Members | Discord timeout (max. 28 days) |
+| `/mod unmute user` | Moderate Members | Removes the timeout and closes open mute cases |
+| `/mod unban user-id [reason]` | Ban Members | Unbans by user ID and closes open ban cases |
+| `/mod unwarn id` | Moderate Members | Lifts an active warning (case ID without `P-`) |
+| `/mod history user` | Moderate Members | Shows all cases of a member (🟢 active, ⚫ inactive) |
+| `/mod note user note` | Moderate Members | Internal note without punishment and without DM; does not count toward escalation |
+| `/mod softban user [reason] [delete-days]` | Ban Members | Ban + immediate unban: acts like a kick and deletes messages (default: 1 day) |
+| `/mod clear count` | Manage Messages | Deletes the last 1–100 messages in the channel (only younger than 14 days) |
+| `/mod purge scan [user] [bots] [contains] [attachments]` | Manage Messages | Scans the last 1–200 messages and deletes only matching ones |
+| `/mod slowmode seconds [channel]` | Manage Channels (in the target channel) | Sets slowmode (0 = off, max. 21600 s) |
+| `/mod nuke` | Manage Channels | Resets the current channel (clone + delete the original), with confirmation |
+| `/mod reload` | Manage Server | Reloads `mod.yml` |
+| `/mod modlog-search [user] [moderator] [type] [days]` | Moderate Members | Searches the case history, shows up to 25 results |
+| `/mod modlog-export [user] [type] [days]` | Moderate Members | Exports the case history as a CSV file |
+| `/report user reason [proof]` | Everyone | Reports a member to the team, optionally with an evidence attachment |
 
-`modlog-export` is protected against CSV formula injection (a leading `=`, `+`, `-`, `@`, tab, or CR in the
-reason field is neutralized with a leading `'`).
+**Durations** (`duration`): `30m`, `2h`, `1d12h`, `90s` – units `s`, `m`, `h`, `d`. A plain number counts as minutes.
 
----
+**Role hierarchy:** you can only act on members whose highest role is below yours (the server owner is exempt), and only if Grumpy's role is above the target as well. You cannot punish yourself, bots or the owner.
 
-## Report System
+### Report buttons
 
-```
-/report user:@Someone reason:"Reason here"
-```
+A report appears as an embed with buttons. Members with **Moderate Members** or a role from `roles.support` may click them. Hard actions additionally require the matching permission:
 
-- Cooldown: 60 sec between reports per reporter
-- Limit: 10 reports per day per reporter
-- Self-reports and bot reports are not possible
-- Staff sees the report in the configured target channel with buttons: Deny / Warn / Timeout / Kick / Ban
-- Click permission: `Moderate Members` or a role from `roles.support` (base), plus the matching Discord
-  permission for Timeout/Kick/Ban
+| Button | Additionally required | Effect |
+|---|---|---|
+| Deny | – | Marks the report as handled |
+| Warn | – | Warning (escalation only up to your own permissions) |
+| Timeout | Moderate Members | 10-minute timeout |
+| Kick | Kick Members | Kick |
+| Ban | Ban Members | Ban |
 
----
+### `/mod nuke` in detail
 
-## Configuration (`configs/modules/mod.yml`)
+- Only in normal text channels. Protected are channels from `config.yml` (`channels.*`), Community-required channels, the report channel and channels with panels, tickets, giveaways etc. in the database – Grumpy refuses to nuke those.
+- You confirm with a button within 30 seconds.
+- References to the old channel (feeds, reminders, watches …) are moved to the new channel; the mod log names you as the initiator.
+- After the nuke Grumpy posts an embed, optionally with the image from `nuke.gifUrl`.
 
-```yaml
-enabled: true
-reportChannelId: "0"             # Fallback target channel for /report
+## Settings
 
-whitelistRoleIds: []              # Roles that bypass auto-mod entirely
-whitelistChannelIds: []           # Channels that bypass auto-mod entirely
+File `configs/modules/mod.yml`. Possible values for **action** (`action`): `warn`, `delete` (delete only), `timeout`, `nothing` (log only).
 
-escalation:
-  - threshold: 3                  # at 3 active warns
-    action: mute
-    durationMinutes: 60
-  - threshold: 5
-    action: kick
-  - threshold: 7
-    action: ban
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | Moderation active – turns AutoMod off when `false` |
+| `reportChannelId` | `"0"` | Report channel. Order for reports: `channels.staff` → `reportChannelId` → `channels.mod-log` |
+| `whitelistRoleIds` | `[]` | Exempt roles – AutoMod ignores members with these roles |
+| `whitelistChannelIds` | `[]` | Exempt channels – AutoMod does not act here (threads inherit from their parent) |
+| `escalation[].threshold` | 3 / 5 / 7 | From warnings – the step applies from this many **active** warnings |
+| `escalation[].action` | `mute` / `kick` / `ban` | Punishment: `mute`, `kick` or `ban` |
+| `escalation[].durationMinutes` | `60` (for `mute`) | Duration (minutes) for `mute`, 1–40320; leave empty for `kick`/`ban` |
+| `autoMod.antiSpam.enabled` | `true` | Spam protection active |
+| `autoMod.antiSpam.messages` | `5` | Messages – this many messages within the window trigger |
+| `autoMod.antiSpam.windowSeconds` | `5` | Time window (seconds) |
+| `autoMod.antiSpam.action` | `warn` | Action |
+| `autoMod.antiSpam.timeoutMinutes` | `5` | Timeout (minutes) when action is `timeout` |
+| `autoMod.antiSpam.deleteMessages` | `true` | Delete the message |
+| `autoMod.antiFlood.enabled` | `true` | Mention flood protection active |
+| `autoMod.antiFlood.maxMentions` | `5` | Max. mentions per message |
+| `autoMod.antiFlood.action` | `warn` | Action |
+| `autoMod.antiFlood.timeoutMinutes` | `10` | Timeout (minutes) |
+| `autoMod.antiFlood.deleteMessages` | `true` | Delete the message |
+| `autoMod.antiAd.enabled` | `true` | Advertising & invites filter active |
+| `autoMod.antiAd.blockInvites` | `true` | Block Discord invites |
+| `autoMod.antiAd.blockAllLinks` | `false` | Block all links (except allowed domains) |
+| `autoMod.antiAd.allowedDomains` | `[]` | Allowed domains, e.g. `youtube.com`, `twitch.tv` |
+| `autoMod.antiAd.action` | `warn` | Action |
+| `autoMod.antiAd.deleteMessages` | `true` | Delete the message |
+| `autoMod.antiPhishing.enabled` | `true` | Anti-phishing active |
+| `autoMod.antiPhishing.useBuiltinHeuristics` | `true` | Built-in detection – fake Discord/Steam/Nitro domains and suspicious TLDs combined with bait words |
+| `autoMod.antiPhishing.useUrlhaus` | `true` | Use the URLhaus list – public list of active malicious links (abuse.ch), refreshed hourly, no API key needed |
+| `autoMod.antiPhishing.customBlocklist` | `[]` | Custom blocklist (domains) – always blocked |
+| `autoMod.antiPhishing.allowlist` | `[]` | Allowed domains – never treated as phishing (incl. subdomains). Official Discord/Steam domains are built in |
+| `autoMod.antiPhishing.action` | `timeout` | Action |
+| `autoMod.antiPhishing.timeoutMinutes` | `60` | Timeout (minutes) |
+| `autoMod.antiPhishing.deleteMessages` | `true` | Delete the message |
+| `autoMod.antiCaps.enabled` | `true` | Caps filter active |
+| `autoMod.antiCaps.threshold` | `0.7` | Share of capital letters (0.1–1; 0.7 = from 70 %) |
+| `autoMod.antiCaps.minLength` | `10` | From message length (characters) |
+| `autoMod.antiCaps.action` | `delete` | Action |
+| `autoMod.antiCaps.deleteMessages` | `true` | Delete the message |
+| `autoMod.antiRepeat.enabled` | `true` | Repeat filter active |
+| `autoMod.antiRepeat.repeats` | `3` | Identical messages within the window |
+| `autoMod.antiRepeat.windowSeconds` | `60` | Time window (seconds) |
+| `autoMod.antiRepeat.action` | `warn` | Action |
+| `autoMod.antiRepeat.deleteMessages` | `true` | Delete the message |
+| `autoMod.wordFilter.enabled` | `false` | Word filter active |
+| `autoMod.wordFilter.words` | `[]` | Blocked words |
+| `autoMod.wordFilter.substring` | `false` | Match word parts too – off = whole words only |
+| `autoMod.wordFilter.action` | `warn` | Action |
+| `autoMod.wordFilter.deleteMessages` | `true` | Delete the message |
+| `report.enabled` | `true` | `/report` active |
+| `report.cooldownSeconds` | `60` | Cooldown (seconds) between two reports by the same person |
+| `report.dailyLimit` | `10` | Reports per day and person (0 = unlimited) |
+| `messageLog.enabled` | `true` | Message log active |
+| `messageLog.logEdits` | `true` | Log edits (old and new text) |
+| `messageLog.logDeletes` | `true` | Log deletions (with content) |
+| `messageLog.ignoreBots` | `true` | Ignore bots |
+| `messageLog.ignoreChannelIds` | `[]` | Ignored channels (threads inherit from their parent) |
+| `messageLog.ignoreCategoryIds` | `[]` | Ignored categories |
+| `nuke.gifUrl` | `""` | GIF after the nuke (URL) – empty = no image |
 
-autoMod:
-  antiPhishing:
-    enabled: true
-    useBuiltinHeuristics: true    # brand impersonation + TLD heuristic
-    useUrlhaus: true              # external threat feed (abuse.ch)
-    customBlocklist: []           # your own fixed blocked domains
-    action: timeout
-    timeoutMinutes: 60
-    deleteMessages: true
+Without custom escalation entries the shipped ladder applies: **3** active warnings → 60 min timeout, **5** → kick, **7** → ban. The highest matching step always wins.
 
-  antiAd:
-    enabled: true
-    blockInvites: true
-    blockAllLinks: false
-    allowedDomains: []
-    action: warn
-    deleteMessages: true
+### How AutoMod works
 
-  antiFlood:
-    enabled: true
-    maxMentions: 5
-    action: warn
-    timeoutMinutes: 10
-    deleteMessages: true
+- Text and announcement channels, threads and text-in-voice are checked. Edited messages are checked again (without spam/repeat counting).
+- Order: anti-phishing first, then advertising, mention flood, caps, word filter, repeats, spam. The first hit decides.
+- AutoMod warnings count toward escalation and are escalated without a cap; for manual warnings Grumpy applies at most the step the warning moderator could perform themselves.
+- Bots, exempt roles and exempt channels are never checked.
 
-  antiCaps:
-    enabled: true
-    threshold: 0.7                # 70% uppercase ratio
-    minLength: 10
-    action: delete
-    deleteMessages: true
+### Anti-nuke
 
-  wordFilter:
-    enabled: false
-    words: []
-    substring: false
-    action: warn
-    deleteMessages: true
+Counts per offender within a 10-second window: **3** deleted channels, **3** deleted roles or **5** bans. When a limit is reached, Grumpy sends an alert to `channels.alert` (pinging `roles.alert-ping`) and strips the offender's roles (not for the server owner). Bans and nukes through Grumpy's own commands also count for the moderator who triggers them.
 
-  antiRepeat:
-    enabled: true
-    repeats: 3
-    windowSeconds: 60
-    action: warn
-    deleteMessages: true
+### Logs in the mod log
 
-  antiSpam:
-    enabled: true
-    messages: 5
-    windowSeconds: 5
-    action: warn
-    timeoutMinutes: 5
-    deleteMessages: true
+- **Mod log:** every mod action with case ID, moderator and reason.
+- **Server audit:** channels and roles (created, changed, deleted), role changes on members, kicks, bans/unbans, nicknames, name and avatar changes, invites, webhooks and emojis.
+- **Message log:** edited and deleted messages with content, bulk deletions too. The mod log channel itself and ticket channels are never logged.
 
-report:
-  enabled: true
-  cooldownSeconds: 60
-  dailyLimit: 10
+## Examples
 
-messageLog:
-  enabled: true
-  logEdits: true
-  logDeletes: true
-  ignoreBots: true                # don't log bot-authored messages
+### Scenario: a repeated rule violation
 
-nuke:
-  gifUrl: ""                      # optional image/GIF for the nuke message, empty = text only
-```
+1. `/mod warn user:@Max reason:Spam in #general` – Max gets case `P-41`, the mod log shows the entry.
+2. Max continues: after the third active warning escalation kicks in automatically (60 min timeout).
+3. `/mod history user:@Max` shows all cases with status.
+4. If a warning was wrong: `/mod unwarn id:41` – it no longer counts toward escalation.
 
-If a newly-added key is missing from an existing `mod.yml` after a bot update, it gets automatically backfilled
-with its default on the next restart — your existing settings are left untouched.
+### Scenario: observation without punishment
 
----
+`/mod note user:@Max note:Looks like an alt of @Moritz` – shows up in `/mod history`, Max doesn't notice anything.
 
-## Server Audit Logger
+### Scenario: cleaning up a spam wave
 
-Automatically logs a wide range of server events to the `mod-log` channel — structured embeds with a category
-badge, executor (`By:`), target, and details. This does NOT overlap with Message Log above (that shows
-content, the audit log doesn't).
+- One user only: `/mod purge scan:200 user:@Spammer`
+- Specific text only: `/mod purge scan:100 contains:discord.gg`
+- Empty the whole channel (including messages older than 14 days): `/mod nuke` and confirm.
+- Slow things down afterwards: `/mod slowmode seconds:30`.
 
-| Category | Events |
-|---|---|
-| **Channels** | `CHANNEL_CREATE` · `CHANNEL_DELETE` · `CHANNEL_UPDATE` |
-| **Roles** | `ROLE_CREATE` · `ROLE_DELETE` · `ROLE_UPDATE` |
-| **Members** | `ROLE_ADD` · `ROLE_REMOVE` · `MEMBER_UPDATE` · `MEMBER_KICK` · `MEMBER_BAN` · `MEMBER_UNBAN` |
-| **Other** | `INVITE_CREATE/DELETE` · `WEBHOOK_CREATE/DELETE` · `EMOJI_CREATE/DELETE` |
+### Scenario: a time-limited ban
 
-Set the channel via `channels.mod-log` in `configs/config.yml` — no additional setup required.
+`/mod tempban user:@Troll duration:3d reason:Insults` – after three days Grumpy unbans automatically (checked every minute). A later permanent ban via `/mod ban` supersedes the tempban so no automatic unban follows.
 
----
+### Scenario: handling a report
 
-## Permissions Overview
+1. A member uses `/report user:@X reason:Insulting people in voice proof:<screenshot>`.
+2. The report embed appears in the team channel. A supporter clicks **Warn**, a moderator **Timeout** if needed.
+3. The buttons are then disabled and show who did what.
 
-| Command / Action | Required Discord Permission |
-|---|---|
-| `/mod` (base) | `Moderate Members` |
-| `/mod kick` | + `Kick Members` |
-| `/mod ban`/`tempban`/`softban`/`unban` | + `Ban Members` |
-| `/mod clear`/`purge` | + `Manage Messages` |
-| `/mod slowmode` | + `Manage Channels` |
-| `/mod nuke` | + `Manage Channels` |
-| `/mod reload` | `Manage Guild` |
-| `/report` | none (except self-/bot-/mod-exclusion) |
+### Scenario: analysing the case history
 
-Full command list: [[Mod-Commands-EN]]
+`/mod modlog-search moderator:@Anna type:ban days:30` shows Anna's bans of the last 30 days; `/mod modlog-export type:warn days:90` gives you a CSV for analysis.
+
+## Troubleshooting
+
+**"Hierarchy" error on `/mod kick`/`ban`** – your highest role or Grumpy's is not above the target's role. Move Grumpy's role up in the server settings.
+
+**"You are missing the permission …" although the command is visible** – `/mod` is visible to everyone with Moderate Members. Kick, ban, nuke, clear/purge and reload check additional permissions (see table).
+
+**Escalation doesn't trigger** – only active warnings count; lifted ones (`/mod unwarn`) and notes don't. For manual warnings a step above your own permission is skipped (e.g. ban without Ban Members).
+
+**AutoMod does nothing** – it only runs on the main server. Check `enabled`, the individual filter, exempt roles/channels and whether Grumpy may manage messages in that channel.
+
+**A legitimate link is deleted as phishing** – add the domain to `autoMod.antiPhishing.allowlist`.
+
+**`/mod clear` doesn't delete everything** – Discord only allows bulk deletion of messages younger than 14 days. For older ones: `/mod nuke`.
+
+**`/mod nuke` is refused** – the channel is protected (listed in `config.yml`, Community channel, report channel or linked to panels/tickets). That's intentional.
+
+**Reports don't arrive** – none of `channels.staff`, `reportChannelId` or `channels.mod-log` is set, or Grumpy can't write there.
+
+**Nothing in the mod log** – `channels.mod-log` is missing or Grumpy has no write access there. For the server audit Grumpy also needs "View Audit Log".
+
+## See also
+
+- [Welcome & verification](GrumpyWelcome-EN) – raid protection and CAPTCHA
+- [Temporary roles](GrumpyTempRoles-EN)
+- [Permission model](Permissions-EN) · [Protection features](Security-EN)
+- [Members & moderation in the dashboard](Dashboard-Members-EN)

@@ -1,128 +1,93 @@
-# Events — event scheduling with RSVP
+# Events (`events`)
 
-GrumpyEvents schedules events with RSVP buttons (Yes/Maybe/No), posts a live-updated embed overview, and automatically pings everyone who RSVP'd yes when the event starts.
+> 🇩🇪 [Deutsche Version](GrumpyEvents)
 
----
+Plan events with RSVPs via buttons. At the start, Grumpy pings everyone who said yes.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.events` in `config.yml` |
+| Settings | no YAML, everything is stored in the database |
+| Dashboard | yes – Inhalte & Automationen → Inhalte erstellen → tab "Events" (create, edit, cancel) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  events: true
-```
+- An event embed with title, description, start time, host and participant list.
+- Three buttons: ✅ **Yes**, ❔ **Maybe**, ❌ **No**. The lists in the embed update immediately.
+- Optional cap on yes-RSVPs – once reached, further yes-RSVPs are blocked.
+- At start time the buttons are disabled and everyone who said yes is pinged in the channel (split across several messages if there are more than 100).
 
-> There is **no** dedicated `configs/modules/events.yml` — this module has no Zod settings file and no configurable parameters beyond the `addons.events` toggle itself. Everything (title, time, cap, channel) is set per event via the `/event create` command and stored in the database, not in a YAML file.
+The start check runs every minute. Events can be scheduled at most 366 days ahead.
 
----
+## Setup
+
+### In the dashboard
+
+**Inhalte & Automationen → Inhalte erstellen → Events**:
+
+- **Neues Event** (new event): enter channel, **Titel** (title), **Beschreibung** (description), **Beginn** (start date and time) and **Max. Teilnehmer (0 = unbegrenzt)** (max participants), then create.
+- **Bearbeiten** (edit): change title, description, start time and participant cap afterwards – the embed is updated.
+- **Absagen** (cancel): the event is deleted and its message removed.
+
+You need edit rights for the dashboard area "Inhalte erstellen".
+
+### Via command
+
+No setup needed – run `/event create` in the desired channel.
 
 ## Commands
 
-### `/event create`
-
-Creates a new event and posts the embed card with RSVP buttons in the chosen channel.
-
-| Option | Required | Description |
+| Command | Who | What happens |
 |---|---|---|
-| `title` | ✅ | Event title (max 256 characters) |
-| `in` | ✅ | Time as a duration from now, e.g. `2h`, `3d`, `1d12h` |
-| `description` | – | Details (max 1000 characters) |
-| `max-participants` | – | Cap on yes-RSVPs. 0/omitted = unlimited, 1–1000 |
-| `channel` | – | Target channel (text/announcement). Default: current channel |
+| `/event create title in [description] [max-participants] [channel]` | "Manage Server" (and send permission in the target channel) | Creates the event. `in` = time until start, e.g. `2h`, `3d`, `1d12h` (plain number = minutes). Title max. 256, description max. 1000 characters. `max-participants` 1–1000, empty = unlimited. |
+| `/event list` | "Manage Server" (default permission) | Lists upcoming events with number, channel and start time (ephemeral). |
+| `/event cancel id` | Event host or "Manage Server" | Cancels the event and deletes its message. `id` via autocomplete. |
+| Yes / Maybe / No buttons | Everyone | Set or change your own answer. |
+
+"Manage Server" is the command's default permission; you can adjust it under **Server Settings → Integrations**. `/event create` additionally checks the permission itself.
+
+## Settings
+
+The module has no YAML. Per event Grumpy stores:
+
+| Field | Meaning |
+|---|---|
+| Number | Running ID (`#3`) |
+| Title / description | Embed content |
+| Channel / message | Where the event is posted |
+| Host | Who created the event (may cancel it) |
+| Start | Start time |
+| Max participants | 0 = unlimited |
+| Started | Whether the start ping has been sent |
+| Answers | Per member: yes, maybe or no |
+
+## Examples
+
+### Scenario: game night in three days
 
 ```
-/event create title:"Raid Night" in:2h
-/event create title:"Community Tournament" in:3d description:"Bring your squad!" max-participants:20 channel:#events
+/event create title:Among Us night in:3d description:Meet in the "Lobby" voice channel max-participants:10
 ```
 
-**Permission:** `Manage Server` (Discord default via `setDefaultMemberPermissions`, additionally checked at runtime — an admin can override the Discord default per role/channel, but the runtime check still applies).
+The first ten yes-RSVPs get a spot; after that the yes button is blocked for other members. At the start Grumpy pings all ten.
 
-The `in` format accepts a plain number (= minutes) or combinations of `Xs`/`Xm`/`Xh`/`Xd` (e.g. `1d12h`).
+### Scenario: postpone an event
 
----
+In the dashboard under **Inhalte erstellen → Events**, click **Bearbeiten** on the event and change **Beginn**. This isn't possible via command – you'd have to cancel and recreate (losing the answers).
 
-### `/event list`
+## Troubleshooting
 
-Lists all upcoming (not yet started) events on the server, ephemeral. Shows ID, title, channel, and relative time.
+**"Invalid duration"** – `in` is a time span from now (`2h`, `1d12h`), not a date. For a fixed date use the dashboard.
 
-```
-/event list
-```
+**"Event is full"** – The participant cap has been reached. Raise it in the dashboard.
 
----
+**Nobody was pinged at the start** – There were no yes-RSVPs, or Grumpy can no longer send messages in the channel.
 
-### `/event cancel <id>`
+**Member can't use `/event cancel`** – Only the host or members with "Manage Server" may cancel; the command must also be enabled for the member in the integrations settings.
 
-Cancels an event: deletes the DB entry and the posted event message.
+## See also
 
-| Option | Required | Description |
-|---|---|---|
-| `id` | ✅ | Event ID (autocomplete by title/ID) |
-
-```
-/event cancel id:12
-```
-
-**Permission:** the event's host **or** `Manage Server`.
-
----
-
-## RSVP buttons
-
-Every event message has three buttons:
-
-| Button | Emoji | Style | Meaning |
-|---|---|---|---|
-| Yes | ✅ | Success (green) | `yes` |
-| Maybe | ❔ | Secondary (gray) | `maybe` |
-| No | ❌ | Danger (red) | `no` |
-
-Clicking updates the RSVP live in the database (upsert — a user always has exactly one current status), and the public embed card is immediately re-rendered (names per category, counts in the field headings).
-
-**Cap behavior (`max-participants`):** Once the limit of yes-RSVPs is reached, a further `yes` click is rejected (❌ "This event is full — no more yes-RSVPs accepted."); `maybe`/`no` remain unlimited. The check runs inside a DB transaction (count + write atomically) so that simultaneous clicks for the last free slot can't overbook the cap.
-
-After the event starts (see below), the buttons are **disabled**.
-
----
-
-## Event start: the 1-minute runner
-
-A background task checks **every 60 seconds** whether events are due (`eventTime <= now` and not yet started):
-
-1. **Atomic claiming:** For each due row, an `updateMany` with `where: { started: false }` — so an overlapping second tick can't claim the same row twice, meaning the start ping can't fire twice.
-2. **Embed update:** The event message is re-rendered and the buttons are disabled.
-3. **Ping of yes-RSVPs:** All users with status `yes` are pinged in a new message in the event channel: "📅 **{Title}** is starting now! @User1 @User2 …". If there are no yes-RSVPs, a message is still posted without mentions.
-
-**Mention limit:** Discord caps `allowed_mentions.users` at 100 entries per message — if there are more yes-RSVPs, the list is split across multiple messages of 100 pings each so nobody is silently skipped.
-
----
-
-## Embed layout
-
-```
-📅 <Title>
-
-<Description, if set>
-
-✅ Yes (N/Cap)     ❔ Maybe (N)     ❌ No (N)
-@User1, @User2 …   @User3 …        @User4 …
-
-When
-<Date/Time> (<relative time>)
-
-Host
-@Host
-
-Click below to respond
-```
-
-Color: `#5865F2` (Discord Blurple). If a cap is set, `/<max-participants>` is shown next to the yes count.
-
----
-
-## Notes
-
-- Cancel ordering: `/event cancel` checks permissions **before** deleting (not delete-then-rollback), so a rejected request can never accidentally leave a second DB row with a different ID that the old RSVP buttons (bound to the original ID) would no longer match.
-- Events are stored via `Prisma`/DB (`Event`, `EventRsvp`) — no in-memory state, survives restarts.
-- If posting the initial event message fails (e.g. missing permissions), `/event create` aborts with an error without deleting the DB entry — the event row then exists without a `messageId`.
+- [Giveaways](GrumpyGiveaways-EN)
+- [Announcements](GrumpyAnnouncements-EN)
+- [Dashboard: Content & Automations](Dashboard-Content-EN)

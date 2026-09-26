@@ -1,105 +1,96 @@
-# Twitch — Live Notifications
+# Twitch (`twitch`)
 
-GrumpyTwitch watches Twitch streamers and automatically posts an announcement when they go live.
+> 🇩🇪 [Deutsche Version](GrumpyTwitch)
 
----
+Grumpy announces when a watched Twitch streamer goes live – with title, game, viewer count and thumbnail, optionally with a role ping.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.twitch` in `config.yml` |
+| Settings | no module YAML; credentials `twitchClientId` / `twitchClientSecret` in `config.yml`, watches in the database |
+| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Feeds → “Twitch” (area “Feeds”) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
+
+Live notifications for your community's streamers. Grumpy queries the Twitch API (Helix) every **5 minutes**.
+
+- There is **exactly one** notification per livestream. Short API hiccups or a brief disconnect of the streamer don't trigger a second ping – a streamer only counts as offline after **two** consecutive checks without a stream.
+- If the stream is already running when you add the streamer, the notification comes with the next check. A bot restart during a stream does not cause a second notification, because the live state is stored.
+- The embed contains stream title, game, viewers, thumbnail and start time and links to `twitch.tv/<name>`.
+
+## Setup
+
+### 1. Create a Twitch app (once, bot operator)
+
+Twitch does not allow anonymous queries. You need a free app:
+
+1. <https://dev.twitch.tv/console/apps> → **Register Your Application**.
+2. Any name, OAuth Redirect URL e.g. `http://localhost` (unused), any category.
+3. Copy the **Client ID** and a new **Client Secret**.
+4. Put them into `configs/config.yml` and **restart** the bot:
 
 ```yaml
-addons:
-  twitch: true   # Default: true (active as soon as the bot starts)
-
-twitchClientId: ""      # Twitch app Client ID (dev.twitch.tv) — required for live detection
-twitchClientSecret: ""  # Twitch app Client Secret — required for live detection
+twitchClientId: "your-client-id"
+twitchClientSecret: "your-client-secret"
 ```
 
-> **Credentials required — unlike YouTube!** Twitch has no anonymous way to query a streamer's live status. Without `twitchClientId`/`twitchClientSecret`, `/twitch add`, `/twitch remove`, and `/twitch list` remain fully usable (pure database management), but the actual live poller does **nothing** — no live checks are ever performed. On bot startup, the setup status banner clearly shows this state:
->
-> ```
-> twitch: 🟡 enabled (no credentials — inactive)
-> ```
->
-> Once both fields are set and the bot has been restarted, the status switches to `🟢 enabled`.
+Without these values the module stays idle: watches are stored but not checked. The startup log then shows `twitch: enabled (no credentials — inactive)`. Grumpy fetches and renews the app token itself.
 
-### Registering a Twitch App
+### 2. Add streamers – in the dashboard
 
-1. Log in at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (a free Twitch account is enough) and create a new app.
-2. After creating it, copy the **Client ID** and generate a new **Client Secret**.
-3. Enter both values in `configs/config.yml` as `twitchClientId` / `twitchClientSecret`.
-4. Restart the bot.
+1. **Inhalte & Automationen → Feeds**, section **Twitch**.
+2. Enter “Twitch-Name oder Link” (Twitch name or link; `twitch.tv/name` is accepted), pick the target channel and optionally a ping role.
+3. A streamer who is currently live is marked **LIVE** in the list. If credentials are missing, the dashboard tells you after saving.
 
-The OAuth redirect URL set when creating the app doesn't matter — GrumpyCore only uses the **App Access Token** via the `client_credentials` flow (no user login, no redirect needed).
+The dashboard checks channel permissions and whether you would be allowed to mention the ping role yourself.
 
----
+### 2. Add streamers – via command
 
-## Configuration File
-
-There is **no** `configs/modules/twitch.yml`. The module has no configurable values in a module YAML — the credentials live at the **top level** of `configs/config.yml` (`twitchClientId`/`twitchClientSecret`, see above), and watched streamers are managed entirely via slash commands in the database.
-
----
+```
+/twitch add login:streamername channel:#live ping-role:@Stream
+```
 
 ## Commands
 
-All subcommands require **Manage Guild** permission and are guild-only (no DMs).
-
-### `/twitch add`
-
-Watches a new Twitch streamer.
-
-| Option | Required | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `login` | ✅ | Twitch username |
-| `channel` | ❌ | Text/announcement channel for live announcements (default: current channel) |
-| `ping-role` | ❌ | Role pinged when they go live |
+| `/twitch add` | Manage Server | Watches a streamer. Options: `login` (Twitch name, 3–25 characters; a `twitch.tv/…` link works too, required), `channel` (target channel, default: current channel), `ping-role` (optional). If credentials are missing, the watch is still saved and a hint is shown. |
+| `/twitch remove` | Manage Server | Stops the watch with the given `id` (see `/twitch list`). |
+| `/twitch list` | Manage Server | Lists all watches with ID, name, target channel, ping role; 🔴 = currently live. |
 
-```
-/twitch add login:somestreamer
-/twitch add login:somestreamer channel:#stream-alerts ping-role:@Stream-Fans
-```
+## Settings
 
-If Twitch credentials aren't configured, the watch is still created — the confirmation additionally includes a note that monitoring will only become active once `twitchClientId`/`twitchClientSecret` are set up.
+In `configs/config.yml`:
 
-**Limit:** maximum **10** watched streamers per server.
+| Key | Default | Meaning |
+|---|---|---|
+| `twitchClientId` | empty | Client ID of your Twitch app |
+| `twitchClientSecret` | empty | Client secret of your Twitch app (keep it secret) |
 
----
+Per watch in the database: Twitch name, target channel, ping role, live state (internal).
+Limits: at most **10 streamers per server**.
 
-### `/twitch remove <id>`
+## Examples
 
-Removes a watch by the ID shown in `/twitch list`.
+### Scenario: Announce community streamers
 
-```
-/twitch remove id:3
-```
+1. Enter the credentials, restart the bot.
+2. For each streamer `/twitch add login:<name> channel:#live-now`.
+3. When someone goes live, the embed appears within about 5 minutes. The next stream again gets exactly one notification.
 
----
+## Troubleshooting
 
-### `/twitch list`
+**“Twitch isn't configured yet”** – `twitchClientId`/`twitchClientSecret` are missing or the bot wasn't restarted afterwards.
 
-Lists all watched streamers on the server with ID, login name, notify channel, ping role if set, and current live status (🔴 if currently live).
+**“Invalid Twitch username”** – Allowed: 3–25 characters, letters, digits and underscore.
 
-```
-/twitch list
-```
+**No notification although live** – Check client ID/secret (with a typo or revoked secret the log shows a `[twitch]` warning). If Grumpy can't write in the target channel, the stream is marked live but not announced – fix the permissions, the next stream will be announced.
 
----
+**Limit reached** – 10 streamers per server.
 
-## Flow & Details
+## See also
 
-- **Poll interval:** every **5 minutes** the live status of all watched streamers (batched across all servers) is queried via the Twitch Helix API (`GET /helix/streams`). A single call costs only 1 point regardless of how many logins it carries (rate limit: 800 points/minute) — up to 100 logins are batched per request.
-- **Edge detection (offline → live):** an announcement is only posted on the **transition** from offline to live, not on every tick while the stream keeps running. The live state (`isLive`) is stored per watch in the database and compared on every tick.
-- **App Access Token:** the bot automatically fetches a Twitch app access token (`client_credentials` flow) and caches it until shortly before it expires (with a safety margin), so it doesn't need to request a new one on every tick.
-- **Announcement:** purple embed (Twitch color) with stream title, game, viewer count, thumbnail, and stream link; optionally pings the configured role.
-- **Without credentials:** the poller skips every tick entirely (debug-level log only, no spam) as long as `twitchClientId`/`twitchClientSecret` are missing.
-
----
-
-## Permissions
-
-| Action | Permission |
-|---|---|
-| `/twitch add` / `remove` / `list` | Manage Guild |
-| Bot posting the announcement | `Send Messages` in the notify channel |
-| Twitch app registration | Bot admin's Twitch account (free, outside Discord) |
+- [YouTube](GrumpyYoutube-EN) · [RSS](GrumpyRss-EN)
+- [Configuration](Configuration-EN)
+- [Content & automations in the dashboard](Dashboard-Content-EN)

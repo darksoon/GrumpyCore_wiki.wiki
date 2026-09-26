@@ -1,128 +1,93 @@
-# Events — Terminplanung mit RSVP
+# Events (`events`)
 
-GrumpyEvents plant Termine mit RSVP-Buttons (Zusagen/Vielleicht/Absagen), postet eine live aktualisierte Embed-Übersicht und pingt beim Event-Start alle Zusagen automatisch.
+> 🇬🇧 [English version](GrumpyEvents-EN)
 
----
+Plane Events mit Zu- und Absagen per Schaltfläche. Zum Start pingt Grumpy alle, die zugesagt haben.
 
-## Aktivierung
+| | |
+|---|---|
+| Addon-Schalter | `addons.events` in `config.yml` |
+| Einstellungen | keine YAML, alles in der Datenbank |
+| Dashboard | ja – Inhalte & Automationen → Inhalte erstellen → Tab „Events“ (anlegen, bearbeiten, absagen) |
+| Kanäle/Rollen aus config.yml | keine |
 
-In `configs/config.yml`:
+## Wofür
 
-```yaml
-addons:
-  events: true
-```
+- Ein Event-Embed mit Titel, Beschreibung, Startzeit, Gastgeber und Teilnehmerliste.
+- Drei Schaltflächen: ✅ **Zusage**, ❔ **Vielleicht**, ❌ **Absage**. Die Listen im Embed aktualisieren sich sofort.
+- Optional eine Obergrenze für Zusagen – ist sie erreicht, sind weitere Zusagen gesperrt.
+- Zur Startzeit werden die Schaltflächen deaktiviert und alle mit Zusage im Kanal angepingt (bei mehr als 100 Zusagen verteilt auf mehrere Nachrichten).
 
-> Es gibt **keine** eigene `configs/modules/events.yml` — das Modul hat keine Zod-Settings-Datei und keine konfigurierbaren Parameter außer dem `addons.events`-Toggle selbst. Alles (Titel, Zeit, Cap, Kanal) wird pro Event über den `/event create`-Command festgelegt und in der Datenbank gespeichert, nicht in einer YAML-Datei.
+Die Startprüfung läuft jede Minute. Events können höchstens 366 Tage im Voraus geplant werden.
 
----
+## Einrichten
 
-## Commands
+### Im Dashboard
 
-### `/event create`
+**Inhalte & Automationen → Inhalte erstellen → Events**:
 
-Erstellt ein neues Event und postet die Embed-Karte mit RSVP-Buttons in den gewählten Kanal.
+- **Neues Event:** Kanal, **Titel**, **Beschreibung**, **Beginn** (Datum und Uhrzeit) und **Max. Teilnehmer (0 = unbegrenzt)** eintragen, erstellen.
+- **Bearbeiten:** Titel, Beschreibung, Beginn und Teilnehmergrenze nachträglich ändern – das Embed wird angepasst.
+- **Absagen:** Das Event wird gelöscht, die Nachricht entfernt.
 
-| Option | Pflicht | Beschreibung |
+Du brauchst im Dashboard Schreibrechte für den Bereich „Inhalte erstellen“.
+
+### Per Befehl
+
+Keine Einrichtung nötig – `/event create` im gewünschten Kanal ausführen.
+
+## Befehle
+
+| Befehl | Wer darf | Was passiert |
 |---|---|---|
-| `title` | ✅ | Event-Titel (max. 256 Zeichen) |
-| `in` | ✅ | Zeitpunkt als Dauer ab jetzt, z.B. `2h`, `3d`, `1d12h` |
-| `description` | – | Details (max. 1000 Zeichen) |
-| `max-participants` | – | Cap auf Zusagen (Yes-RSVPs). 0/leer = unbegrenzt, 1–1000 |
-| `channel` | – | Zielkanal (Text/Ankündigung). Standard: aktueller Kanal |
+| `/event create title in [description] [max-participants] [channel]` | „Server verwalten“ (und Schreibrecht im Zielkanal) | Legt das Event an. `in` = Zeit bis zum Start, z. B. `2h`, `3d`, `1d12h` (reine Zahl = Minuten). Titel max. 256, Beschreibung max. 1000 Zeichen. `max-participants` 1–1000, leer = unbegrenzt. |
+| `/event list` | „Server verwalten“ (Standard-Freigabe) | Listet kommende Events mit Nummer, Kanal und Startzeit (nur für dich sichtbar). |
+| `/event cancel id` | Gastgeber des Events oder „Server verwalten“ | Sagt das Event ab und löscht die Nachricht. `id` per Autovervollständigung. |
+| Schaltflächen Zusage / Vielleicht / Absage | Alle | Eigene Antwort setzen oder ändern. |
+
+„Server verwalten“ ist die Standard-Freigabe des Befehls; unter **Servereinstellungen → Integrationen** kannst du sie anpassen. `/event create` prüft das Recht zusätzlich selbst.
+
+## Einstellungen
+
+Das Modul hat keine YAML. Pro Event speichert Grumpy:
+
+| Feld | Bedeutung |
+|---|---|
+| Nummer | Fortlaufende ID (`#3`) |
+| Titel / Beschreibung | Inhalt des Embeds |
+| Kanal / Nachricht | Wo das Event gepostet ist |
+| Gastgeber | Wer das Event angelegt hat (darf es absagen) |
+| Beginn | Startzeit |
+| Max. Teilnehmer | 0 = unbegrenzt |
+| Gestartet | Ob der Start-Ping schon erfolgt ist |
+| Antworten | Pro Mitglied: Zusage, Vielleicht oder Absage |
+
+## Beispiele
+
+### Szenario: Spieleabend in drei Tagen
 
 ```
-/event create title:"Raid Night" in:2h
-/event create title:"Community Turnier" in:3d description:"Bring deine Squad mit!" max-participants:20 channel:#events
+/event create title:Among-Us-Abend in:3d description:Treffpunkt im Sprachkanal „Lobby“ max-participants:10
 ```
 
-**Berechtigung:** `Server verwalten` (Discord-Default via `setDefaultMemberPermissions`, zusätzlich zur Laufzeit geprüft — ein Admin kann den Discord-Default pro Rolle/Kanal überschreiben, der Runtime-Check greift trotzdem).
+Die ersten zehn Zusagen bekommen einen Platz, danach ist die Zusage-Schaltfläche für weitere Mitglieder gesperrt. Zum Start pingt Grumpy alle zehn.
 
-Das `in`-Format akzeptiert eine reine Zahl (= Minuten) oder Kombinationen aus `Xs`/`Xm`/`Xh`/`Xd` (z.B. `1d12h`).
+### Szenario: Event verschieben
 
----
+Im Dashboard unter **Inhalte erstellen → Events** beim Event auf **Bearbeiten** klicken und den **Beginn** ändern. Per Befehl geht das nicht – dort müsstest du absagen und neu anlegen (die Antworten gingen dabei verloren).
 
-### `/event list`
+## Häufige Probleme
 
-Listet alle kommenden (noch nicht gestarteten) Events des Servers, ephemeral. Zeigt ID, Titel, Kanal und relative Zeit.
+**„Ungültige Dauer“** – `in` ist eine Zeitspanne ab jetzt (`2h`, `1d12h`), kein Datum. Für ein festes Datum nimm das Dashboard.
 
-```
-/event list
-```
+**„Event ist voll“** – Die Teilnehmergrenze ist erreicht. Im Dashboard die Grenze erhöhen.
 
----
+**Niemand wurde zum Start gepingt** – Es gab keine Zusagen, oder Grumpy kann im Kanal nicht mehr schreiben.
 
-### `/event cancel <id>`
+**Mitglied kann `/event cancel` nicht nutzen** – Nur der Gastgeber oder Mitglieder mit „Server verwalten“ dürfen absagen; zusätzlich muss der Befehl für das Mitglied in den Integrationen freigegeben sein.
 
-Storniert ein Event: löscht den DB-Eintrag und die gepostete Event-Nachricht.
+## Siehe auch
 
-| Option | Pflicht | Beschreibung |
-|---|---|---|
-| `id` | ✅ | Event-ID (Autocomplete nach Titel/ID) |
-
-```
-/event cancel id:12
-```
-
-**Berechtigung:** Gastgeber des Events **oder** `Server verwalten`.
-
----
-
-## RSVP-Buttons
-
-Jede Event-Nachricht hat drei Buttons:
-
-| Button | Emoji | Style | Bedeutung |
-|---|---|---|---|
-| Zusagen | ✅ | Success (grün) | `yes` |
-| Vielleicht | ❔ | Secondary (grau) | `maybe` |
-| Absagen | ❌ | Danger (rot) | `no` |
-
-Klick aktualisiert die RSVP live in der Datenbank (Upsert — ein User hat immer nur einen aktuellen Status) und die öffentliche Embed-Karte wird sofort neu gerendert (Namen je Kategorie, Zähler in den Feld-Überschriften).
-
-**Cap-Verhalten (`max-participants`):** Ist das Limit an Zusagen erreicht, wird ein weiterer `yes`-Klick abgelehnt (❌ „Das Event ist voll — keine weiteren Zusagen möglich.“), `maybe`/`no` bleiben unbeschränkt. Die Prüfung läuft in einer DB-Transaktion (Zählen + Schreiben atomar), damit bei gleichzeitigen Klicks um den letzten freien Platz niemand den Cap überbucht.
-
-Nach Event-Start (siehe unten) sind die Buttons **disabled**.
-
----
-
-## Event-Start: der 1-Minuten-Runner
-
-Ein Hintergrund-Task prüft **alle 60 Sekunden**, ob Events fällig sind (`eventTime <= now` und noch nicht gestartet):
-
-1. **Atomares Claiming:** Pro fälliger Reihe ein `updateMany` mit `where: { started: false }` — so kann ein überlappender zweiter Tick dieselbe Reihe nicht doppelt claimen, der Start-Ping kann also nicht doppelt feuern.
-2. **Embed aktualisieren:** Die Event-Nachricht wird neu gerendert, Buttons werden disabled.
-3. **Ping der Yes-RSVPs:** Alle User mit Status `yes` werden in einer neuen Nachricht im Event-Kanal gepingt: „📅 **{Titel}** beginnt jetzt! @User1 @User2 …“. Gibt es keine Zusagen, wird trotzdem eine Nachricht ohne Mentions gepostet.
-
-**Mention-Limit:** Discord erlaubt maximal 100 Einträge in `allowed_mentions.users` pro Nachricht — bei mehr Zusagen wird die Liste in mehrere Nachrichten zu je 100 Pings aufgeteilt, damit niemand stillschweigend übergangen wird.
-
----
-
-## Embed-Aufbau
-
-```
-📅 <Titel>
-
-<Beschreibung, falls gesetzt>
-
-✅ Zusagen (N/Cap)     ❔ Unsicher (N)     ❌ Absagen (N)
-@User1, @User2 …       @User3 …            @User4 …
-
-Wann
-<Datum/Uhrzeit> (<relative Zeit>)
-
-Gastgeber
-@Host
-
-Klicke unten, um zu antworten
-```
-
-Farbe: `#5865F2` (Discord Blurple). Bei gesetztem Cap steht `/<max-participants>` neben der Zusagen-Anzahl.
-
----
-
-## Besonderheiten
-
-- Storno-Reihenfolge: Beim `/event cancel` wird die Berechtigung **vor** dem Löschen geprüft (nicht löschen-dann-zurückrollen), damit im Ablehnungsfall nie versehentlich ein zweiter DB-Eintrag mit anderer ID entsteht, an den die alten RSVP-Buttons (gebunden an die ursprüngliche ID) nicht mehr passen würden.
-- Events werden per `Prisma`/DB gespeichert (`Event`, `EventRsvp`) — kein In-Memory-State, überlebt Neustarts.
-- Schlägt das initiale Posten der Event-Nachricht fehl (z.B. fehlende Berechtigungen), bricht `/event create` mit Fehlermeldung ab, ohne den DB-Eintrag zu löschen — der Event-Eintrag existiert dann ohne `messageId`.
+- [Verlosungen](GrumpyGiveaways)
+- [Ankündigungen](GrumpyAnnouncements)
+- [Dashboard: Inhalte & Automationen](Dashboard-Content)

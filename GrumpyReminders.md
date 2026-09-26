@@ -1,120 +1,69 @@
-# Reminders — Persönliche Erinnerungen
+# Erinnerungen (`reminders`)
 
-GrumpyReminders lässt jeden User eigene Erinnerungen setzen (`/remind add`), die der Bot nach Ablauf per DM zustellt — mit Fallback in den Ursprungs-Kanal, falls DMs geschlossen sind.
+> 🇬🇧 [English version](GrumpyReminders-EN)
 
----
+Persönliche Erinnerungen für jedes Mitglied: Grumpy schickt dir nach Ablauf der Zeit eine Direktnachricht.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  reminders: true
-```
-
-> Das Modul ist **rein datenbankgestützt** — es gibt keine `configs/modules/reminders.yml`. Es gibt keine konfigurierbaren Einstellungen und somit auch keinen `reload`-Subcommand.
-
----
-
-## Commands
-
-### `/remind add <in> <message>`
-
-Setzt eine neue Erinnerung.
-
-| Option | Beschreibung |
+| | |
 |---|---|
-| `in` | Dauer, z.B. `30m`, `2h`, `1d12h` (siehe Format unten) |
-| `message` | Erinnerungstext, max. **500 Zeichen** |
+| Addon-Schalter | `addons.reminders` in `config.yml` |
+| Einstellungen | keine YAML, alles in der Datenbank |
+| Dashboard | nein (persönlicher Befehl, bewusst nicht im Dashboard) |
+| Kanäle/Rollen aus config.yml | keine |
+
+## Wofür
+
+„Erinnere mich in 2 Stunden an den Server-Neustart“ – ohne externe App. Jedes Mitglied sieht und verwaltet nur seine eigenen Erinnerungen.
+
+- Grumpy prüft alle **30 Sekunden**, ob Erinnerungen fällig sind.
+- Zustellung per **DM**. Sind deine DMs zu (oder teilt Grumpy keinen Server mehr mit dir), postet Grumpy die Erinnerung stattdessen mit Erwähnung in dem Kanal, in dem du sie angelegt hast.
+- Erinnerungen überstehen Bot-Neustarts (sie liegen in der Datenbank).
+
+## Einrichten
+
+### Im Dashboard
+
+Nicht verfügbar – Erinnerungen sind persönlich und werden nur per Befehl angelegt. Du kannst das Modul aber unter **Module** ein- und ausschalten.
+
+### Per Befehl
 
 ```
-/remind add in:30m message:Kaffee vom Herd nehmen
-/remind add in:2h message:Meeting vorbereiten
-/remind add in:1d12h message:Server-Backup prüfen
+/remind add in:2h message:Server neu starten
 ```
 
-Antwort (ephemer):
-```
-⏰ Erinnerung R-42 gesetzt — ich melde mich in 1d 12h (in 1 Tag).
-```
+## Befehle
 
----
+| Befehl | Wer darf | Was passiert |
+|---|---|---|
+| `/remind add` | Alle | Legt eine Erinnerung an. Optionen: `in` (Dauer, z. B. `30m`, `2h`, `1d12h`, Pflicht, max. 1 Jahr), `message` (Text, max. 500 Zeichen, Pflicht). Antwort (nur für dich) mit ID `R-…` und Zeitpunkt. |
+| `/remind list` | Alle | Zeigt deine offenen Erinnerungen mit ID `R-…`, Zeitpunkt und Textanfang (nur für dich). |
+| `/remind cancel` | Alle (nur eigene) | Löscht deine Erinnerung mit der angegebenen `id` (Zahl ohne `R-`). |
 
-### `/remind list`
+Zeitangaben: Zahl + Einheit `s`, `m`, `h`, `d`, kombinierbar. Eine reine Zahl zählt als Minuten.
 
-Zeigt bis zu 10 ausstehende Erinnerungen des Users, sortiert nach Fälligkeit.
+## Einstellungen
 
-```
-/remind list
-```
+Keine YAML-Datei. Pro Erinnerung speichert Grumpy: Nutzer, Server, Ursprungskanal (für den Fallback), Text und Fälligkeitszeitpunkt.
 
-Format je Zeile: `R-<id>` · relativer Discord-Timestamp · Nachricht (auf 100 Zeichen gekürzt).
+Grenzen: höchstens **25 offene Erinnerungen pro Nutzer**, Text max. 500 Zeichen, Dauer max. 1 Jahr.
 
----
+## Beispiele
 
-### `/remind cancel <id>`
+### Szenario: Event nicht verpassen
 
-Storniert eine eigene, noch nicht ausgelöste Erinnerung anhand der `R-#`-ID (nur die Zahl angeben).
+1. `/remind add in:1d message:Community-Abend um 20 Uhr!`
+2. Morgen um die gleiche Zeit kommt die DM von Grumpy.
+3. Doch nicht nötig? `/remind list` → `R-17` → `/remind cancel id:17`.
 
-```
-/remind cancel id:42
-```
+## Häufige Probleme
 
-Schlägt fehl, wenn die ID nicht existiert oder einem anderen User gehört.
+**Keine DM bekommen** – Deine DMs für diesen Server sind zu. Dann steht die Erinnerung mit Erwähnung im Ursprungskanal. Ist auch der gelöscht, geht sie verloren (Log-Eintrag `[reminders]`).
 
----
+**„Ungültige Dauer“ / „zu lang“** – Format prüfen (`1h30m`, nicht `1,5 Stunden`); mehr als ein Jahr ist nicht erlaubt.
 
-## Dauer-Format
+**Limit erreicht** – 25 offene Erinnerungen pro Person. Alte mit `/remind cancel` löschen.
 
-`parseDuration` akzeptiert Kombinationen aus `s` (Sekunden), `m` (Minuten), `h` (Stunden), `d` (Tagen) — oder eine reine Zahl (= Minuten).
+## Siehe auch
 
-| Eingabe | Bedeutung |
-|---|---|
-| `45` | 45 Minuten |
-| `30m` | 30 Minuten |
-| `2h` | 2 Stunden |
-| `1d12h` | 1 Tag 12 Stunden |
-| `1h30m` | 1 Stunde 30 Minuten |
-
-- Maximal **1 Jahr** im Voraus (`60 * 24 * 365` Minuten) — alles darüber wird abgelehnt.
-- Ungültige/unvollständige Eingaben (z.B. `1h garbage`) werden abgelehnt.
-
----
-
-## Limits
-
-| Limit | Wert |
-|---|---|
-| Max. gleichzeitig ausstehende Erinnerungen pro User | **25** |
-| Max. Nachrichtenlänge | **500 Zeichen** |
-| Max. Vorlaufzeit | **1 Jahr** |
-
-Bei Erreichen des Limits muss zuerst eine bestehende Erinnerung mit `/remind cancel` storniert werden.
-
----
-
-## Der Runner
-
-Alle **30 Sekunden** scannt der Bot die Datenbank nach fälligen Erinnerungen (`remindAt <= now`) und feuert sie ab.
-
-**Ablauf pro fälliger Erinnerung:**
-1. Die Erinnerung wird **atomar geclaimt** (pro Zeile `deleteMany`, nicht nur gelesen) — dadurch liefert bei zwei sich überlappenden Ticks (z.B. wenn ein langsamer DM-Versand über den nächsten 30s-Tick hinausläuft) garantiert nur einer die Erinnerung aus.
-2. Der Bot versucht, den User per **DM** zu erreichen (Embed mit Titel, Nachricht, Footer `R-<id>`).
-3. **Fallback:** Schlägt die DM fehl (DMs geschlossen, kein gemeinsamer Server mehr), wird die Erinnerung stattdessen in den **Ursprungs-Kanal** gepostet, mit `@User`-Ping.
-4. Ist auch der Kanal nicht erreichbar, wird nur eine Warnung geloggt — die Erinnerung gilt als verbraucht (aus der DB gelöscht) und wird nicht erneut versucht.
-
-```
-Tick alle 30s
-  └─ fällige Erinnerungen atomar claimen
-       └─ DM an User senden
-            ├─ Erfolg → fertig
-            └─ Fehlgeschlagen → Fallback: Ursprungs-Kanal + @Ping
-                 └─ Kanal nicht erreichbar → nur Log-Warnung
-```
-
----
-
-## Berechtigungen
-
-Alle Commands (`add`, `list`, `cancel`) sind für jeden Server-User nutzbar — es gibt keine Admin-Einschränkung. Nur der eigene User kann eigene Erinnerungen einsehen/stornieren. Nur auf Servern nutzbar (kein DM-Kontext für den Slash-Command selbst).
+- [Ankündigungen](GrumpyAnnouncements) – geplante Nachrichten für alle
+- [Befehlsübersicht](Command-Reference)

@@ -1,89 +1,88 @@
-# YouTube — Upload Notifications
+# YouTube (`youtube`)
 
-GrumpyYoutube watches YouTube channels and automatically posts an announcement whenever a new video is uploaded. No API key needed — the bot reads each channel's public Atom feed.
+> 🇩🇪 [Deutsche Version](GrumpyYoutube)
 
----
+Grumpy watches YouTube channels and automatically announces new uploads in a Discord channel – optionally with a role ping. No API key needed.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.youtube` in `config.yml` |
+| Settings | no YAML, everything lives in the database |
+| Dashboard | yes – Inhalte & Automationen (Content & Automations) → Feeds → “YouTube” (area “Feeds”) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  youtube: true   # Default: true (active as soon as the bot starts)
+“New video!” notifications for your own or friendly channels. Grumpy uses YouTube's public video feed (`feeds/videos.xml`), so you don't need a Google API key.
+
+How watching works:
+- All watched channels are checked every **10 minutes**.
+- On the **first** check Grumpy only records the existing videos and posts **nothing**. Only videos uploaded afterwards are announced.
+- At most **3 new videos** per channel per run, oldest first.
+- The embed shows the video title with link, publish time and “YouTube” or your display name as author.
+- If the newest video is deleted or made private, Grumpy does **not** re-post older videos.
+- **10 failures in a row** → pause for **24 hours**, then an automatic retry.
+
+## Setup
+
+You need the **channel ID** (starts with `UC`, 24 characters). On YouTube: channel → “About” → “Share channel” → “Copy channel ID”, or from an address of the form `youtube.com/channel/UC…`. Handles like `@name` do **not** work.
+
+### In the dashboard
+
+1. **Inhalte & Automationen → Feeds**, section **YouTube**.
+2. Enter “YouTube-Kanal-ID (UC…) oder Kanal-Link” (a `youtube.com/channel/UC…` link is accepted), optionally a “Anzeigename” (display name), pick the target channel and ping role.
+3. Existing entries can be changed there (channel, ping role, display name) or removed.
+
+The dashboard checks channel permissions (Grumpy and you must be able to write there) and whether you would be allowed to mention the ping role yourself.
+
+### Via command
+
 ```
-
-No further required fields in `config.yml` — the notify channel, ping role, and watched channels are all managed entirely via slash commands in the database.
-
-> **No API key required!** Unlike most YouTube integrations, GrumpyYoutube doesn't use the YouTube Data API. Instead, it fetches `https://www.youtube.com/feeds/videos.xml?channel_id=...` for each watched channel — a public Atom feed YouTube provides for free, for every channel, without any login. This means the module works **immediately** after activation, with no Google Cloud project, quota, or credentials.
-
----
-
-## Configuration File
-
-There is **no** `configs/modules/youtube.yml`. The module has no configurable values of its own (poll interval, limits, etc. are hardcoded) — all configuration happens through `/youtube add`.
-
----
+/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx channel:#videos ping-role:@YouTube label:MainChannel
+```
 
 ## Commands
 
-All subcommands require **Manage Guild** permission and are guild-only (no DMs).
-
-### `/youtube add`
-
-Watches a new YouTube channel.
-
-| Option | Required | Description |
+| Command | Who may use it | What happens |
 |---|---|---|
-| `channel-id` | ✅ | YouTube channel ID (starts with `UC`, 24 characters total) |
-| `channel` | ❌ | Text/announcement channel for announcements (default: current channel) |
-| `ping-role` | ❌ | Role pinged on new videos |
-| `label` | ❌ | Display name for the channel, e.g. `"MainChannel"` |
+| `/youtube add` | Manage Server | Watches a channel. Options: `channel-id` (UC…, required; a `youtube.com/channel/…` link works too), `channel` (target channel, default: current channel), `ping-role` (optional), `label` (display name, optional, max. 100 characters). |
+| `/youtube remove` | Manage Server | Stops the watch with the given `id` (see `/youtube list`). |
+| `/youtube list` | Manage Server | Lists all watched channels with ID, target channel, display name, channel ID and ping role. |
 
-```
-/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx
-/youtube add channel-id:UCxxxxxxxxxxxxxxxxxxxxxx channel:#videos ping-role:@YouTube-Fans label:MainChannel
-```
+## Settings
 
-> The channel ID is **not** the `@handle` name from the URL — it must start with `UC`. You can find it, for example, in the channel's page source or via various online tools.
+No YAML file. Per watch Grumpy stores:
 
-**Limit:** maximum **10** watched channels per server.
-
----
-
-### `/youtube remove <id>`
-
-Removes a watch by the ID shown in `/youtube list`.
-
-```
-/youtube remove id:3
-```
-
----
-
-### `/youtube list`
-
-Lists all watched channels on the server with ID, notify channel, label/channel ID, and ping role if set.
-
-```
-/youtube list
-```
-
----
-
-## Flow & Details
-
-- **Poll interval:** every active watch is checked every **10 minutes**.
-- **No backlog on first subscription:** when a channel is newly added, the bot does **not** post its entire upload history. On the very first poll pass, only the currently newest video is stored as a baseline (`lastVideoId`) — the first real announcement only fires for the next genuinely new video.
-- **Multiple new videos per tick:** if several videos were uploaded since the last check, the bot posts at most **3** of them per tick (oldest first) to avoid flooding the channel.
-- **Failure backoff:** if a feed fetch or parse fails, a failure counter (`consecutiveFailures`) is incremented. After **10 consecutive failures**, the watch is paused and only automatically resumes after **24 hours**. Any single successful fetch (even with no new video) resets the counter to 0.
-- **Announcement:** red embed with video title, link, and timestamp; optionally pings the configured role.
-
----
-
-## Permissions
-
-| Action | Permission |
+| Field | Meaning |
 |---|---|
-| `/youtube add` / `remove` / `list` | Manage Guild |
-| Bot posting the announcement | `Send Messages` in the notify channel |
+| YouTube channel ID | `UC…`, 24 characters |
+| Display name | optional, shown as author in the embed |
+| Target channel | where upload notifications go |
+| Ping role | optional |
+| Seen videos | internal, prevents double posts |
+| Failures / paused since | internal |
+
+Limits: at most **10 YouTube channels per server**.
+
+## Examples
+
+### Scenario: Your own channel with a ping
+
+1. Copy the channel ID.
+2. `/youtube add channel-id:UC… channel:#new-videos ping-role:@Subscribers label:MTW`
+3. On the next upload (announced at most about 10 minutes after it shows up in the feed) Grumpy pings @Subscribers.
+
+## Troubleshooting
+
+**“Invalid YouTube channel ID”** – The ID must start with `UC` and be 24 characters long. `@handle` links or video links don't work.
+
+**Nothing arrives after adding** – Expected: the first check only sets the baseline.
+
+**Video announced late** – YouTube sometimes updates the public feed with a delay; add up to 10 minutes of polling interval.
+
+**Limit reached** – 10 channels per server.
+
+## See also
+
+- [RSS](GrumpyRss-EN) · [Twitch](GrumpyTwitch-EN)
+- [Content & automations in the dashboard](Dashboard-Content-EN)

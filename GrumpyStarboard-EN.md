@@ -1,154 +1,85 @@
-# Starboard — ⭐ Highlight the Best Messages
+# Starboard (`starboard`)
 
-GrumpyStarboard automatically highlights particularly popular messages: once a message has collected enough reactions (default: ⭐), it is posted in a dedicated starboard channel. Perfect for highlights, jokes, and memorable moments.
+> 🇩🇪 [Deutsche Version](GrumpyStarboard)
 
----
+Messages that collect enough ⭐ reactions are automatically copied to the starboard – a dedicated channel with your server's highlights.
 
-## Activation
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  starboard: true
-
-channels:
-  starboard: "CHANNEL_ID"   # Starboard output channel
-```
-
-On first start, `configs/modules/starboard.yml` is created.
-
----
-
-## starboard.yml
-
-```yaml
-enabled: true
-channelId: ""               # Empty = falls back to channels.starboard in config.yml
-emoji: "⭐"                 # Reaction emoji (Unicode or custom emoji)
-threshold: 3                # Minimum reactions required for a starboard post
-ignoredChannels: []         # Channel IDs excluded from the starboard
-ignoreBots: true            # Bot reactions don't count
-selfStarAllowed: false      # Starring your own message doesn't count
-```
-
-> **Channel fallback:** If `channelId` is empty, `channels.starboard` from `config.yml` is used.
-
----
-
-## Behavior
-
-### Threshold reached → Post
-
-Once a message reaches `threshold` valid reactions, it is posted in the starboard channel:
-
-```
-⭐ 3 | #general
-
-┌─────────────────────────────────────────┐
-│ [Avatar] Jonas                          │
-│                                         │
-│ Today I ate more spaghetti than in my   │
-│ entire life up to this point            │
-│                                         │
-│ 🔗 Jump to message                      │
-│ ⭐ 3 · #general                         │
-└─────────────────────────────────────────┘
-```
-
-### Live update
-
-With each additional reaction, the counter in the starboard post is updated:
-`⭐ 3 → ⭐ 5 → ⭐ 7`
-
-### Below threshold → Remove
-
-If reactions are removed and the count drops below `threshold`, the starboard post is automatically deleted.
-
----
-
-## Starboard Embed Contents
-
-| Field | Content |
+| | |
 |---|---|
-| Author | Avatar + display name of the message author |
-| Description | Original message text (max 2048 characters) |
-| Image | First image attachment (if present) |
-| Link field | 🔗 Direct link to the original message |
-| Footer | `⭐ N · #channel-name` |
-| Color | Yellow |
+| Addon toggle | `addons.starboard` in `config.yml` |
+| Settings | `configs/modules/starboard.yml` (dashboard: Modules → Sternwand) |
+| Dashboard | yes – Mitglieder & Moderation → Sternwand (ranking, stats, remove entries) |
+| Channels/roles from config.yml | `channels.starboard` (fallback when `channelId` is empty) |
 
----
+## Purpose
 
-## Counter Logic
+- When a message reaches the configured number of reactions with the starboard emoji, Grumpy posts it to the starboard (with a link to the original and a counter).
+- The counter updates live. If it drops below the threshold or the original is deleted, the entry disappears again.
+- **Privacy built in:** nothing from channels that `@everyone` cannot see is copied to a public starboard, and nothing from NSFW channels to a non-NSFW starboard.
+- Stars from bots and (by default) the author's own star don't count.
 
-```
-Total reactions
-  - Bot reactions (if ignoreBots: true)
-  - Self-stars (if selfStarAllowed: false)
-= Valid count
-```
+## Setup
 
-**Example** with `threshold: 3`, `ignoreBots: true`, `selfStarAllowed: false`:
-- Jonas writes a message and reacts with ⭐ himself → count: 0 (self-star, immediately excluded)
-- Two more users react → count: 2 (no post yet)
-- Third user reacts → count: 3 → **Starboard post!**
+### In the dashboard
 
----
+1. Select the main server → **Modules → Sternwand**.
+2. Choose the **Starboard-Kanal** (or leave it empty and set the `starboard` channel under **Kanäle & Rollen**).
+3. Adjust **Benötigte Reaktionen** (required reactions) and the emoji if needed, then save.
+
+Under **Mitglieder & Moderation → Sternwand** you see the most-starred messages (period: all-time, 30 days, 7 days), entries, stars and top author. With "Manage Messages" you can remove an entry permanently there.
+
+### Via command
+
+1. Put the channel into `configs/modules/starboard.yml` → `channelId`, or set the `starboard` channel with `/settings channel`.
+2. Grumpy needs "Send Messages", "Embed Links" and "Read Message History" in the starboard channel, and "Read Message History" in the source channels.
 
 ## Commands
 
-### `/starboard top [timeframe] [limit]`
+| Command | Who | What happens |
+|---|---|---|
+| `/starboard top [timeframe] [limit]` | Everyone | Most-starred messages. `timeframe`: all-time (`all`) or this month (`month`, last 30 days). `limit` 1–25, default 10. |
+| `/starboard stats [user]` | Everyone | Server stats (entries, stars) or stats of one member (entries, total stars, best entry). |
+| `/starboard remove message-id` | "Manage Messages" | Permanently removes a message from the starboard. Use the ID of the **original** message, not the starboard post. New stars won't post it again. |
 
-Shows the most-starred messages as a leaderboard.
+## Settings
 
-| Option | Description |
-|---|---|
-| `timeframe` | `all-time` or `this month` |
-| `limit` | How many to show (default 10, max 25) |
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | **Starboard active**. |
+| `channelId` | `""` | **Starboard channel**. Empty = `channels.starboard` from `config.yml`. Without a channel the starboard is inactive. |
+| `emoji` | `⭐` | **Emoji** that counts as a star (Unicode emoji). |
+| `threshold` | `3` | **Required reactions** (1–100) before a message goes to the starboard. |
+| `ignoredChannels` | `[]` | **Ignored channels** – messages from there never go to the starboard. |
+| `ignoreBots` | `true` | **Ignore bots** – bot messages and stars from bots don't count. |
+| `selfStarAllowed` | `false` | **Count own messages** – off = the author's star on their own message isn't counted. |
 
-```
-/starboard top
-/starboard top timeframe: this-month limit: 5
-```
+Per entry Grumpy stores the source channel, original message, starboard post, star count and author.
 
-### `/starboard stats [user]`
+## Examples
 
-Server-wide statistics, or for a specific user (then only their own starred messages).
+### Scenario: meme channel highlights
 
-```
-/starboard stats
-/starboard stats user: @Jonas
-```
+You only want to highlight the best memes, but no bot posts and nothing from the staff channel.
 
-### `/starboard remove <message-id>`
+- `threshold: 5`
+- `ignoredChannels`: add the staff channel
+- `ignoreBots: true`
 
-Admin command: manually removes a message from starboard tracking (overrides the automatic threshold logic).
-**Important:** it expects the ID of the **original** message, not the ID of the starboard post itself.
+When a meme gets 5 ⭐, it appears on the starboard. If it drops to 4, the post is removed again.
 
-```
-/starboard remove message-id: 1234567890123456789
-```
+### Scenario: remove an unsuitable entry
 
-**Permission:** `top` and `stats` are usable by anyone, `remove` requires `Manage Guild`.
+Someone starred an unsuitable message. Copy the ID of the original message and run `/starboard remove message-id:<ID>` – or remove the entry in the dashboard under **Sternwand**. The entry stays blocked.
 
----
+## Troubleshooting
 
-## Custom Emoji
+**Nothing appears on the starboard** – No channel set (`channelId` and `channels.starboard` empty), the source channel is in `ignoredChannels`, or the author starred their own message (doesn't count).
 
-To use a server emoji as the starboard emoji, add the emoji mention in `starboard.yml`:
+**Message from a private channel doesn't reach the starboard** – Intentional: content from non-public channels is not copied to a public starboard (same for NSFW).
 
-```yaml
-emoji: "<:grumpy:1234567890123456>"
-```
+**Another emoji doesn't count** – Only the emoji configured in `emoji` is counted.
 
-To get the emoji mention in Discord: type `\:emoji-name:` → Discord shows the ID.
+## See also
 
----
-
-## Tips
-
-- **Dedicated channel:** Use a dedicated `#starboard` channel with slow mode for a clean overview
-- **Higher threshold:** For larger servers, set `threshold: 5` or higher
-- **Exclude staff areas:** Add staff channels to `ignoredChannels` so internal conversations don't end up on the starboard
-- **Starboard channel excluded:** The starboard channel itself is automatically excluded (no cascading)
+- [Dashboard: Members & Moderation](Dashboard-Members-EN)
+- [Configuration](Configuration-EN)

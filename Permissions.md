@@ -1,91 +1,135 @@
-# Berechtigungen — Wer darf was
+# Rechtemodell
 
-## Übersicht
+> 🇬🇧 [English version](Permissions-EN)
 
-| Aktion | Supporter | Moderator | Admin |
-|---|---|---|---|
-| `/mod warn` | ✅ | ✅ | ✅ |
-| `/mod note` | ✅ | ✅ | ✅ |
-| `/mod mute` (Timeout) | ✅ | ✅ | ✅ |
-| `/mod unmute` | ✅ | ✅ | ✅ |
-| `/mod kick` | ❌ | ✅ | ✅ |
-| `/mod ban` | ❌ | ✅ | ✅ |
-| `/mod softban` | ❌ | ✅ | ✅ |
-| `/mod history` | ✅ | ✅ | ✅ |
-| `/mod unwarn <id>` | ❌ | ✅ | ✅ |
-| `/mod clear` | ❌ | ✅ | ✅ |
-| `/mod reload` | ❌ | ❌ | ✅ |
-| `/report` einreichen | Alle | Alle | Alle |
-| Ticket Claim/Close (Buttons) | ✅ | ✅ | ✅ |
-| `/ticket transfer` | ✅ | ✅ | ✅ |
-| `/tickets force-close` | ❌ | ❌ | ✅ |
-| `/tickets reopen` | ❌ | ❌ | ✅ |
-| `/tickets history` | ❌ | ❌ | ✅ |
-| `/welcome preview*` | ❌ | ❌ | ✅ |
-| `/welcome setup-verify` | ❌ | ❌ | ✅ |
-| `/tickets setup-panel` | ❌ | ❌ | ✅ |
-| `/botstatus` | ❌ | ❌ | ✅ |
-| News posten (DM) | ❌ | ❌ | ✅* |
-| `/voice rename` / `lock` / `limit` / `kick` / `trust` / `untrust` / `transfer` | Channel-Owner | Channel-Owner | Channel-Owner |
-| `/voice claim` / `info` | Jeder im Channel | Jeder im Channel | Jeder im Channel |
-| `/voice reload` | ❌ | ❌ | ✅ |
-| `/help show` / `module` | Alle | Alle | Alle |
-| `/help redeploy` / `reload` | ❌ | ❌ | ✅ |
-| `/cmd <name>` | Alle (oder per `allowed-role`) | Alle | Alle |
-| `/cc list` / `info` | Alle | Alle | Alle |
-| `/cc add` / `edit` / `delete` | ❌ | ❌ | ✅ |
-| `/radio start` / `stop` / `info` / `list` | Alle (im Voice-Channel) | Alle | Alle |
-| `/radio reload` / `passive enable` / `disable` / `status` | ❌ | ❌ | ✅ |
+Wer darf was mit Grumpy? Diese Seite erklärt die drei Ebenen: **Discord-Rechte** bei Slash-Befehlen, **Rollenhierarchie und Rollen-Sicherheit** bei allem, was Rollen vergibt oder Mitglieder trifft, und die **Bereichsrechte im Dashboard**. Die Details je Befehl stehen auf den Modulseiten.
 
-*News-Posts sind auf User-IDs beschränkt, die in `configs/modules/news.yml > adminIds` eingetragen sind.
+## Slash-Befehle: zwei Prüfungen
 
-> Diese Tabelle entspricht den Default-Permissions. Über **Server-Einstellungen → Integrationen → GrumpyCore** kannst du jeden Command pro Rolle/Channel feinjustieren.
+1. **Discord-Freigabe (Standard):** Jeder Befehl bringt eine Standard-Berechtigung mit (z. B. „Server verwalten“). Wer sie nicht hat, sieht den Befehl gar nicht. Serveradmins können das unter **Servereinstellungen → Integrationen → Grumpy** pro Rolle oder Kanal ändern.
+2. **Prüfung im Code:** Weil sich die Discord-Freigabe überschreiben lässt, prüft Grumpy bei sensiblen Befehlen und Unterbefehlen das nötige Recht bei jeder Ausführung selbst. Wer den Befehl sieht, darf ihn also nicht automatisch ausführen.
 
----
+### Überblick
 
-## Rollen-Hierarchie
+| Befehl | Discord-Freigabe | Zusätzlich im Code geprüft |
+|---|---|---|
+| `/mod` | Mitglieder moderieren | `kick`: Mitglieder kicken · `ban`/`tempban`/`softban`/`unban`: Mitglieder bannen · `clear`/`purge`: Nachrichten verwalten · `slowmode`/`nuke`: Kanäle verwalten · `reload`: Server verwalten |
+| `/report` | Alle | – |
+| `/welcome` | Server verwalten | alle außer `preview-*`: Server verwalten |
+| `/settings` | Administrator | – |
+| `/tickets` | Server verwalten | – |
+| `/ticket` | Alle | Ticket-Ersteller bzw. Team-Rollen der Ticket-Kategorie (`staffRoleIds`) |
+| `/announce`, `/embed`, `/event` | Server verwalten | Server verwalten |
+| `/giveaway`, `/rss`, `/youtube`, `/twitch`, `/serverstats`, `/xp`, `/botstatus` | Server verwalten | – |
+| `/reactionrole` | Rollen verwalten | Rollen-Sicherheit (siehe unten) |
+| `/temprole` | Rollen verwalten | Rollen verwalten + Rollen-Sicherheit |
+| `/cc` | Alle | `add`/`edit`/`delete`: Server verwalten |
+| `/cmd` | Alle | je Befehl eingestellte Rollenbeschränkung |
+| `/trigger` | Alle | `add`/`remove`: Server verwalten |
+| `/help` | Alle | `redeploy`/`reload`: Server verwalten |
+| `/birthday` | Alle | `reload`: Server verwalten |
+| `/invites` | Alle | `bonus`/`reload`: Server verwalten |
+| `/mc` | Alle | `setup …`: Server verwalten |
+| `/radio` | Alle | `passive …`/`reload`: Server verwalten; fremde Wiedergabe stoppen/übernehmen nur im selben Sprachkanal oder mit Server verwalten |
+| `/voice` | Alle | nur für den eigenen Kanal; `reload`: Server verwalten |
+| `/poll` | Alle | `create`/`end`: Nachrichten verwalten |
+| `/starboard` | Alle | `remove`: Nachrichten verwalten |
+| `/suggestion` | Alle | `status`: Server verwalten oder Team-Rolle aus `suggestions.staffRoles` |
+| `/remind`, `/rank`, `/leaderboard`, `/ping` | Alle | – |
 
-Du kannst nur User moderieren, die einen **niedrigeren Rang** haben als du. Der Bot prüft das automatisch.
+Die vollständige Befehlsliste findest du in der [Befehlsübersicht](Command-Reference).
 
----
+## Rollenhierarchie
 
-## Support-Rollen einrichten
+Bei Mod-Aktionen gegen Mitglieder (Verwarnen, Timeout, Kick, Bann) gilt – im Befehl wie im Dashboard:
 
-In `configs/config.yml`:
+- Deine höchste Rolle muss **über** der höchsten Rolle des Ziels liegen. Der Serverinhaber ist davon ausgenommen.
+- Grumpys höchste Rolle muss ebenfalls über dem Ziel liegen.
+- Dich selbst, Bots und den Serverinhaber kannst du nicht bestrafen.
+- Die automatische Eskalation nach einer manuellen Verwarnung geht nur bis zu der Strafe, die du selbst verhängen dürftest.
 
-```yaml
-roles:
-  support:
-    - "SUPPORTER_ROLE_ID"
-    - "MOD_ROLE_ID"
-    - "ADMIN_ROLE_ID"
-```
+## Rollen-Sicherheit
 
-Diese Liste gilt als **globaler Fallback**. Pro Ticket-Kategorie kann zusätzlich `staffRoleIds` in `tickets.yml` gesetzt werden — dann gewinnt diese spezifische Liste für die Kategorie.
+Wenn Grumpy Rollen im Auftrag anderer vergibt – bei [Selbst wählbare Rollen](GrumpyReactionRoles), [Rollen auf Zeit](GrumpyTempRoles), Rollen-Befehlen aus [Eigene Befehle](GrumpyCommands) und den entsprechenden Dashboard-Bereichen – prüft Grumpy beim Einrichten:
 
-**Discord-Berechtigung:** „Threads verwalten" / „Channels anzeigen" im Ticket-Bereich vergeben → alle Ticket-Channels automatisch sichtbar.
+1. Nie `@everyone` und nie von Integrationen verwaltete Rollen.
+2. Grumpy braucht „Rollen verwalten“ und die Rolle muss **unter** Grumpys höchster Rolle liegen.
+3. Die Rolle muss unter **deiner** höchsten Rolle liegen (Serverinhaber ausgenommen).
+4. Rollen mit **gefährlichen Rechten** darf nur einrichten, wer Administrator ist (oder der Inhaber).
 
----
+**Gefährliche Rechte** sind: Administrator, Server verwalten, Rollen verwalten, Kanäle verwalten, Webhooks verwalten, Nachrichten verwalten, Mitglieder bannen, Mitglieder kicken, Mitglieder moderieren, @everyone/@here erwähnen.
 
-## Bot-Permissions (Discord-seitig)
+[Sticky Roles](GrumpyWelcome) geben solche Rollen grundsätzlich nie zurück – auch nicht an frühere Admins.
 
-Der Bot selbst braucht je nach Modul folgende Discord-Permissions im jeweiligen Channel:
+## Rollen-Pings
 
-| Permission | Bit | Pflicht? | Wofür |
-|---|---|---|---|
-| `View Channel`, `Send Messages`, `Embed Links` | — | ✅ | Alles |
-| `Manage Channels`, `Move Members` | — | ✅ (Voice) | Voice-Modul (Channel-Erstellung & User moven) |
-| `Manage Roles` | — | ✅ (Welcome) | Verifizierte / unverifizierte Rolle setzen |
-| `Manage Messages` | — | ✅ (Mod) | Auto-Mod, `/mod clear` |
-| `Connect` + `Speak` | — | ✅ (Music) | In Voice-Channels joinen und Audio senden |
-| `Set Voice Channel Status` | `1 << 48` | optional (Music) | Now-Playing-Anzeige unter dem Voice-Channel-Namen — ohne diese Permission läuft das Radio normal weiter, nur die „🎵 Station · Artist - Title"-Zeile fehlt |
+Wenn du einstellst, dass Grumpy später eine Rolle anpingt (Ankündigungen, Feeds …), musst du diese Rolle selbst pingen dürfen: `@everyone`, `@here` und nicht erwähnbare Rollen verlangen das Recht „@everyone, @here und alle Rollen erwähnen“.
 
----
+## Team-Rollen in `config.yml`
 
-## Commands konfigurieren
+| Key | Wofür |
+|---|---|
+| `roles.support` | Rollen, die die Buttons an `/report`-Meldungen benutzen dürfen (zusätzlich zu „Mitglieder moderieren“). Für Timeout/Kick/Bann braucht der Klickende trotzdem das passende Discord-Recht. **Nicht** für Tickets. |
+| `roles.alert-ping` | Wird beim Anti-Nuke-Alarm angepingt. |
+| `roles.unverified`, `roles.member` | Rollen der [Verifizierung](GrumpyWelcome). |
 
-**Server-Einstellungen → Integrationen → GrumpyCore [BOT]**
+Ticket-Zugriff regelst du pro Kategorie über `staffRoleIds` (siehe [Tickets](GrumpyTickets)).
 
-Dort kannst du für jeden Command einstellen, welche Rollen ihn nutzen dürfen und in welchen Channels er verfügbar ist.
+## Dashboard-Zugriff
 
-> Da der Bot **per-guild Slash-Commands** verwendet, sind Änderungen sofort aktiv — kein 1h-Cache.
+### Wer kommt rein?
+
+Das Dashboard prüft deine Rechte bei **jeder** Anfrage neu gegen Discord – eine entzogene Rolle wirkt sofort, ohne neues Login.
+
+| Modus | Wer hat Zugriff |
+|---|---|
+| **Rollenregeln aus** (Standard) | Serverinhaber, Administratoren und Mitglieder mit „Server verwalten“ – jeweils Vollzugriff. |
+| **Rollenregeln an** (nur Hauptserver) | Serverinhaber und Administratoren behalten Vollzugriff. Alle anderen nur über zugewiesene Rollen, und nur für die freigegebenen Bereiche. „Server verwalten“ allein reicht dann nicht mehr. |
+
+Die Rollenregeln stellst du unter **Dashboard-Zugriff** ein (nur im Hauptserver und nur für Inhaber/Administratoren sichtbar). Gespeichert werden sie in `config.yml` unter `dashboard.access` (höchstens 30 Rollen). Auf anderen Servern, auf denen Grumpy ist, gilt immer der Modus „Rollenregeln aus“.
+
+### Bereiche und Stufen
+
+Jede Rolle bekommt pro Bereich **Kein Zugriff**, **Lesen** oder **Bearbeiten**. Hat jemand mehrere Rollen, gilt jeweils die höchste Stufe.
+
+| Bereich (Key) | Im Dashboard |
+|---|---|
+| Übersicht und Statistik (`overview`) | Dashboard-Startseite, Trends |
+| Module und Einstellungen (`modules`) | Module (Schalter) und Einstellungs-Editor |
+| Kanäle und Rollen (`core`) | Kanäle & Rollen |
+| Tickets (`tickets`) | Verwalten → Tickets |
+| Moderation und Fälle (`cases`) | Verwalten → Fallhistorie, Mod-Aktionen |
+| Verlosungen (`giveaways`) | Verwalten → Verlosungen |
+| Minecraft-Status (`minecraft`) | Verwalten → Minecraft |
+| Inhalte erstellen (`create`) | Embeds, Ankündigungen, Events, Umfragen |
+| Reaktionsrollen (`reactionroles`) | Selbst wählbare Rollen |
+| Befehle und Trigger (`commands`) | Eigene Befehle, Trigger |
+| Feeds (`feeds`) | RSS, YouTube, Twitch |
+| Zähler (`counters`) | Server-Zähler |
+| Levelsystem (`leveling`) | Level & XP |
+| Temporäre Rollen (`temproles`) | Rollen auf Zeit |
+| Einladungen (`invites`) | Einladungen |
+| Starboard (`starboard`) | Sternwand |
+| Vorschläge (`suggestions`) | Vorschläge |
+| Geburtstage (`birthdays`) | Geburtstage |
+| Radio (`radio`) | Radio |
+
+**Nur für Inhaber und Administratoren:** Dashboard-Zugriff und Server-Backup.
+
+**Nur im Hauptserver:** Module (Schalter und Einstellungen), Kanäle & Rollen und Dashboard-Zugriff. Diese Einstellungen gelten global für den ganzen Bot.
+
+### Discord-Rechte gelten zusätzlich
+
+Ein Bereichsrecht öffnet nur die Seite. Die Aktion selbst prüft Grumpy mit deinen echten Discord-Rechten – genau wie beim Slash-Befehl. Beispiel: Mit „Bearbeiten“ auf Moderation und Fälle, aber ohne „Mitglieder bannen“, kannst du im Dashboard niemanden bannen.
+
+Mehr dazu: [Dashboard – Einstieg & Zugriff](Dashboard).
+
+## Grumpys eigene Rechte
+
+Damit alles funktioniert, braucht Grumpy auf dem Server passende Rechte (u. a. Rollen verwalten, Kanäle verwalten, Mitglieder kicken/bannen/moderieren, Nachrichten verwalten, Audit-Log anzeigen, Verbinden/Sprechen für das Radio) und eine Rolle möglichst weit oben in der Rollenliste. Den Einladungslink beschreibt [Ersteinrichtung](First-Setup).
+
+## Siehe auch
+
+- [Schutzfunktionen](Security)
+- [Moderation](GrumpyMod)
+- [Dashboard](Dashboard)

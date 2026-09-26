@@ -1,120 +1,96 @@
-# Suggestions — Suggestion System
+# Suggestions (`suggestions`)
 
-GrumpySuggestions allows members to submit feedback and ideas. Suggestions are posted as embeds in the configured channel — with automatic 👍/👎 reactions. Staff can change the status and notify the author via DM.
+> 🇩🇪 [Deutsche Version](GrumpySuggestions)
 
----
+Members submit suggestions via slash command, the community votes with reactions, and the team sets a status. The author gets a DM on every status change.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.suggestions` in `config.yml` |
+| Settings | `configs/modules/suggestions.yml` (dashboard: Modules → Vorschläge) |
+| Dashboard | yes – Mitglieder & Moderation → Vorschläge (review, set status) |
+| Channels/roles from config.yml | `channels.suggestions` (fallback when `channelId` is empty) |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  suggestions: true
+- One channel acts as the suggestion board: every suggestion is posted as an embed with a running number (`#12`).
+- Grumpy automatically adds 👍 and 👎 (configurable) under each suggestion as a vote.
+- Optionally, each suggestion gets its own discussion thread.
+- The team assigns one of five statuses: **Pending** (`pending`), **Approved** (`approved`), **Denied** (`denied`), **In progress** (`in-progress`), **Implemented** (`implemented`). The embed is updated, optionally with a note.
 
-channels:
-  suggestions: "CHANNEL_ID"   # Where suggestions are posted
-```
+## Setup
 
-On first start, `configs/modules/suggestions.yml` is created.
+### In the dashboard
 
----
+1. Select the main server and open **Modules → Vorschläge**.
+2. Set **Kanal** (channel) to your suggestion channel (or leave it empty and set the `suggestions` channel under **Kanäle & Rollen**).
+3. Use **Team-Rollen** (staff roles) to define who may change the status besides "Manage Server".
+4. Save – the change applies immediately.
 
-## suggestions.yml
+Manage submitted suggestions under **Mitglieder & Moderation → Vorschläge**: filter by status, change the status, add a note. The author is notified exactly as with the command.
 
-```yaml
-enabled: true
-channelId: ""               # Empty = falls back to channels.suggestions in config.yml
-cooldownMinutes: 60         # Minutes between suggestions per user (0 = no cooldown)
-minLength: 10               # Minimum length in characters
-maxLength: 500              # Maximum length in characters
-voteUpEmoji: "👍"
-voteDownEmoji: "👎"
-dmOnStatusChange: true      # Notify the user via DM when status changes
-staffRoles: []              # Role IDs allowed to use /suggestion status
-                            # Empty = Manage Guild only
-```
+### Via command
 
-> **Channel fallback:** If `channelId` is empty, `channels.suggestions` from `config.yml` is used.
-
----
+1. Put the channel ID into `configs/modules/suggestions.yml` → `channelId`, or set the `suggestions` channel centrally with `/settings channel`.
+2. Restart the bot or wait until the YAML is reloaded (saving in the dashboard reloads immediately).
+3. Test with `/suggestion submit`.
 
 ## Commands
 
-### `/suggestion submit <text>`
+| Command | Who | What happens |
+|---|---|---|
+| `/suggestion submit text` | Everyone | Submits a suggestion. Length between `minLength` and `maxLength`, then the cooldown applies. Ephemeral reply with the number. |
+| `/suggestion status id status [note]` | "Manage Server" or one of the `staffRoles` | Sets the status (Pending, Approved, Denied, In progress, Implemented), updates the embed and DMs the author (if `dmOnStatusChange` is on). Note max. 300 characters. |
+| `/suggestion list [status]` | Everyone | Shows the latest 15 suggestions, optionally filtered by status (ephemeral). |
+| `/suggestion top [limit]` | Everyone | Ranking by votes (👍 minus 👎), read live from the reactions. Only the 50 newest suggestions are considered; `limit` 1–25, default 10. |
 
-Submit a suggestion.
+## Settings
 
-- **Permission:** Everyone (with cooldown)
-- **Text:** 10–500 characters (configurable)
-- **Cooldown:** Default 60 minutes
-- **Result:** Embed in the suggestions channel with 👍/👎 reactions + suggestion ID (`#N`)
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | **Suggestions active** – off = all commands reply "disabled". |
+| `channelId` | `""` | **Channel** for new suggestions. Empty = `channels.suggestions` from `config.yml`. |
+| `cooldownMinutes` | `60` | **Cooldown (minutes)** between two suggestions by the same member (0–1440, 0 = off). |
+| `minLength` | `10` | **Minimum length (characters)** of a suggestion. |
+| `maxLength` | `500` | **Maximum length (characters)**. Also registered as the input limit of the slash option (max. 4000) – that limit only changes after a restart. |
+| `voteUpEmoji` | `👍` | **Upvote emoji**. |
+| `voteDownEmoji` | `👎` | **Downvote emoji**. |
+| `dmOnStatusChange` | `true` | **DM the author on status change**. |
+| `staffRoles` | `[]` | **Staff roles** allowed to change the status. Empty = "Manage Server" only. |
+| `threadEnabled` | `true` | **Create a discussion thread** for each new suggestion. If that fails, the suggestion is still posted. |
+| `threadAutoArchiveMinutes` | `1440` | **Archive thread after (minutes)** – allowed: `60`, `1440`, `4320`, `10080`. |
 
----
+Stored per suggestion in the database: number, author, text, status, channel, message and note.
 
-### `/suggestion status <id> <status> [note]`
+## Examples
 
-Change the status of a suggestion. Updates the embed appearance.
+### Scenario: suggestion board with a staff role
 
-- **Permission:** Manage Guild or configured staff roles
-- **Args:**
-  - `id` — Suggestion number (#N)
-  - `status` — Choose from 5 states
-  - `note` — Admin note (optional, max 300 characters)
+You want the role "Community Team" to handle suggestions without having "Manage Server".
 
-| Status | Emoji | Color | Meaning |
-|---|---|---|---|
-| `pending` | ⏳ | Yellow | Still open |
-| `approved` | ✅ | Green | Accepted |
-| `denied` | ❌ | Red | Rejected |
-| `in-progress` | 🔄 | Blue | In progress |
-| `implemented` | 💡 | Purple | Implemented |
+1. Dashboard → **Modules → Vorschläge** → **Team-Rollen**: add "Community Team".
+2. A member runs `/suggestion submit text:A Minecraft event channel would be cool`.
+3. Grumpy posts `#7` in the suggestion channel, adds 👍/👎 and opens a thread.
+4. The team runs `/suggestion status id:7 status:In progress note:Coming next week` – the embed shows the new status, the author gets a DM.
 
-If `dmOnStatusChange: true`, the author is automatically notified via DM (including the note if provided).
+### Scenario: slowing down spam
 
----
+Set `cooldownMinutes` to `720` and `minLength` to `30`. That allows at most two suggestions per member per day and rejects one-word suggestions.
 
-### `/suggestion list [status]`
+## Troubleshooting
 
-Show the last 15 suggestions, optionally filtered by status.
+**"No suggestion channel configured"** – Neither `channelId` nor `channels.suggestions` is set. Fill in one of them.
 
-- **Permission:** Everyone
+**No thread appears** – Grumpy needs "Create Public Threads" in the suggestion channel. Without it the suggestion is posted without a thread.
 
----
+**Member gets no DM** – The member has DMs from server members disabled. The status is still set.
 
-### `/suggestion top [limit]`
+**`/suggestion top` ignores old suggestions** – Only the 50 newest suggestions are evaluated, because votes are read live from Discord.
 
-Shows the most upvoted (current) suggestions, sorted by 👍 reactions.
+**Staff member can't set a status** – The role is missing from `staffRoles`, or the member lacks "Manage Server".
 
-- **Permission:** Everyone
-- **`limit`:** how many to show (default 10, max 25)
+## See also
 
-```
-/suggestion top
-/suggestion top limit: 5
-```
-
----
-
-## Suggestion Embed
-
-```
-┌─────────────────────────────────────────┐
-│ ⏳ Suggestion #42                       │
-│                                         │
-│ New channel for Minecraft screenshots   │
-│                                         │
-│ Status: Pending · By @Jonas · #42       │
-└─────────────────────────────────────────┘
-👍  👎
-```
-
-After a status change by staff, the embed's color and emoji update. An admin note appears as an additional field.
-
----
-
-## Tips
-
-- **Share the workload:** Set `staffRoles` to support roles so not everyone needs admin permissions.
-- **No cooldown:** Use `cooldownMinutes: 0` for events or feedback phases.
-- **Dedicated channel:** Create a `#suggestions` channel and add it to `channels.suggestions` for a clean overview.
+- [Polls](GrumpyPolls-EN) – for quick votes with fixed answers
+- [Dashboard: Members & Moderation](Dashboard-Members-EN)
+- [Configuration](Configuration-EN)

@@ -1,112 +1,93 @@
-# Giveaways — Raffles with Buttons
+# Giveaways (`giveaways`)
 
-GrumpyGiveaways starts time-limited raffles with an entry button, automatically draws winners when they end, and allows manual ending and re-rolling.
+> 🇩🇪 [Deutsche Version](GrumpyGiveaways)
 
----
+Timed giveaways with an entry button, automatic drawing and rerolls.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.giveaways` in `config.yml` |
+| Settings | no YAML, everything is stored in the database |
+| Dashboard | yes – Verwalten → Verlosungen (start, end early, reroll) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  giveaways: true   # Default: true
-```
+- You start a giveaway with a prize, duration, number of winners and an optional required role.
+- Members enter via a button; clicking again withdraws the entry.
+- At the end Grumpy randomly draws the winners, updates the message and announces them. If there are fewer entrants than winner slots, all entrants win.
+- A reroll draws new winners from the same entrants (previous winners are not excluded).
 
-No dedicated `configs/modules/giveaways.yml` — the module has no YAML config file. All data (active/ended giveaways, entries) is stored exclusively in the database.
+The expiry check runs every 30 seconds. Giveaways that became due during a restart are drawn right after startup.
 
----
+## Setup
+
+### In the dashboard
+
+**Verwalten → Verlosungen** shows running and ended giveaways with entrant count, end time and who started them.
+
+- **Neue Verlosung** (new giveaway): fill in channel, **Preis** (prize), **Anzahl Gewinner** (1–20), **Ende** (date/time) and optionally **Nur mit Rolle** (required role), then create.
+- **Jetzt beenden** (end now): draws the winners immediately.
+- **Neu auslosen** (reroll): for ended giveaways, draws new winners.
+
+Every action asks for confirmation first and is written to the audit log.
+
+### Via command
+
+No setup needed. Run `/giveaway start` in the desired channel (or with `channel`).
 
 ## Commands
 
-All subcommands require the **Manage Guild** permission.
-
-### `/giveaway start <duration> <prize> [winners] [required-role] [channel]`
-
-Starts a new giveaway.
-
-| Option | Required | Description |
+| Command | Who | What happens |
 |---|---|---|
-| `duration` | yes | Duration, e.g. `30m`, `1h`, `3d` (units: `s`, `m`, `h`, `d`, combinable like `1h30m`) |
-| `prize` | yes | What's being given away (max. 256 characters) |
-| `winners` | no | Number of winners, 1–20 (default: 1) |
-| `required-role` | no | Role required to enter |
-| `channel` | no | Target channel (Text or Announcement) — default: current channel |
+| `/giveaway start duration prize [winners] [required-role] [channel]` | "Manage Server" (and send permission in the target channel) | Starts the giveaway. `duration` e.g. `30m`, `1h`, `3d`, `1d12h` (plain number = minutes, max. 366 days). `winners` 1–20, default 1. `required-role`: only members with this role can enter. `channel`: text or announcement channel, default is the current one. |
+| `/giveaway end id` | "Manage Server" | Ends a running giveaway immediately and draws the winners. `id` via autocomplete (prize). |
+| `/giveaway reroll id` | "Manage Server" | Draws new winners for an ended giveaway. Autocomplete shows the most recently ended ones. |
+| `/giveaway list` | "Manage Server" | Lists running giveaways with channel, remaining time and short ID (ephemeral). |
+| "Enter" button | Everyone (with the required role, if set) | Enter or leave the giveaway. |
 
-```
-/giveaway start duration:1h prize:Discord Nitro
-/giveaway start duration:3d prize:Steam Key winners:3 required-role:@Booster channel:#giveaways
-```
+"Manage Server" is the command's default permission in Discord; you can adjust it under **Server Settings → Integrations**.
 
----
+## Settings
 
-### `/giveaway end <id>`
+The module has no YAML. Per giveaway Grumpy stores in the database:
 
-Ends a running giveaway immediately and draws the winners.
-
-```
-/giveaway end id:<pick a giveaway via autocomplete>
-```
-
-The `id` option has **autocomplete** — it lists active giveaways, searchable by prize name.
-
----
-
-### `/giveaway reroll <id>`
-
-Draws new winners for an **already-ended** giveaway from the same entry pool (does not exclude previous winners).
-
-```
-/giveaway reroll id:<pick an ended giveaway>
-```
-
-Here the `id` option's autocomplete lists the most recently ended giveaways (up to 25).
-
----
-
-### `/giveaway list`
-
-Lists all of the server's active giveaways with prize, channel, relative end time, and short ID.
-
-```
-/giveaway list
-```
-
----
-
-## Entering via Button
-
-Every giveaway message has a **🎉 Enter**-button:
-
-- Clicking **toggles** entry: clicking again leaves the giveaway — no second command needed.
-- If a `required-role` is set, it's checked on click; if missing, the user gets an ephemeral error instead of being entered.
-- Once the giveaway has ended, the button is **disabled** and a click on an already-ended giveaway is rejected.
-- All responses to the button are **ephemeral** (visible only to the clicking user).
-
----
-
-## Lifecycle & Drawing
-
-- A background job checks **every 30 seconds** whether any giveaways are due (end time reached).
-- On expiry, the original message is edited (embed status → "ended", button disabled) and a result message with the winners is posted (including a mention ping).
-- **Drawing:** Winners are picked randomly from all entrants, without replacement. If there are fewer entrants than `winners` requires, fewer (or zero) winners are drawn accordingly.
-- **`/giveaway end`** works identically, just triggered manually and immediately — useful for ending a giveaway early.
-- **`/giveaway reroll`** draws again from the same entry pool — note: previously drawn winners can be drawn again, they are not excluded.
-- Ended giveaways remain in the database (for `/giveaway reroll` autocomplete) and cannot be deleted via commands.
-
----
-
-## Embed Display
-
-The giveaway embed shows:
-
-| Field | Content |
+| Field | Meaning |
 |---|---|
-| Title | 🎉 + prize |
-| Winners | Number of winners to be drawn |
-| Entries | Current entry count (live) |
-| Host | Who started the giveaway |
-| Required role | Only shown if a `required-role` is set |
-| Footer / Timestamp | Relative end time (active) or "Giveaway ended" |
+| Prize | Text, max. 256 characters (dashboard: 200) |
+| Channel / message | Where the giveaway is posted |
+| Number of winners | 1–20 |
+| Required role | Optional; without it, entering is not possible |
+| Started by | Who created the giveaway |
+| End | Time of the draw |
+| Status | running / ended / rerolled |
+| Entrants | One entry per member |
 
-Color: green (active) → gray (ended).
+## Examples
+
+### Scenario: weekend giveaway for boosters
+
+```
+/giveaway start duration:2d prize:Nitro Classic winners:1 required-role:@Server Booster channel:#giveaways
+```
+
+Only boosters can enter. After two days Grumpy draws the winner and pings them.
+
+### Scenario: the winner doesn't respond
+
+After the draw the winner doesn't get in touch. `/giveaway reroll id:Nitro Classic` (pick it from autocomplete) draws a new winner – or use **Neu auslosen** in the dashboard.
+
+## Troubleshooting
+
+**"Invalid duration"** – Use a format like `90m`, `2h`, `1d12h`; more than 366 days is not allowed.
+
+**Member can't enter** – The giveaway has a required role the member lacks. Grumpy tells them via an ephemeral reply.
+
+**Giveaway doesn't show up in `/giveaway end`** – It has already ended. For ended giveaways there is only `/giveaway reroll`.
+
+**Message could not be posted** – Grumpy lacks permissions in the target channel ("Send Messages", "Embed Links"). The giveaway is then not created at all.
+
+## See also
+
+- [Events](GrumpyEvents-EN)
+- [Dashboard: Members & Moderation](Dashboard-Members-EN)

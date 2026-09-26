@@ -1,120 +1,69 @@
-# Reminders — Personal Reminders
+# Reminders (`reminders`)
 
-GrumpyReminders lets every user set their own reminders (`/remind add`), which the bot delivers via DM once they expire — with a fallback to the origin channel if DMs are closed.
+> 🇩🇪 [Deutsche Version](GrumpyReminders)
 
----
+Personal reminders for every member: when the time is up, Grumpy sends you a direct message.
 
-## Activation
+| | |
+|---|---|
+| Addon toggle | `addons.reminders` in `config.yml` |
+| Settings | no YAML, everything lives in the database |
+| Dashboard | no (personal command, intentionally not in the dashboard) |
+| Channels/roles from config.yml | none |
 
-In `configs/config.yml`:
+## Purpose
 
-```yaml
-addons:
-  reminders: true
+“Remind me about the server restart in 2 hours” – without an external app. Every member only sees and manages their own reminders.
+
+- Grumpy checks every **30 seconds** whether reminders are due.
+- Delivery via **DM**. If your DMs are closed (or Grumpy no longer shares a server with you), Grumpy posts the reminder with a mention in the channel where you created it instead.
+- Reminders survive bot restarts (they live in the database).
+
+## Setup
+
+### In the dashboard
+
+Not available – reminders are personal and are created by command only. You can still switch the module on and off under **Module**.
+
+### Via command
+
 ```
-
-> This module is **purely database-backed** — there is no `configs/modules/reminders.yml`. There are no configurable settings, and therefore no `reload` subcommand.
-
----
+/remind add in:2h message:Restart the server
+```
 
 ## Commands
 
-### `/remind add <in> <message>`
+| Command | Who may use it | What happens |
+|---|---|---|
+| `/remind add` | Everyone | Creates a reminder. Options: `in` (duration, e.g. `30m`, `2h`, `1d12h`, required, max. 1 year), `message` (text, max. 500 characters, required). Reply (only for you) with ID `R-…` and time. |
+| `/remind list` | Everyone | Shows your pending reminders with ID `R-…`, time and start of the text (only for you). |
+| `/remind cancel` | Everyone (own only) | Deletes your reminder with the given `id` (number without `R-`). |
 
-Sets a new reminder.
+Durations: number + unit `s`, `m`, `h`, `d`, combinable. A bare number counts as minutes.
 
-| Option | Description |
-|---|---|
-| `in` | Duration, e.g. `30m`, `2h`, `1d12h` (see format below) |
-| `message` | Reminder text, max **500 characters** |
+## Settings
 
-```
-/remind add in:30m message:Take coffee off the stove
-/remind add in:2h message:Prepare for meeting
-/remind add in:1d12h message:Check server backup
-```
+No YAML file. Per reminder Grumpy stores: user, server, origin channel (for the fallback), text and due time.
 
-Reply (ephemeral):
-```
-⏰ Reminder R-42 set — I'll ping you in 1d 12h (in 1 day).
-```
+Limits: at most **25 pending reminders per user**, text max. 500 characters, duration max. 1 year.
 
----
+## Examples
 
-### `/remind list`
+### Scenario: Don't miss an event
 
-Shows up to 10 pending reminders of the user, sorted by due date.
+1. `/remind add in:1d message:Community evening at 8 pm!`
+2. Tomorrow at the same time the DM from Grumpy arrives.
+3. Not needed after all? `/remind list` → `R-17` → `/remind cancel id:17`.
 
-```
-/remind list
-```
+## Troubleshooting
 
-Format per line: `R-<id>` · relative Discord timestamp · message (truncated to 100 characters).
+**No DM received** – Your DMs for this server are closed. The reminder is then posted with a mention in the origin channel. If that was deleted too, it is lost (log entry `[reminders]`).
 
----
+**“Invalid duration” / “too long”** – Check the format (`1h30m`, not `1.5 hours`); more than one year is not allowed.
 
-### `/remind cancel <id>`
+**Limit reached** – 25 pending reminders per person. Delete old ones with `/remind cancel`.
 
-Cancels one of your own, not-yet-fired reminders by its `R-#` ID (enter just the number).
+## See also
 
-```
-/remind cancel id:42
-```
-
-Fails if the ID doesn't exist or belongs to another user.
-
----
-
-## Duration Format
-
-`parseDuration` accepts combinations of `s` (seconds), `m` (minutes), `h` (hours), `d` (days) — or a plain number (= minutes).
-
-| Input | Meaning |
-|---|---|
-| `45` | 45 minutes |
-| `30m` | 30 minutes |
-| `2h` | 2 hours |
-| `1d12h` | 1 day 12 hours |
-| `1h30m` | 1 hour 30 minutes |
-
-- Maximum **1 year** ahead (`60 * 24 * 365` minutes) — anything above that is rejected.
-- Invalid/incomplete input (e.g. `1h garbage`) is rejected.
-
----
-
-## Limits
-
-| Limit | Value |
-|---|---|
-| Max. simultaneous pending reminders per user | **25** |
-| Max. message length | **500 characters** |
-| Max. lead time | **1 year** |
-
-When the limit is reached, an existing reminder must first be cancelled with `/remind cancel`.
-
----
-
-## The Runner
-
-Every **30 seconds** the bot scans the database for due reminders (`remindAt <= now`) and fires them.
-
-**Flow per due reminder:**
-1. The reminder is **atomically claimed** (per-row `deleteMany`, not just read) — this guarantees that if two ticks overlap (e.g. a slow DM send running past the next 30s tick), only one of them delivers the reminder.
-2. The bot tries to reach the user via **DM** (embed with title, message, footer `R-<id>`).
-3. **Fallback:** If the DM fails (DMs closed, no shared guild anymore), the reminder is instead posted in the **origin channel**, pinging `@User`.
-4. If the channel is also unreachable, only a warning is logged — the reminder is considered consumed (deleted from the DB) and is not retried.
-
-```
-Tick every 30s
-  └─ atomically claim due reminders
-       └─ send DM to user
-            ├─ success → done
-            └─ failed → fallback: origin channel + @ping
-                 └─ channel unreachable → log warning only
-```
-
----
-
-## Permissions
-
-All commands (`add`, `list`, `cancel`) are usable by every server user — there is no admin restriction. Only the owning user can view/cancel their own reminders. Guild-only (no DM context for the slash command itself).
+- [Announcements](GrumpyAnnouncements-EN) – scheduled messages for everyone
+- [Command reference](Command-Reference-EN)

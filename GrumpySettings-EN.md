@@ -1,110 +1,92 @@
-# Settings — central config management
+# Settings (`settings`)
 
-`/settings` is the central command for toggling addons and setting channel IDs **without** editing `config.yml` by hand. Changes are written atomically to `configs/config.yml` (write to a temp file + rename, so there's no risk of a corrupted config if the process crashes mid-write).
+> 🇩🇪 [Deutsche Version](GrumpySettings)
 
-> This module has **no** dedicated `configs/modules/settings.yml` — `/settings` is a pure command that patches `config.yml` directly. There is no Zod schema file to document.
+The `/settings` command edits the central `configs/config.yml` straight from Discord: turn modules on and off and set the central channel IDs. The dashboard offers the same under **Modules** and **Channels & roles**.
 
----
+| | |
+|---|---|
+| Addon toggle | `addons.settings` in `config.yml` |
+| Settings | no YAML of its own – writes to `configs/config.yml` (`addons.*`, `channels.*`) |
+| Dashboard | yes – **Modules** (toggles) and **Channels & roles**, both on the main server only |
+| Channels/roles from config.yml | all `channels.*` |
 
-## Activation
+## Purpose
 
-`/settings` is a core command and always available — no `addons.*` entry needed.
+- Quickly disable a module without editing the file via SFTP.
+- Set or move channels without restarting the bot.
+- See at a glance which modules are active.
 
-**Permission:** `Administrator` by default (via `setDefaultMemberPermissions`). Server admins can override this per role/channel in Discord's Integrations settings.
+Grumpy writes the file **preserving comments** and atomically (first to a temp file, then renamed) – a crash mid-write never leaves a broken `config.yml`.
 
----
+## Setup
 
-## Important: addon vs. channel — different behavior
+### In the dashboard
 
-| Subcommand | Effect | Restart required? |
-|---|---|---|
-| `/settings addon` | Writes `addons.<key>` to `config.yml` | **Yes** — modules are only loaded/unloaded at bot startup; toggling at runtime does not hot-load the module |
-| `/settings channel` | Writes `channels.<key>` to `config.yml` | **No** — takes effect immediately, since modules read channel IDs live from the in-memory config |
+- **Modules**: tiles with an on/off switch per module. Dashboard note: changes to the switches take effect after a bot restart.
+- **Channels & roles**: all `channels.*` and `roles.*` as pickers.
 
-`/settings addon` explicitly includes a warning in its reply that a restart is required.
+Both pages are **global** (one `config.yml` for the whole bot) and are therefore only visible when you have selected the **main server** (`guildId`) in the dashboard. Details: [Dashboard: settings](Dashboard-Settings-EN).
 
----
+### With commands
+
+Just run `/settings …` on the main server – nothing to prepare.
 
 ## Commands
 
-### `/settings addon <module> <enabled>`
+| Command | Who may use it | What happens |
+|---|---|---|
+| `/settings addon module enabled` | Administrator | Turns `addons.<module>` on or off (autocomplete for the module name). **Takes effect only after a bot restart.** |
+| `/settings channel key channel` | Administrator | Sets `channels.<key>` to the chosen channel. Takes effect **immediately**. |
+| `/settings show` | Administrator | Shows all addon toggles with 🟢/🔴. |
 
-Enables/disables a module in `config.yml` under `addons.<module>`.
+**Channel keys for `/settings channel`:** `welcome`, `verify`, `mod-log`, `alert`, `staff`, `support`, `ticket-log`, `news`, `voice-lobby`, `help`, `radio`, `suggestions`, `starboard`, `levelup`.
 
-- `module`: string with autocomplete, must be one of the valid addon keys (see list below)
-- `enabled`: `true`/`false`
+- `voice-lobby` and `radio` require a **voice channel**, all others a text or announcement channel.
+- For `help`, `verify` and `support` Grumpy reminds you to repost the panel: `/help redeploy`, `/welcome setup-verify` or `/tickets setup-panel`.
 
-```
-/settings addon module:leveling enabled:true
-/settings addon module:polls enabled:false
-```
+**Module keys for `/settings addon`:** `welcome`, `mod`, `tickets`, `news`, `voice`, `help`, `customcmd`, `music`, `reactionroles`, `leveling`, `suggestions`, `polls`, `starboard`, `reminders`, `birthdays`, `rss`, `giveaways`, `serverstats`, `announcements`, `events`, `settings`, `youtube`, `twitch`, `triggers`, `invites`, `embed`, `temproles`, `minecraft`.
 
-Invalid keys are rejected (protects against a typo writing an arbitrary new `addons.*` key into `config.yml`).
+## Settings
 
-**Valid addon keys:**
+The module has no YAML of its own. It edits these blocks in `configs/config.yml` (full reference: [Configuration](Configuration-EN)):
 
-```
-welcome, mod, tickets, news, voice, help, customcmd, music,
-reactionroles, leveling, suggestions, polls, starboard,
-reminders, birthdays, rss, giveaways, serverstats,
-announcements, events, triggers
-```
+| Key | Default | Meaning |
+|---|---|---|
+| `addons.<module>` | `true` | Module loaded (commands, listeners, background jobs). `false` = skipped entirely at startup |
+| `channels.<key>` | `""` | Central channel ID for that purpose |
 
-> ⚠️ **A bot restart is required** for the change to take effect. The bot confirms the toggle immediately but only updates the in-memory value (relevant for an immediate `/settings show` in the same process) — actual module registration only happens at boot.
+Roles (`roles.*`) are set in the dashboard under **Channels & roles** or directly in the file – there is no subcommand for them.
 
----
+## Why do addon toggles need a restart?
 
-### `/settings channel <key> <channel>`
+At startup Grumpy only loads modules whose toggle is on; disabled modules are not registered at all and their background jobs are not started. A toggle flipped at runtime therefore only lands in the file and takes effect on the next start. `/settings addon` and the dashboard both point this out. Channel IDs, on the other hand, are read fresh on every use – they apply immediately.
 
-Sets a channel ID used by the bot under `channels.<key>` in `config.yml`.
+## Examples
 
-- `key`: choice from a fixed list (see below)
-- `channel`: text, announcement, or voice channel — the runtime checks whether the type matches the `key`
+### Scenario: temporarily disable the starboard
 
-```
-/settings channel key:mod-log channel:#mod-log
-/settings channel key:voice-lobby channel:🔊-Lobby
-```
+1. `/settings addon module:starboard enabled:false`
+2. Restart the bot (Pelican: "Restart").
+3. `/settings show` shows `🔴 starboard`; the `/starboard` commands are gone.
 
-**Valid channel keys:**
+### Scenario: use a new support channel
 
-```
-welcome, verify, mod-log, alert, staff, support, ticket-log,
-news, voice-lobby, help, radio, suggestions, starboard, levelup
-```
+1. `/settings channel key:support channel:#support-new`
+2. `/tickets setup-panel panel-id:support` – posts the panel (as long as the panel has no channel of its own in `tickets.yml`).
 
-Of these, **`voice-lobby`** and **`radio`** are voice-only — a text/announcement channel is rejected here. All other keys expect text or announcement — a voice channel is rejected here.
+## Troubleshooting
 
-> Takes effect **immediately**, no restart needed.
+**Module stays active/inactive after `/settings addon`** – Restart missing. Addon toggles only apply at the next start.
 
----
+**"Wrong channel type"** – `voice-lobby` and `radio` need a voice channel, all other keys a text channel.
 
-### `/settings show`
+**"config.yml could not be written"** – Check file permissions in the container (the bot must be able to write `configs/`) and whether the file is valid YAML.
 
-Shows the current enabled status of all addon keys as a list (🟢 active / 🔴 inactive), ephemeral.
+**`/settings` not visible** – It is intended only for members with the Administrator permission.
 
-```
-/settings show
-```
+## See also
 
----
-
-## Reference: reply texts
-
-| Situation | Reply |
-|---|---|
-| Addon toggle succeeded | ✅ Module `<module>` is now **enabled/disabled**. ⚠️ Restart note |
-| Unknown module | ❌ Unknown module: `<module>` |
-| Channel set succeeded | ✅ `<key>` set to `<channel>` — effective immediately |
-| Wrong channel type (needs voice) | ❌ `<key>` must be a voice channel |
-| Wrong channel type (needs text) | ❌ `<key>` must be a text or announcement channel |
-| Write error | ❌ Could not write config.yml: `<error>` |
-
----
-
-## Notes
-
-- All replies are **ephemeral** (only visible to the executing admin).
-- `/settings addon` and `/settings channel` write directly to the live `config.yml` under `CONFIG_DIR` (default: `configs/`) — via `parseDocument`/`setIn` from the `yaml` library, so existing comments and formatting in the file are preserved.
-- If the write fails (e.g. file unreadable, invalid YAML), the error is reported ephemerally and **nothing** is changed.
-- The list of valid addon keys is kept manually in sync with `AddonsSchema` in `#lib/config.js` — when a new module is added, `ADDON_KEYS` in the command code must be extended, otherwise the new module can't be toggled via `/settings addon`.
+- [Configuration](Configuration-EN)
+- [Dashboard: settings](Dashboard-Settings-EN)
+- [Permission model](Permissions-EN)

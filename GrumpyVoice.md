@@ -1,125 +1,121 @@
-# Voice — Join-to-Create
+# Sprachkanäle (`voice`)
 
-Pro User ein eigener Voice-Channel: Wer den **Lobby-Channel** betritt, bekommt automatisch einen frischen Channel im konfigurierten Category, mit Owner-Permissions zum Umbenennen, Sperren, Limit-Setzen, Kicken usw.
+> 🇬🇧 [English version](GrumpyVoice-EN)
 
----
+„Join-to-Create“: Wer einen Lobby-Sprachkanal betritt, bekommt sofort einen eigenen Sprachkanal und wird hineinverschoben. Der Besitzer steuert ihn per `/voice` oder über ein Button-Panel im Kanal-Chat. Leere Kanäle räumt Grumpy automatisch weg.
 
-## Aktivierung
-
-In `configs/config.yml`:
-
-```yaml
-addons:
-  voice: true
-
-channels:
-  voice-lobby: "VOICE_CHANNEL_ID"   # Lobby — User joint hier, kriegt eigenen Channel
-```
-
-Dann den Bot neu starten (oder `/voice reload`).
-
----
-
-## voice.yml
-
-`configs/modules/voice.yml`:
-
-```yaml
-enabled: true
-lobbyChannelId: "0"              # Override für channels.voice-lobby (0 = Fallback nutzen)
-categoryId: "0"                  # In welchem Category neue Channels erstellt werden (0 = Parent der Lobby)
-nameTemplate: "🎮 %user%"         # Placeholders: %user% (= %user_name%), %user_id%
-defaultLimit: 0                  # User-Limit am neuen Channel (0 = unlimited, 1-99)
-emptyDeleteSeconds: 30           # Auto-Delete-Timer wenn Channel leer (5-600s)
-maxChannelsPerUser: 1            # Max parallele Channels pro User (1-5)
-defaultBitrate: 64               # Bitrate in kbps (8-384)
-```
-
-| Feld | Default | Bedeutung |
-|---|---|---|
-| `lobbyChannelId` | `"0"` | Wenn gesetzt, überschreibt `channels.voice-lobby` aus `config.yml` |
-| `categoryId` | `"0"` | Category für neue Channels — Fallback: Parent der Lobby |
-| `nameTemplate` | `"🎮 %user%"` | Channel-Name. Placeholders: `%user%` / `%user_name%` (Display-Name, identisch), `%user_id%` |
-| `defaultBitrate` | `64` | Bitrate in **kbps** — wird automatisch auf `guild.maximumBitrate` gecappt, falls der Server-Boost-Tier weniger erlaubt |
-| `defaultLimit` | `0` | Initiales User-Limit (kann der Owner mit `/voice limit` ändern) |
-| `emptyDeleteSeconds` | `30` | Wie lange ein leerer Channel offen bleibt, bevor er gelöscht wird |
-| `maxChannelsPerUser` | `1` | User mit Maximum kriegt keinen neuen Channel — wird in seinen bestehenden gemoved |
-
----
-
-## So funktioniert's
-
-```
-1. User joint #voice-lobby
-2. Bot prüft: hat der User schon einen eigenen Channel?
-   - Ja, max erreicht → moved den User in den existierenden Channel
-   - Nein → erstellt neuen Channel mit:
-     • Name aus nameTemplate
-     • Category aus categoryId (oder Parent der Lobby)
-     • Permission-Overwrite: Owner kriegt ManageChannels + Move/Mute/Deafen/PrioritySpeaker
-     • User-Limit: defaultLimit
-     • Bitrate: defaultBitrate
-3. Bot moved den User in den neuen Channel
-4. Wenn der Channel später leer ist:
-   - Timer startet (emptyDeleteSeconds)
-   - Re-join → Timer abgebrochen
-   - Timer abgelaufen → Channel + DB-Eintrag gelöscht
-```
-
-### Bei Bot-Restart
-
-Beim Start scant der Bot alle bekannten Voice-Channels in der DB:
-
-- Channel existiert nicht mehr in Discord → DB-Eintrag löschen
-- Channel ist leer → Channel + DB-Eintrag löschen
-- Channel hat User → in Ruhe lassen
-
-> ⚠️ Cleanup verwendet `channel.fetch()` statt Cache — der Cache ist direkt nach Restart oft unvollständig.
-
-> ⚠️ **Root-Channel-Warnung:** Wenn `categoryId` nicht gesetzt ist und die Lobby kein Parent-Category hat, landet der neue Voice-Channel auf Server-Root. Der Bot loggt in dem Fall eine Warnung — Admins sollten `voice.yml > categoryId` konfigurieren.
-
-> **Move-Failure:** Falls der Bot den User nicht in den neuen Channel moven kann (z.B. fehlende `Move Members`-Permission im Target), wird der User aus der Lobby disconnected statt dort hängen zu bleiben.
-
----
-
-## Commands für den Owner
-
-Funktionieren nur **innerhalb** des eigenen Voice-Channels.
-
-| Command | Funktion |
+| | |
 |---|---|
-| `/voice rename <name>` | Channel umbenennen (5 min Cooldown — schützt Discords Rate-Limit von 2 Renames pro 10 min) |
-| `/voice lock` | `Connect`-Deny für `@everyone` — nur Trusted kommen rein |
-| `/voice unlock` | Lock aufheben |
-| `/voice limit <count>` | User-Limit setzen (0 = unlimited, 1–99) |
-| `/voice kick <user>` | User aus dem Channel werfen |
-| `/voice trust <user>` | User darf rein, auch wenn der Channel gelockt ist |
-| `/voice untrust <user>` | Trust entfernen |
-| `/voice transfer <user>` | Owner-Rechte abgeben (Target muss im Channel sein) |
-| `/voice claim` | Verwaisten Channel übernehmen — geht nur wenn der Owner **nicht mehr drin** ist |
-| `/voice info` | Channel-Details anzeigen |
+| Addon-Schalter | `addons.voice` in `config.yml` |
+| Einstellungen | `configs/modules/voice.yml` (im Dashboard: Module → Sprachkanäle) |
+| Dashboard | nur Einstellungen – die Kanalsteuerung ist persönlich und läuft über `/voice` bzw. das Panel |
+| Kanäle/Rollen aus config.yml | `channels.voice-lobby` (Fallback für den Lobby-Kanal) |
 
-Mehr Details auf der [Voice Commands](Voice-Commands)-Seite.
+## Wofür
 
----
+- Keine Dauer-Kanäle „Gaming 1–10“ mehr: Jeder bekommt bei Bedarf einen eigenen Raum.
+- Der Besitzer kann sperren, ein Limit setzen, umbenennen, Leute rauswerfen oder vertrauen.
+- Ist der Besitzer weg, kann jemand anderes im Kanal ihn übernehmen.
 
-## Admin-Commands
+Funktioniert auf dem Hauptserver (`guildId`).
 
-| Command | Berechtigung | Funktion |
+### Ablauf
+
+1. Mitglied betritt den Lobby-Kanal.
+2. Grumpy erstellt einen Sprachkanal mit dem Namen aus `nameTemplate`, dem Standard-Limit und der Standard-Bitrate – in `categoryId`, sonst in der Kategorie der Lobby.
+3. Das Mitglied wird verschoben und ist **Besitzer**.
+4. Ist `panelEnabled` an, postet Grumpy im Text-Chat des Kanals ein Panel mit den Buttons **Sperren**, **Entsperren**, **Limit**, **Umbenennen** und **Übernehmen**.
+5. Ist der Kanal leer, löscht Grumpy ihn nach `emptyDeleteSeconds` Sekunden. Kommt vorher jemand zurück, bleibt er bestehen.
+
+Hat jemand schon `maxChannelsPerUser` eigene Kanäle, wird er beim Betreten der Lobby in seinen bestehenden Kanal verschoben statt einen neuen zu bekommen. Nach einem Bot-Neustart räumt Grumpy verwaiste und leere Kanäle auf.
+
+## Einrichten
+
+### Im Dashboard
+
+1. **Kanäle & Rollen**: Lobby-Kanal unter **Voice-Lobby** (`channels.voice-lobby`) setzen – oder direkt im Modul.
+2. **Module → Sprachkanäle**: Kategorie, Kanalname, Limit, Bitrate, Löschverzögerung und Panel einstellen.
+
+### Per Befehl
+
+1. Einen Sprachkanal „➕ Kanal erstellen“ anlegen und seine ID als `lobbyChannelId` in `configs/modules/voice.yml` eintragen (oder `/settings channel` für `voice-lobby` nutzen, siehe [Einstellungen](GrumpySettings)).
+2. `/voice reload` ausführen.
+
+> Grumpy braucht in der Kategorie „Kanäle verwalten“, „Mitglieder verschieben“ und „Verbinden“. Setze `categoryId`, damit neue Kanäle die Rechte der Kategorie erben – sonst landen sie ohne Kategorie ganz oben.
+
+## Befehle
+
+Alle Befehle außer `reload` funktionieren nur, wenn du **in einem von Grumpy erstellten Sprachkanal** bist.
+
+| Befehl | Wer darf | Was passiert |
 |---|---|---|
-| `/voice reload` | Server verwalten | Lädt `voice.yml` neu — neue Settings sofort aktiv |
+| `/voice rename name` | Kanal-Besitzer | Benennt den Kanal um (1–100 Zeichen). Wegen Discords Limit (2 Umbenennungen pro 10 Minuten) gilt ein Cooldown von 5 Minuten. |
+| `/voice lock` | Kanal-Besitzer | Sperrt den Kanal – nur noch vertraute Nutzer können beitreten. |
+| `/voice unlock` | Kanal-Besitzer | Entsperrt den Kanal – jeder kann beitreten. |
+| `/voice limit count` | Kanal-Besitzer | Setzt das Nutzerlimit (0 = unbegrenzt, max. 99). |
+| `/voice kick user` | Kanal-Besitzer | Wirft jemanden aus dem Kanal. |
+| `/voice trust user` | Kanal-Besitzer | Erlaubt jemandem den Beitritt auch bei gesperrtem Kanal (keine Bots). |
+| `/voice untrust user` | Kanal-Besitzer | Nimmt das Vertrauen wieder weg. |
+| `/voice transfer user` | Kanal-Besitzer | Überträgt den Besitz an jemanden, der im Kanal ist (keine Bots). |
+| `/voice claim` | Mitglied im Kanal | Übernimmt den Besitz – nur wenn der bisherige Besitzer nicht mehr im Kanal ist. |
+| `/voice info` | Mitglied im Kanal | Zeigt Besitzer, Mitglieder, Limit, Sperre, Bitrate und vertraute Nutzer. |
+| `/voice reload` | Server verwalten | Liest `voice.yml` neu ein. |
 
----
+Die Panel-Buttons machen dasselbe wie `/voice lock`, `/voice unlock`, `/voice limit`, `/voice rename` (je mit kleinem Formular) und `/voice claim`.
 
-## FAQ
+## Einstellungen
 
-**Was passiert wenn der Owner geht?**
-Der Channel bleibt offen, läuft aber irgendwann in den Auto-Delete-Timer (sobald keiner mehr drin ist). Solange noch jemand drin ist, kann ein anderer User mit `/voice claim` übernehmen.
+Datei: `configs/modules/voice.yml`
 
-**Kann ein User mehrere Channels haben?**
-Ja, wenn `maxChannelsPerUser > 1`. Default ist `1` — der User wird in seinen bestehenden Channel gemoved statt einen neuen zu kriegen.
+| Key | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Join-to-Create aktiv. |
+| `lobbyChannelId` | `"0"` | Lobby-Kanal: Wer ihn betritt, bekommt einen eigenen Kanal. `0` = `channels.voice-lobby` aus `config.yml`. |
+| `categoryId` | `"0"` | Kategorie für neue Kanäle. `0` = Kategorie des Lobby-Kanals. |
+| `nameTemplate` | `🎮 %user%` | Kanalname, max. 80 Zeichen. Platzhalter: `%user%` (Nutzername), `%user_id%`. |
+| `defaultLimit` | `0` | Standard-Nutzerlimit. 0 = unbegrenzt, max. 99. |
+| `emptyDeleteSeconds` | `30` | Leeren Kanal löschen nach (Sekunden), 5–600. |
+| `maxChannelsPerUser` | `1` | Kanäle pro Person gleichzeitig, 1–5. |
+| `defaultBitrate` | `64` | Standard-Bitrate in **kbps** (8–384). Wird auf das Maximum der Server-Boost-Stufe begrenzt. |
+| `panelEnabled` | `true` | Steuer-Panel mit Buttons im Kanal-Chat posten. |
 
-**Was passiert beim Channel-Wechsel der Lobby?**
-Einfach `voice-lobby` in `config.yml` ändern und den Bot neu starten — der Bot benutzt den neuen Channel ab dem nächsten Join.
+## Beispiele
 
-**Audit-Log:** Voice-Channel-Erstellung und -Löschung durch das Voice-Modul werden vom [Server-Audit-Logger](GrumpyMod) ganz normal als `CHANNEL_CREATE` / `CHANNEL_DELETE` mitgeschrieben — sichtbar im `mod-log`-Channel.
+### Szenario: Squad-Kanäle für ein Spiel
+
+```yaml
+lobbyChannelId: "888888888888888888"   # „➕ Squad erstellen“
+categoryId: "999999999999999999"       # Kategorie „Squads“
+nameTemplate: "⚔️ Squad von %user%"
+defaultLimit: 4
+emptyDeleteSeconds: 60
+```
+
+### Szenario: Privates Gespräch
+
+1. Lobby betreten → eigener Kanal.
+2. `/voice trust user:@Freund`, dann `/voice lock`.
+3. Nur dein Freund kann noch beitreten.
+
+### Szenario: Besitzer ist gegangen
+
+Der Besitzer hat den Kanal verlassen, die Runde spielt weiter. Jemand im Kanal klickt **Übernehmen** (oder `/voice claim`) und kann den Kanal wieder steuern.
+
+## Häufige Probleme
+
+**Beim Betreten der Lobby passiert nichts** – Lobby-ID falsch (weder `lobbyChannelId` noch `channels.voice-lobby` gesetzt) oder Grumpy fehlen „Kanäle verwalten“ / „Mitglieder verschieben“ in der Kategorie.
+
+**„Das ist kein verwalteter Voice-Channel“** – `/voice` wirkt nur in Kanälen, die Grumpy selbst erstellt hat.
+
+**„Nur der Channel-Besitzer kann diesen Befehl nutzen“** – Besitzer fragen, oder `/voice claim`, sobald er den Kanal verlassen hat.
+
+**Umbenennen hängt oder meldet Cooldown** – Discord erlaubt nur 2 Umbenennungen pro 10 Minuten. Grumpy wartet 5 Minuten zwischen Umbenennungen; hängt Discord trotzdem, wird die Umbenennung nachgeholt.
+
+**Neue Kanäle landen ganz oben ohne Kategorie** – Weder `categoryId` gesetzt noch hat die Lobby eine Kategorie.
+
+## Siehe auch
+
+- [Radio](GrumpyMusic)
+- [Level & XP](GrumpyLeveling) – Voice-XP
+- [Konfiguration](Configuration)
+- [Befehlsübersicht](Command-Reference)
