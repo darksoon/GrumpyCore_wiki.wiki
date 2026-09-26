@@ -4,7 +4,7 @@
 
 Grumpy ist ein ganz normaler Node.js-Prozess. Du kannst ihn über ein **Pelican-Panel** (so läuft die Produktivinstanz), in einem eigenen **Docker**-Container oder **nativ** mit Node betreiben. Diese Seite vergleicht sie und beschreibt das Pelican-Panel im Detail.
 
-Danach geht es weiter mit der [Ersteinrichtung](First-Setup) (Discord-App, Intents, Einladungslink) und der [Konfiguration](Configuration).
+Danach geht es weiter mit dem **[Einrichtungsassistenten](Setup-Wizard)** im Browser, der Token, Intents, Server und Dashboard ohne Config-Bearbeitung einrichtet, oder klassisch mit der [Ersteinrichtung](First-Setup) per Datei.
 
 ## Welcher Weg passt?
 
@@ -50,8 +50,8 @@ Empfohlen, wenn du schon ein Pelican-Panel betreibst: Du bekommst Konsole, Datei
 
 | Variable | Standard | Bedeutung |
 |---|---|---|
-| `DISCORD_TOKEN` | – (Pflicht) | Bot-Token. Überschreibt `token` aus `config.yml`. |
-| `GUILD_ID` | – (Pflicht) | ID deines Hauptservers. Überschreibt `guildId`. |
+| `DISCORD_TOKEN` | – (optional) | Bot-Token. Überschreibt `token` aus `config.yml`. Leer lassen → [Einrichtungsassistent](Setup-Wizard). |
+| `GUILD_ID` | – (optional) | ID deines Hauptservers. Überschreibt `guildId`. Leer lassen → Server im Assistenten wählen. |
 | `LANGUAGE` | `en` | Nur für die erste `config.yml`, die der Installer schreibt (`de` oder `en`). |
 | `DATABASE_PROVIDER` | `sqlite` | Datenbank-Backend (aktuell nur `sqlite` lauffähig). |
 | `DATABASE_URL` | `file:./database.sqlite` | Pfad bzw. Verbindungs-URL der Datenbank. |
@@ -71,7 +71,7 @@ Ohne `package.json` bricht der Installer mit einem Hinweis ab.
 - eine `.env` mit `DATABASE_PROVIDER`, `DATABASE_URL`, `NODE_ENV`,
 - das Datenbankschema (`npm run db:push`).
 
-**4. Server starten.** Beim ersten Start legt Grumpy alle Modul-YAMLs unter `configs/modules/` an und gibt eine Setup-Status-Tabelle aus. Weiter mit der [Ersteinrichtung](First-Setup).
+**4. Server starten.** Fehlen Token oder Server-ID, zeigt die Konsole Adresse und Code des [Einrichtungsassistenten](Setup-Wizard): `http://<IP der Allocation>:<Port>/setup`. Sonst legt Grumpy alle Modul-YAMLs unter `configs/modules/` an und gibt eine Setup-Status-Tabelle aus. Weiter mit der [Ersteinrichtung](First-Setup).
 
 > Die Installer-`config.yml` enthält noch `ownerIds: []`. Der Schlüssel wird nicht mehr verwendet und beim Start automatisch entfernt (Auto-Heal, siehe [Konfiguration](Configuration#auto-heal)).
 
@@ -80,14 +80,14 @@ Ohne `package.json` bricht der Installer mit einem Hinweis ab.
 Im Repo liegen `Dockerfile`, `docker-compose.yml` und ein Entrypoint: Multi-Stage-Build mit Node 24, der Bot läuft als Benutzer `node`, Volumes für `configs/`, Datenbank und `logs/`, Healthcheck über `/api/health`.
 
 ```bash
-cp .env.example .env                  # DISCORD_TOKEN und GUILD_ID eintragen
+cp .env.example .env                  # DISCORD_TOKEN/GUILD_ID eintragen – oder leer lassen (Assistent)
 export BUILD_COMMIT=$(git rev-parse --short HEAD)
 docker compose up -d --build
 ```
 
 Schritt für Schritt mit Dateirechten, Reverse-Proxy, Updates und Fehlersuche: **[Installation mit Docker](Installation-Docker)**.
 
-> Beim ersten Start ohne `configs/config.yml` schreibt Grumpy eine Vorlage und beendet sich mit Exit-Code 0. `restart: unless-stopped` startet den Container danach **erneut** – mit Token und Server aus der `.env` geht es direkt weiter.
+> Beim ersten Start ohne Token/Server-ID öffnet Grumpy den [Einrichtungsassistenten](Setup-Wizard): im Beispiel-Compose unter `http://localhost:3100/setup`, von deinem PC aus per SSH-Tunnel. Der Code steht in `docker compose logs`. Mit Token und Server aus der `.env` geht es direkt los.
 
 ## Weg C – Nativ (systemd, pm2 …)
 

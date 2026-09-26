@@ -72,11 +72,11 @@ docker compose logs -f
 | Start | Log | Meaning |
 |---|---|---|
 | 1st | `SQLite database grumpy.db created at file:/app/data/grumpy.db` | database created in the volume |
-| 1st | `[config] No config found — created template at /app/configs/config.yml` | template written, exit code 0 |
-| 2nd (automatic) | `[config] auto-healed configs/config.yml — …` | missing toggles added ([auto-heal](Configuration-EN#auto-heal)) |
-| 2nd | `[database] Connected (sqlite)` · `Grumpy Bot is ready.` | bot is online |
+| 1st | box `Grumpy — first-time setup` with `Setup code: …` | only without token/server ID: the [setup wizard](Setup-Wizard-EN) waits at `http://localhost:3100/setup` |
+| 1st | `[config] auto-healed configs/config.yml — …` | missing toggles added ([auto-heal](Configuration-EN#auto-heal)) |
+| 1st | `[database] Connected (sqlite)` · `Grumpy Bot is ready.` | bot is online |
 
-`restart: unless-stopped` restarts the container after exit code 0 as well. Token and main server come from `.env`, so it simply carries on.
+With `DISCORD_TOKEN` and `GUILD_ID` in `.env` the bot starts right away. Without them, open the wizard – on a remote server through an SSH tunnel: `ssh -L 3100:127.0.0.1:3100 user@server`, then `http://localhost:3100/setup`. After saving the bot carries on without a restart.
 
 **5. Adjust settings** – continue with the [first setup](First-Setup-EN) (channels, roles) and the [configuration](Configuration-EN). Most of it is easiest in the [dashboard](Dashboard-EN). Editing the file directly:
 
@@ -242,7 +242,7 @@ Console input (`stop`, `help`) is off in the container – stop it with `docker 
 |---|---|---|
 | `[entrypoint] ❌ /app/… is not writable for UID 1000` | bind mount owned by root | `chown -R 1000:1000`, or `101000:101000` with `userns-remap` (see above) |
 | Container keeps restarting, log: `TokenInvalid: An invalid token was provided` | wrong token | fix `.env`/`config.yml`, `docker compose up -d`. Docker waits longer between attempts each time (up to 1 min). |
-| Container exits with code 0 on the very first start | intended: config template written | nothing to do – `unless-stopped` restarts it; without `DISCORD_TOKEN` in `.env` fill in `config.yml` first |
+| Container runs but the bot never comes online, log shows `Setup code` | token/server ID missing, the [setup wizard](Setup-Wizard-EN) is waiting | open the wizard (SSH tunnel) or fill in `.env` and `docker compose up -d` |
 | `[schema-engine] error: Error: kill EACCES` on start | Prisma tries to end its helper process, AppArmor forbids that inside the container | harmless, `in sync` follows right after |
 | `unhealthy` although the bot runs | dashboard enabled but not started (login failed or `[dashboard] enabled but not started`) | check the log, set client ID/secret |
 | `npm ci` fails during build: `Failed to download ffmpeg … statusCode: 500` | GitHub briefly didn't deliver the binary | just repeat the build |

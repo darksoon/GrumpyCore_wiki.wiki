@@ -7,6 +7,7 @@
 - [Installation](Installation)
   - [Mit Docker](Installation-Docker)
   - [Ohne Container (nativ)](Installation-Native)
+- [Einrichtungsassistent](Setup-Wizard)
 - [Ersteinrichtung](First-Setup)
 - [Konfiguration](Configuration)
 
@@ -83,6 +84,7 @@
 - [Installation](Installation-EN)
   - [With Docker](Installation-Docker-EN)
   - [Without containers (native)](Installation-Native-EN)
+- [Setup wizard](Setup-Wizard-EN)
 - [First setup](First-Setup-EN)
 - [Configuration](Configuration-EN)
 

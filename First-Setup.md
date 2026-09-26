@@ -4,6 +4,8 @@
 
 Diese Seite führt dich vom leeren Discord-Developer-Portal bis zum laufenden Grumpy auf deinem Server. Vorher solltest du Grumpy [installiert](Installation) haben.
 
+> **Einfacher:** Der [Einrichtungsassistent](Setup-Wizard) erledigt die Schritte 1–3 im Browser: Token prüfen, Intents einschalten, einladen, Server wählen, Dashboard einrichten. Diese Seite beschreibt den Weg per Hand und was dahintersteckt.
+
 ## 1. Discord-Anwendung anlegen
 
 1. Öffne das [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**, Namen vergeben.

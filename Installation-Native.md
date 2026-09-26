@@ -73,7 +73,7 @@ DISCORD_TOKEN=dein-bot-token
 GUILD_ID=123456789012345678
 ```
 
-Token und `guildId` kannst du stattdessen auch in `configs/config.yml` eintragen – die Env-Variablen haben Vorrang. Alles Weitere: [Ersteinrichtung](First-Setup) und [Konfiguration](Configuration).
+Token und `guildId` kannst du stattdessen auch in `configs/config.yml` eintragen – die Env-Variablen haben Vorrang. Oder du lässt beides leer: Dann öffnet der Bot beim Start den [Einrichtungsassistenten](Setup-Wizard) auf `http://<server>:3100/setup` (Code in `journalctl -u grumpy`). Alles Weitere: [Ersteinrichtung](First-Setup) und [Konfiguration](Configuration).
 
 > **Warum `data/`?** Die systemd-Unit erlaubt Schreibzugriffe nur in `configs/`, `data/`, `logs/` und `cache/`. Eine Datenbank direkt im Programmordner könnte der Dienst nicht beschreiben.
 
@@ -125,7 +125,7 @@ journalctl -u grumpy -f
 
 `ExecStartPre` ruft bewusst `node scripts/db-push.js` statt `npm run db:push` auf: Das npm-Skript erzeugt zusätzlich den Prisma-Client neu und schreibt dabei in den Programmordner – das ist Teil des Updates (`npm run build`), nicht des Starts.
 
-> Exit-Code 0 (z. B. beim allerersten Start ohne `config.yml`, oder nach `systemctl stop`) löst **keinen** Neustart aus.
+> Exit-Code 0 (z. B. nach `systemctl stop`, oder beim ersten Start mit `SETUP_WIZARD=false`) löst **keinen** Neustart aus.
 
 ### Alternative: pm2
 

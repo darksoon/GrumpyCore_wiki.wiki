@@ -15,10 +15,9 @@ This wiki describes **version 2.2.1** (see [Changelog](Changelog-EN)).
 ## Quick start
 
 1. **Install** – as a Pelican server, via Docker or natively with Node.js → [Installation](Installation-EN)
-2. **Create and invite the bot app** – token, intents, invite link → [First setup](First-Setup-EN)
-3. **Fill in `configs/config.yml`** – token, server ID, channels, roles, modules → [Configuration](Configuration-EN)
-4. **Enable the dashboard** (optional) – settings in the browser instead of YAML → [Dashboard](Dashboard-EN)
-5. **Set up modules** – e.g. [verification](GrumpyWelcome-EN), [tickets](GrumpyTickets-EN), [levels & XP](GrumpyLeveling-EN)
+2. **Start and set up in the browser** – the [setup wizard](Setup-Wizard-EN) checks token and intents, invites the bot and sets up server and dashboard, no config editing needed. Classic way via file: [first setup](First-Setup-EN) and [configuration](Configuration-EN)
+3. **Set up channels, roles and modules in the [dashboard](Dashboard-EN)** – or in `configs/config.yml`
+4. **Set up modules** – e.g. [verification](GrumpyWelcome-EN), [tickets](GrumpyTickets-EN), [levels & XP](GrumpyLeveling-EN)
 
 All commands at a glance: [Command reference](Command-Reference-EN). If something goes wrong: [Troubleshooting](Troubleshooting-EN).
 

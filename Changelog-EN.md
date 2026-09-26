@@ -4,6 +4,11 @@
 
 The complete change log lives in the repository: **[CHANGELOG.md](https://dev.sven-neurath.de/darksoon/GrumpyCore/src/branch/main/CHANGELOG.md)**. This is just the summary. The version you are running is shown in the console start banner (`GrumpyCore v…`) and in the dashboard's bottom left (version + commit).
 
+## 2.4.0 — 2026-09-26
+
+- **[Setup wizard](Setup-Wizard-EN):** without token/server ID the bot opens a setup page in the browser on start (code in the console) – token, intents, invite, server, language and dashboard without editing the config. The file stays as the second way; `SETUP_WIZARD=false` turns the wizard off.
+- Pelican egg: `DISCORD_TOKEN` and `GUILD_ID` are optional.
+
 ## 2.3.0 — 2026-09-26
 
 - **Installing without Pelican:** Docker (`Dockerfile`, `docker-compose.yml`) and native with systemd — see [Installation with Docker](Installation-Docker-EN) and [Installation without containers](Installation-Native-EN).
