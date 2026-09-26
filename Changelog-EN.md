@@ -4,6 +4,16 @@
 
 The complete change log lives in the repository: **[CHANGELOG.md](https://dev.sven-neurath.de/darksoon/GrumpyCore/src/branch/main/CHANGELOG.md)**. This is just the summary. The version you are running is shown in the console start banner (`GrumpyCore v…`) and in the dashboard's bottom left (version + commit).
 
+## 2.3.0 — 2026-09-26
+
+- **Installing without Pelican:** Docker (`Dockerfile`, `docker-compose.yml`) and native with systemd — see [Installation with Docker](Installation-Docker-EN) and [Installation without containers](Installation-Native-EN).
+- `npm run db:push` now reads `.env` like the bot itself (previously the database ended up in the wrong place on native installs).
+- Dashboard: page name in the header for members/roles, counter template shows `{count}`.
+
+## 2.2.2 — 2026-09-26
+
+- Dashboard: member profile failed to open (invalid banner size) — fixed.
+
 ## Versioning
 
 Grumpy follows [SemVer](https://semver.org/):

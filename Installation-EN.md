@@ -2,9 +2,22 @@
 
 > 🇩🇪 [Deutsche Version](Installation)
 
-Grumpy is a plain Node.js process. You can run it through a **Pelican panel** (that is how the production instance runs), in your own **Docker** container, or **natively** with Node. This page covers all three ways.
+Grumpy is a plain Node.js process. You can run it through a **Pelican panel** (that is how the production instance runs), in your own **Docker** container, or **natively** with Node. This page compares them and covers the Pelican panel in detail.
 
 Afterwards continue with the [first setup](First-Setup-EN) (Discord app, intents, invite link) and the [configuration](Configuration-EN).
+
+## Which option fits?
+
+| | Pelican panel | Docker | Native (systemd) |
+|---|---|---|---|
+| Guide | [below](#option-a--pelican-panel-wings) | [Installation with Docker](Installation-Docker-EN) | [Installation without containers](Installation-Native-EN) |
+| You need | Pelican panel + Wings | Docker Engine + Compose v2 | Node.js 22+, git |
+| Restart after a crash | Wings | `restart: unless-stopped` | `Restart=on-failure` |
+| Database schema on start | startup command (`npm run db:push`) | entrypoint | `ExecStartPre` |
+| Console (`stop`, `help`) | yes | no – `docker compose stop` | no – `systemctl stop` |
+| Isolation | container | container, not running as root | own user, file system read-only except data folders |
+| Update | upload files, restart | `git pull` + `docker compose up -d --build` | `git pull`, `npm ci`, `npm run build`, restart |
+| Good for | existing panel, web console, SFTP | simple servers without a panel | full control, no Docker |
 
 ## Requirements
 
@@ -62,87 +75,31 @@ Without `package.json` the installer stops with a hint.
 
 > The installer's `config.yml` still contains `ownerIds: []`. The key is no longer used and is removed automatically at startup (auto-heal, see [configuration](Configuration-EN#auto-heal)).
 
-## Option B – Docker (without a panel)
+## Option B – Docker
 
-There is no official Dockerfile in the repository. A plain Node image is enough:
-
-```dockerfile
-FROM node:22-slim
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 ca-certificates \
- && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-ENV DATABASE_PROVIDER=sqlite DATABASE_URL=file:./data/grumpy.db NODE_ENV=production
-CMD ["sh", "-c", "npm run db:push && node build/index.js"]
-```
+The repository contains a `Dockerfile`, `docker-compose.yml` and an entrypoint: multi-stage build with Node 24, the bot runs as user `node`, volumes for `configs/`, database and `logs/`, healthcheck via `/api/health`.
 
 ```bash
-docker build -t grumpycore .
-docker run -d --name grumpycore --restart unless-stopped \
-  -e DISCORD_TOKEN=… -e GUILD_ID=… \
-  -v grumpy-configs:/app/configs \
-  -v grumpy-data:/app/data \
-  -v grumpy-logs:/app/logs \
-  -p 127.0.0.1:3100:3100 \
-  grumpycore
+cp .env.example .env                  # fill in DISCORD_TOKEN and GUILD_ID
+export BUILD_COMMIT=$(git rev-parse --short HEAD)
+docker compose up -d --build
 ```
 
-Important:
+Step by step with file permissions, reverse proxy, updates and troubleshooting: **[Installation with Docker](Installation-Docker-EN)**.
 
-- **Volumes** for `configs/`, the database and `logs/` are mandatory, otherwise settings and data are gone after the next `docker run`.
-- `--restart unless-stopped` replaces Wings' crash restart. Grumpy deliberately exits on unrecoverable errors (see [troubleshooting](Troubleshooting-EN)).
-- You only need port `3100` if you use the [dashboard](Dashboard-EN). Publish it locally only and put a TLS reverse proxy in front.
-- On the very first start without `configs/config.yml`, Grumpy writes a template and exits with code 0. With `--restart unless-stopped` Docker does not restart it – fill in the values and start the container yourself.
+> On the first start without `configs/config.yml` Grumpy writes a template and exits with code 0. `restart: unless-stopped` then starts the container **again** – with token and server from `.env` it simply carries on.
 
 ## Option C – Native (systemd, pm2 …)
 
 ```bash
-git clone <repo-url> grumpycore
-cd grumpycore
-npm ci                 # installs everything and generates the Prisma schema
-npm run build          # build TypeScript + dashboard UI
-npm run db:push        # create/update the database schema
-npm start              # first start: writes configs/config.yml and exits
+npm ci && npm run build
+mkdir -p configs data logs cache
+cp .env.example .env                  # DATABASE_URL="file:./data/grumpy.db"
+npm run db:push
+npm start                             # test run
 ```
 
-Then fill in `configs/config.yml` ([first setup](First-Setup-EN)) and run `npm start` again.
-
-**For continuous operation** you need a supervisor that restarts the process after a deliberate exit.
-
-systemd (`/etc/systemd/system/grumpycore.service`):
-
-```ini
-[Unit]
-Description=GrumpyCore Discord Bot
-After=network-online.target
-
-[Service]
-Type=simple
-WorkingDirectory=/opt/grumpycore
-Environment=NODE_ENV=production
-ExecStart=/usr/bin/node build/index.js
-Restart=on-failure
-RestartSec=5
-User=grumpycore
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl enable --now grumpycore
-journalctl -u grumpycore -f
-```
-
-pm2:
-
-```bash
-pm2 start build/index.js --name grumpycore
-pm2 save && pm2 startup
-```
+For permanent operation the repository ships `deploy/grumpy.service` (own user, schema before every start, crash restart, `ProtectSystem=strict`). Step by step including the pm2 alternative: **[Installation without containers](Installation-Native-EN)**.
 
 ## npm scripts
 
@@ -171,6 +128,8 @@ Without a TTY (systemd, pm2, Docker without `-it`) console input is off. Then st
 
 ## See also
 
+- [Installation with Docker](Installation-Docker-EN)
+- [Installation without containers](Installation-Native-EN)
 - [First setup](First-Setup-EN)
 - [Configuration](Configuration-EN)
 - [Update & deploy](Update-and-Deploy-EN)

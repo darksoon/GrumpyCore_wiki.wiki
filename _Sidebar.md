@@ -5,6 +5,8 @@
 
 **Erste Schritte**
 - [Installation](Installation)
+  - [Mit Docker](Installation-Docker)
+  - [Ohne Container (nativ)](Installation-Native)
 - [Ersteinrichtung](First-Setup)
 - [Konfiguration](Configuration)
 
@@ -79,6 +81,8 @@
 
 **Getting started**
 - [Installation](Installation-EN)
+  - [With Docker](Installation-Docker-EN)
+  - [Without containers (native)](Installation-Native-EN)
 - [First setup](First-Setup-EN)
 - [Configuration](Configuration-EN)
 

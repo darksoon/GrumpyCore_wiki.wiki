@@ -2,9 +2,22 @@
 
 > 🇬🇧 [English version](Installation-EN)
 
-Grumpy ist ein ganz normaler Node.js-Prozess. Du kannst ihn über ein **Pelican-Panel** (so läuft die Produktivinstanz), in einem eigenen **Docker**-Container oder **nativ** mit Node betreiben. Diese Seite zeigt alle drei Wege.
+Grumpy ist ein ganz normaler Node.js-Prozess. Du kannst ihn über ein **Pelican-Panel** (so läuft die Produktivinstanz), in einem eigenen **Docker**-Container oder **nativ** mit Node betreiben. Diese Seite vergleicht sie und beschreibt das Pelican-Panel im Detail.
 
 Danach geht es weiter mit der [Ersteinrichtung](First-Setup) (Discord-App, Intents, Einladungslink) und der [Konfiguration](Configuration).
+
+## Welcher Weg passt?
+
+| | Pelican-Panel | Docker | Nativ (systemd) |
+|---|---|---|---|
+| Anleitung | [unten](#weg-a--pelican-panel-wings) | [Installation mit Docker](Installation-Docker) | [Installation ohne Container](Installation-Native) |
+| Du brauchst | Pelican-Panel + Wings | Docker Engine + Compose v2 | Node.js 22+, git |
+| Neustart nach Absturz | Wings | `restart: unless-stopped` | `Restart=on-failure` |
+| Datenbankschema beim Start | Startbefehl (`npm run db:push`) | Entrypoint | `ExecStartPre` |
+| Konsole (`stop`, `help`) | ja | nein – `docker compose stop` | nein – `systemctl stop` |
+| Isolation | Container | Container, läuft nicht als root | eigener Benutzer, Dateisystem schreibgeschützt außer Datenordnern |
+| Update | Dateien hochladen, Neustart | `git pull` + `docker compose up -d --build` | `git pull`, `npm ci`, `npm run build`, Neustart |
+| Gut für | vorhandenes Panel, Web-Konsole, SFTP | einfache Server ohne Panel | volle Kontrolle, kein Docker |
 
 ## Voraussetzungen
 
@@ -62,87 +75,31 @@ Ohne `package.json` bricht der Installer mit einem Hinweis ab.
 
 > Die Installer-`config.yml` enthält noch `ownerIds: []`. Der Schlüssel wird nicht mehr verwendet und beim Start automatisch entfernt (Auto-Heal, siehe [Konfiguration](Configuration#auto-heal)).
 
-## Weg B – Docker (ohne Panel)
+## Weg B – Docker
 
-Im Repo gibt es kein offizielles Dockerfile. Ein schlichtes Node-Image reicht:
-
-```dockerfile
-FROM node:22-slim
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 ca-certificates \
- && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-ENV DATABASE_PROVIDER=sqlite DATABASE_URL=file:./data/grumpy.db NODE_ENV=production
-CMD ["sh", "-c", "npm run db:push && node build/index.js"]
-```
+Im Repo liegen `Dockerfile`, `docker-compose.yml` und ein Entrypoint: Multi-Stage-Build mit Node 24, der Bot läuft als Benutzer `node`, Volumes für `configs/`, Datenbank und `logs/`, Healthcheck über `/api/health`.
 
 ```bash
-docker build -t grumpycore .
-docker run -d --name grumpycore --restart unless-stopped \
-  -e DISCORD_TOKEN=… -e GUILD_ID=… \
-  -v grumpy-configs:/app/configs \
-  -v grumpy-data:/app/data \
-  -v grumpy-logs:/app/logs \
-  -p 127.0.0.1:3100:3100 \
-  grumpycore
+cp .env.example .env                  # DISCORD_TOKEN und GUILD_ID eintragen
+export BUILD_COMMIT=$(git rev-parse --short HEAD)
+docker compose up -d --build
 ```
 
-Wichtig:
+Schritt für Schritt mit Dateirechten, Reverse-Proxy, Updates und Fehlersuche: **[Installation mit Docker](Installation-Docker)**.
 
-- **Volumes** für `configs/`, die Datenbank und `logs/` sind Pflicht, sonst sind Einstellungen und Daten nach dem nächsten `docker run` weg.
-- `--restart unless-stopped` ersetzt den Absturz-Neustart von Wings. Grumpy beendet sich bei nicht behebbaren Fehlern bewusst (siehe [Fehlersuche](Troubleshooting)).
-- Port `3100` brauchst du nur, wenn du das [Dashboard](Dashboard) nutzt. Veröffentliche ihn nur lokal und leg einen Reverse-Proxy mit TLS davor.
-- Beim ersten Start ohne `configs/config.yml` schreibt Grumpy eine Vorlage und beendet sich mit Exit-Code 0. Mit `--restart unless-stopped` startet Docker ihn nicht neu – trag die Werte ein und starte den Container selbst.
+> Beim ersten Start ohne `configs/config.yml` schreibt Grumpy eine Vorlage und beendet sich mit Exit-Code 0. `restart: unless-stopped` startet den Container danach **erneut** – mit Token und Server aus der `.env` geht es direkt weiter.
 
 ## Weg C – Nativ (systemd, pm2 …)
 
 ```bash
-git clone <repo-url> grumpycore
-cd grumpycore
-npm ci                 # installiert alles und generiert das Prisma-Schema
-npm run build          # TypeScript + Dashboard-Oberfläche bauen
-npm run db:push        # Datenbankschema anlegen/aktualisieren
-npm start              # erster Start: schreibt configs/config.yml und beendet sich
+npm ci && npm run build
+mkdir -p configs data logs cache
+cp .env.example .env                  # DATABASE_URL="file:./data/grumpy.db"
+npm run db:push
+npm start                             # Probestart
 ```
 
-Dann `configs/config.yml` ausfüllen ([Ersteinrichtung](First-Setup)) und erneut `npm start`.
-
-**Für den Dauerbetrieb** brauchst du einen Supervisor, der den Prozess nach einem gewollten Exit neu startet.
-
-systemd (`/etc/systemd/system/grumpycore.service`):
-
-```ini
-[Unit]
-Description=GrumpyCore Discord Bot
-After=network-online.target
-
-[Service]
-Type=simple
-WorkingDirectory=/opt/grumpycore
-Environment=NODE_ENV=production
-ExecStart=/usr/bin/node build/index.js
-Restart=on-failure
-RestartSec=5
-User=grumpycore
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl enable --now grumpycore
-journalctl -u grumpycore -f
-```
-
-pm2:
-
-```bash
-pm2 start build/index.js --name grumpycore
-pm2 save && pm2 startup
-```
+Für den Dauerbetrieb liegt `deploy/grumpy.service` im Repo (eigener Benutzer, Schema vor jedem Start, Absturz-Neustart, `ProtectSystem=strict`). Schritt für Schritt inklusive pm2-Alternative: **[Installation ohne Container](Installation-Native)**.
 
 ## npm-Skripte
 
@@ -171,6 +128,8 @@ Ohne TTY (systemd, pm2, Docker ohne `-it`) ist die Konsoleneingabe aus. Dann sto
 
 ## Siehe auch
 
+- [Installation mit Docker](Installation-Docker)
+- [Installation ohne Container](Installation-Native)
 - [Ersteinrichtung](First-Setup)
 - [Konfiguration](Configuration)
 - [Update & Deploy](Update-and-Deploy)
