@@ -36,7 +36,7 @@ Alle eigenen Befehle laufen über **einen** Slash-Befehl `/cmd` mit Autovervolls
 | Befehl | Wer darf | Was passiert |
 |---|---|---|
 | `/cmd name` | Alle (bzw. nur die erlaubte Rolle) | Führt einen eigenen Befehl aus. Die Autovervollständigung zeigt nur Befehle, die du benutzen darfst. |
-| `/cc add name type response [description] [allowed-role]` | Server verwalten | Legt einen Befehl an. `type`: `text`, `embed` (JSON) oder `role-toggle`. |
+| `/cc add name type response [description] [allowed-role]` | Server verwalten | Legt einen Befehl an. `type`: `text`, `embed` (JSON) oder `role-toggle` (dafür zusätzlich „Rollen verwalten“). |
 | `/cc edit name [response] [description] [allowed-role] [clear-permissions]` | Server verwalten | Ändert Antwort, Beschreibung oder Rollen-Beschränkung. `clear-permissions:true` hebt die Beschränkung auf (nicht zusammen mit `allowed-role`). |
 | `/cc delete name` | Server verwalten | Löscht den Befehl. |
 | `/cc list` | Alle | Liste der Befehle. Rollen-beschränkte sieht nur, wer sie nutzen darf (Admins sehen alle). |
@@ -58,11 +58,14 @@ Keine YAML. Pro Befehl speichert Grumpy in der Datenbank: Name, Art, Antwort, Be
 
 ### Sicherheitsregeln für `role-toggle`
 
+Einen `role-toggle`-Befehl anlegen darf nur, wer selbst **„Rollen verwalten“** hat (oder der Serverinhaber) – denn danach kann **jeder**, der den Befehl benutzt, sich die Rolle selbst geben. Sonst: „Einen `role-toggle`-Befehl darf nur anlegen, wer „Rollen verwalten“ hat.“
+
 Grumpy lehnt eine Rolle ab, wenn sie …
 
 - von einer Integration verwaltet wird (Bot-/Booster-Rolle),
 - gleich hoch oder höher als Grumpys höchste Rolle ist,
 - gefährliche Rechte hat: Administrator, Server verwalten, Rollen verwalten, Kanäle verwalten, Webhooks verwalten, Mitglieder bannen/kicken/moderieren, Nachrichten verwalten oder @everyone erwähnen,
+- Dashboard-Zugriff gibt (Rolle aus den Dashboard-Rollenregeln),
 - gleich hoch oder höher als deine eigene höchste Rolle ist (außer du bist Serverinhaber).
 
 Die Prüfung läuft beim Anlegen **und** bei jeder Ausführung.

@@ -50,7 +50,7 @@ Manage submitted suggestions under **Mitglieder & Moderation → Vorschläge**: 
 |---|---|---|
 | `enabled` | `true` | **Suggestions active** – off = all commands reply "disabled". |
 | `channelId` | `""` | **Channel** for new suggestions. Empty = `channels.suggestions` from `config.yml`. |
-| `cooldownMinutes` | `60` | **Cooldown (minutes)** between two suggestions by the same member (0–1440, 0 = off). |
+| `cooldownMinutes` | `60` | **Wartezeit (Minuten)** – waiting time (minutes) between two suggestions by the same member (0–1440, 0 = off). |
 | `minLength` | `10` | **Minimum length (characters)** of a suggestion. |
 | `maxLength` | `500` | **Maximum length (characters)**. Also registered as the input limit of the slash option (max. 4000) – that limit only changes after a restart. |
 | `voteUpEmoji` | `👍` | **Upvote emoji**. |

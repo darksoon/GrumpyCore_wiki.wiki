@@ -2,9 +2,11 @@
 
 > 🇬🇧 [English version](Dashboard-Minecraft-EN)
 
-Die Seite **Verwalten → Minecraft** („Live-Status aller Server hinter dem Velocity-Proxy.“) zeigt alle Minecraft-Server, die im [Minecraft-Modul](GrumpyMinecraft) eingetragen sind, und lässt dich sie – wenn eingerichtet – starten, stoppen und neu starten.
+Die Seite **Verwalten → Minecraft** („Ob die Minecraft-Server laufen, wer gerade spielt und wie schnell sie antworten — regelmäßig neu abgefragt (Standard: alle 15 Sekunden).“) zeigt alle Minecraft-Server, die im [Minecraft-Modul](GrumpyMinecraft) eingetragen sind, und lässt dich sie – wenn eingerichtet – starten, stoppen und neu starten.
 
-Benötigter Bereich: **Minecraft-Status**. Die Server und ihre Adressen trägst du unter **Module → Minecraft** ein ([Einstellungen](Dashboard-Settings)).
+Benötigter Bereich: **Minecraft-Status**. Die Server und ihre Adressen trägst du unter **Module → Minecraft** ein ([Einstellungen](Dashboard-Settings)) – die Minecraft-Einstellungen dürfen seit 2.1.1 nur Administratoren und der Serverinhaber ändern.
+
+Die Serverliste gibt es nur auf dem **Hauptserver**. Auf anderen Servern bleibt die Seite leer, weil die Konfiguration interne Adressen enthält.
 
 ## Was du siehst
 

@@ -23,7 +23,7 @@ Who may do what with Grumpy? This page explains the three layers: **Discord perm
 | `/giveaway`, `/rss`, `/youtube`, `/twitch`, `/serverstats`, `/xp`, `/botstatus` | Manage Server | – |
 | `/reactionrole` | Manage Roles | role safety (see below) |
 | `/temprole` | Manage Roles | Manage Roles + role safety |
-| `/cc` | Everyone | `add`/`edit`/`delete`: Manage Server |
+| `/cc` | Everyone | `add`/`edit`/`delete`: Manage Server; creating a `role-toggle` additionally Manage Roles |
 | `/cmd` | Everyone | role restriction configured per command |
 | `/trigger` | Everyone | `add`/`remove`: Manage Server |
 | `/help` | Everyone | `redeploy`/`reload`: Manage Server |
@@ -55,15 +55,23 @@ When Grumpy grants roles on behalf of others – for [self-assignable roles](Gru
 1. Never `@everyone` and never integration-managed roles.
 2. Grumpy needs "Manage Roles" and the role must be **below** Grumpy's highest role.
 3. The role must be below **your** highest role (server owner exempt).
-4. Roles with **dangerous permissions** may only be set up by an Administrator (or the owner).
+4. Roles with **dangerous permissions** – or with dashboard access, see below – may only be set up by an Administrator (or the owner).
+
+The same check applies on save to **all settings through which Grumpy grants roles automatically**: `roles.unverified` and `roles.member` (verification), `roleId` (birthdays), `roleRewards[].roleId` (levels), `rewardRoles[].roleId` (invites) and `staffRoleIds` (ticket categories). Newly entered roles are checked; roles already present don't block saving.
+
+**Runtime check:** because roles can change later, Grumpy re-checks before **every** automatic grant – on verification, birthday, level and invite rewards, a click on a self-assignable role and `role-toggle` commands. Never granted then: unknown roles, `@everyone`, managed roles, roles above Grumpy, and roles with dangerous permissions or dashboard access.
+
+**`role-toggle`** (role on/off via `/cmd`) may only be created by members who have "Manage Roles" themselves – afterwards anyone using the command can give themselves the role.
 
 **Dangerous permissions** are: Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Manage Messages, Ban Members, Kick Members, Moderate Members, Mention @everyone/@here.
+
+**Dashboard roles count as dangerous.** Roles that receive areas under **Dashboard-Zugriff** carry no Discord permissions but allow changes to the bot. Grumpy therefore treats them everywhere like roles with dangerous permissions: no self-assignment, no reward, no sticky restore, assigning and editing by administrators only.
 
 [Sticky roles](GrumpyWelcome-EN) never restore such roles – not even to former admins.
 
 ## Role pings
 
-When you configure Grumpy to ping a role later (announcements, feeds …), you must be allowed to ping that role yourself: `@everyone`, `@here` and non-mentionable roles require "Mention @everyone, @here and All Roles".
+When you configure Grumpy to ping a role later (announcements, feeds …), you must be allowed to ping that role yourself: `@everyone`, `@here` and non-mentionable roles require "Mention @everyone, @here and All Roles". This applies to announcements, feeds (RSS, YouTube, Twitch), the ping roles of ticket categories (`pingRoleIds`) and `roles.alert-ping`. When you edit an announcement or feed, the ping role already stored is checked against you as well.
 
 ## Staff roles in `config.yml`
 
@@ -112,11 +120,34 @@ Each role gets **No access**, **Read** or **Edit** per area. If someone has seve
 | Starboard (`starboard`) | Starboard |
 | Suggestions (`suggestions`) | Suggestions |
 | Birthdays (`birthdays`) | Birthdays |
-| Radio (`radio`) | Radio |
+| Radio (`radio`) | Radio, custom stations |
+| Rollen verwalten (`roles`) | [Roles](Dashboard-Roles-EN) |
+| Mitgliederprofile (`members`) | [Members](Dashboard-Member-Profiles-EN) |
 
 **Owners and administrators only:** dashboard access and server backup.
 
-**Main server only:** modules (toggles and settings), channels & roles and dashboard access. These settings apply globally to the whole bot.
+**Main server only:** modules (toggles and settings), channels & roles, dashboard access and custom radio stations. These settings apply globally to the whole bot.
+
+**Module settings per area:** since 2.1.1 a module's settings belong to its area – Tickets to "Tickets", Levels & XP to "Levelsystem", Radio to "Radio", polls and news to "Inhalte erstellen" and so on (table in [Dashboard: settings](Dashboard-Settings-EN)). Voice channels and help belong to "Module und Einstellungen". **Moderation, Welcome and Minecraft** can only be changed by owners and administrators – they cover automod/anti-nuke, verification and the Pelican access.
+
+### Managing roles in the dashboard
+
+On the [roles](Dashboard-Roles-EN) page Discord's rules apply, checked against your real permissions:
+
+- You need "Manage Roles" (implicit for owner/administrator), and so does Grumpy.
+- The affected role **and** the new position are below your highest role (owner exempt) **and** below Grumpy's highest role.
+- You can only give a role permissions you have yourself. Dangerous permissions are only granted by an administrator – even someone who holds them individually may not pass them on.
+- Only administrators assign roles with dangerous permissions or dashboard access and change their permissions.
+- Managed roles (bots, integrations, booster) are read-only; for `@everyone` only the permissions can be changed.
+
+### Further limits in the dashboard
+
+- **No self-favouring:** giving/setting XP and positive bonus invites don't work on your own account (except for the owner).
+- **Counters** rename channels and therefore require "Manage Channels".
+- **Ticket actions** (close, add/remove members) only for tickets whose channel or transcript you can see.
+- **Backup import** does not change roles at or above your highest role and doesn't move any there (owner exempt).
+- **Member profiles** only show a section (cases, tickets, levels …) if you may read the corresponding area.
+- **Overview:** activity only appears from areas you may read; dashboard changes are only visible to administrators.
 
 ### Discord permissions still apply
 

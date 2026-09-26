@@ -33,14 +33,15 @@ On start Grumpy remembers all invites with their use counters. When someone join
 
 Joins via the **vanity link** (custom server URL) are detected but not attributed to an inviter. Joins that can't be attributed (e.g. via Server Discovery) show up as "could not be determined".
 
-**Reward roles** are granted as soon as the total reaches the threshold – on the next join via one of that person's links or on a bonus credit. They are **never removed automatically**.
+**Reward roles** are granted as soon as the total reaches the threshold – on the next join via one of that person's links or on a bonus credit. They are **never removed automatically**. Before every grant Grumpy checks again: no role with staff permissions or dashboard access, no managed role, nothing above Grumpy's highest role.
 
 ## Setup
 
 ### In the dashboard
 
 1. Open **Modules → Einladungen** (editable on the main server only): set the "fake" threshold, log channel and reward roles.
-2. Under **Members & moderation → Invites** you see the leaderboard (regular, bonus, total) and can grant bonus invites (positive = credit, negative = remove, max. ±10,000).
+2. Under **Members & moderation → Invites** you see the leaderboard (regular, bonus, total) and can grant bonus invites (positive = credit, negative = remove, max. ±10,000). You cannot credit a positive bonus to yourself there (except as the server owner).
+3. Newly entered reward roles must be below your highest role and may not carry staff permissions (unless you are an administrator) – otherwise nothing is saved.
 
 ### Via commands
 
@@ -65,7 +66,7 @@ File: `configs/modules/invites.yml`
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | Invite tracking active. |
-| `fakeThresholdDays` | `7` | "Fake" if the account is younger than (days). 0–365. Such joins don't count for the leaderboard and rewards. |
+| `fakeThresholdDays` | `7` | **Verdächtig neu, wenn Konto jünger als (Tage)** (suspiciously new if the account is younger than, in days). 0–365, 0 = off. Such joins don't count for the leaderboard and rewards. |
 | `logChannelId` | `""` | Log channel for "X joined – invited by Y". Empty = don't post. |
 | `rewardRoles[].invites` | – | Required invites (total), from 1. |
 | `rewardRoles[].roleId` | – | Role granted at that point. |

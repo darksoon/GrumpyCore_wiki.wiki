@@ -51,8 +51,8 @@ Under **Mitglieder & Moderation → Geburtstage** you see all saved birthdays, s
 |---|---|---|
 | `enabled` | `true` | **Birthdays active** – off = no posts and no role. |
 | `channelId` | `""` | **Channel** for the congratulation message. Empty = nothing is posted. |
-| `roleId` | `""` | **Birthday role** – assigned for the birthday (UTC day) and removed the next day. Empty = no role. |
-| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Congratulation text**. `{{user}}` (with double curly braces) is replaced with a mention. |
+| `roleId` | `""` | **Birthday role** – assigned for the birthday (UTC day) and removed the next day. Empty = no role. A newly entered role must be below your highest role and may not carry staff permissions (unless you are an administrator). |
+| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Congratulation text**. `{{user}}` (with double curly braces) is replaced with a mention – the only placeholder. Example: `🎉 Alles Gute, {{user}}!` The text only pings the birthday person; `@everyone`, `@here` and roles in the text never ping. |
 
 Stored per member and server: month, day and the year of the last congratulation.
 
@@ -81,7 +81,7 @@ Leave `channelId` empty and set `roleId`. Birthday members quietly get the role 
 
 **Name doesn't appear in the text** – The placeholder is `{{user}}` with double braces. There is no placeholder for the age because no birth year is stored.
 
-**Role isn't assigned** – Grumpy's highest role must be above the birthday role, and it needs "Manage Roles".
+**Role isn't assigned** – Grumpy's highest role must be above the birthday role, and it needs "Manage Roles". Also, Grumpy never grants a role with staff permissions or dashboard access – this is re-checked before every grant (log: `[birthdays] role … not granted`).
 
 **"Invalid date"** – Only `DD.MM` is allowed, e.g. `05.11`. Don't include a year.
 

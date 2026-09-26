@@ -54,7 +54,7 @@ Grumpy lehnt die Vergabe ab, wenn die Rolle …
 - `@everyone` oder von einer Integration verwaltet ist,
 - über Grumpys höchster Rolle liegt oder Grumpy „Rollen verwalten“ fehlt,
 - gleich hoch oder höher als deine eigene höchste Rolle ist (Serverinhaber ausgenommen),
-- gefährliche Rechte hat (z. B. Administrator, Server/Rollen/Kanäle verwalten, Bannen, Kicken, Moderieren) – das dürfen nur Administratoren und der Inhaber.
+- gefährliche Rechte hat (z. B. Administrator, Server/Rollen/Kanäle verwalten, Bannen, Kicken, Moderieren) oder Dashboard-Zugriff gibt – das dürfen nur Administratoren und der Inhaber.
 
 Außerdem wird eine Rolle, die das Mitglied **dauerhaft** besitzt, nicht still in eine befristete umgewandelt – Grumpy meldet dann einen Fehler.
 

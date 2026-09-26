@@ -51,7 +51,7 @@ Under **Mitglieder & Moderation → Sternwand** you see the most-starred message
 | `threshold` | `3` | **Required reactions** (1–100) before a message goes to the starboard. |
 | `ignoredChannels` | `[]` | **Ignored channels** – messages from there never go to the starboard. |
 | `ignoreBots` | `true` | **Ignore bots** – bot messages and stars from bots don't count. |
-| `selfStarAllowed` | `false` | **Count own messages** – off = the author's star on their own message isn't counted. |
+| `selfStarAllowed` | `false` | **Eigene Sterne zählen** (count own stars) – on = starring your own message counts; off = the author's star on their own message isn't counted. |
 
 Per entry Grumpy stores the source channel, original message, starboard post, star count and author.
 

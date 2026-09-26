@@ -12,7 +12,7 @@ Grumpy has **one** configuration for all servers (`configs/config.yml` and `conf
 - You can only change them **while the main server** (`guildId` from `config.yml`) is selected. On other servers these menu items do not appear.
 - The editor reminds you with "Diese Einstellungen gelten für alle Server, auf denen Grumpy läuft." (these settings apply to all servers).
 
-Required areas: **Module und Einstellungen** (modules, module settings) or **Kanäle und Rollen** (channels & roles). See [dashboard access](Dashboard-EN#dashboard-access-area-permissions).
+Required areas: **Module und Einstellungen** (modules and settings) for the module toggles, **Kanäle und Rollen** (channels and roles) for channels & roles. Since 2.1.1 a module's settings belong to **that module's area** (table below) – someone with "Tickets: Edit" can change the ticket settings but not the levelling settings. The security-critical modules **Moderation** (automod/anti-nuke), **Willkommen** (verification) and **Minecraft** (Pelican) may only be changed by server owners and administrators. See [dashboard access](Dashboard-EN#dashboard-access-area-permissions).
 
 ## Modules
 
@@ -30,23 +30,23 @@ A disabled module registers no commands and reacts to nothing. In the "Inhalte &
 
 These modules have a settings editor:
 
-| Module in the dashboard | File | Wiki |
-|---|---|---|
-| Willkommen | `welcome.yml` | [Welcome & verification](GrumpyWelcome-EN) |
-| Moderation | `mod.yml` | [Moderation](GrumpyMod-EN) |
-| Tickets | `tickets.yml` | [Tickets](GrumpyTickets-EN) |
-| Sprachkanäle | `voice.yml` | [Voice channels](GrumpyVoice-EN) |
-| Hilfe | `help.yml` | [Help](GrumpyHelp-EN) |
-| Radio | `music.yml` | [Radio](GrumpyMusic-EN) |
-| Selbst wählbare Rollen | `reactionroles.yml` | [Self-assignable roles](GrumpyReactionRoles-EN) |
-| Level & XP | `leveling.yml` | [Levels & XP](GrumpyLeveling-EN) |
-| Vorschläge | `suggestions.yml` | [Suggestions](GrumpySuggestions-EN) |
-| Umfragen | `polls.yml` | [Polls](GrumpyPolls-EN) |
-| Sternwand | `starboard.yml` | [Starboard](GrumpyStarboard-EN) |
-| Geburtstage | `birthdays.yml` | [Birthdays](GrumpyBirthdays-EN) |
-| News | `news.yml` | [News](GrumpyNews-EN) |
-| Einladungen | `invites.yml` | [Invites](GrumpyInvites-EN) |
-| Minecraft | `minecraft.yml` | [Minecraft](GrumpyMinecraft-EN) |
+| Module in the dashboard | File | Area (edit required) | Wiki |
+|---|---|---|---|
+| Willkommen | `welcome.yml` | administrators only | [Welcome & verification](GrumpyWelcome-EN) |
+| Moderation | `mod.yml` | administrators only | [Moderation](GrumpyMod-EN) |
+| Tickets | `tickets.yml` | Tickets | [Tickets](GrumpyTickets-EN) |
+| Sprachkanäle | `voice.yml` | Module und Einstellungen | [Voice channels](GrumpyVoice-EN) |
+| Hilfe | `help.yml` | Module und Einstellungen | [Help](GrumpyHelp-EN) |
+| Radio | `music.yml` | Radio | [Radio](GrumpyMusic-EN) |
+| Selbst wählbare Rollen | `reactionroles.yml` | Reaktionsrollen | [Self-assignable roles](GrumpyReactionRoles-EN) |
+| Level & XP | `leveling.yml` | Levelsystem | [Levels & XP](GrumpyLeveling-EN) |
+| Vorschläge | `suggestions.yml` | Vorschläge | [Suggestions](GrumpySuggestions-EN) |
+| Umfragen | `polls.yml` | Inhalte erstellen | [Polls](GrumpyPolls-EN) |
+| Sternwand | `starboard.yml` | Starboard | [Starboard](GrumpyStarboard-EN) |
+| Geburtstage | `birthdays.yml` | Geburtstage | [Birthdays](GrumpyBirthdays-EN) |
+| News | `news.yml` | Inhalte erstellen | [News](GrumpyNews-EN) |
+| Einladungen | `invites.yml` | Einladungen | [Invites](GrumpyInvites-EN) |
+| Minecraft | `minecraft.yml` | administrators only | [Minecraft](GrumpyMinecraft-EN) |
 
 All other modules keep their data in the database and are managed via commands or the areas under [Content & automations](Dashboard-Content-EN) and [Members & moderation](Dashboard-Members-EN).
 
@@ -73,11 +73,16 @@ A banner background image is only loaded from public `http(s)` addresses. Otherw
 - On save the server validates all values. Errors are marked at the field ("Bitte die markierten Felder korrigieren."), and nothing is saved.
 - Grumpy writes only changed values back to the YAML file. **Comments and order are preserved.** The write is atomic (temporary file, then rename).
 - If the file currently contains invalid values (e.g. a bad manual edit), the editor says "Die Datei enthält derzeit ungültige Werte. Beim Speichern wird sie mit den hier gezeigten Werten neu geschrieben." (the file will be rewritten with the values shown).
-- New **reward roles** in Level & XP are only saved if you could grant the role yourself (below your highest role, no dangerous permissions for non-admins).
+- **Roles that Grumpy grants later** are checked on save like a direct grant by you: reward roles in Level & XP (`roleRewards[].roleId`) and Invites (`rewardRoles[].roleId`), the birthday role (`roleId`) and the team roles of ticket categories (`staffRoleIds`). A **newly entered** role must be below your highest role and may neither carry staff permissions nor grant dashboard access (unless you are an administrator). Otherwise: "Rolle nicht vergebbar (…)" (role not grantable). Roles already stored don't block saving; at runtime Grumpy re-checks before every grant anyway.
+- **Ping roles** of ticket categories (`pingRoleIds`): a new non-mentionable role (or @everyone) only with "Mention @everyone", otherwise "Rolle nicht pingbar (…)" (role not pingable).
+- **Radio stations** (`presets[].url`): new or changed stream URLs must be `http(s)`, may not contain credentials and must point to public addresses – the same check as on the [radio page](Dashboard-Members-EN#custom-stations).
+- **Minecraft:** `pelican.url` `https://` only; only administrators may change the `pelican` block.
 
 ### Secret values
 
 Fields whose name ends in `apiKey`, `secret`, `token` or `password` (e.g. `pelican.apiKey` for Minecraft) are **never sent to the browser in plain text**. You see "Gespeichert (verborgen)" (saved, hidden) with the buttons **Ändern** (change) and **Beibehalten** (keep). As long as you do not enter something new, the stored value stays unchanged. The audit log only shows "(geheim)" (secret).
+
+Some secrets are bound to another field: the Pelican key belongs to `pelican.url`. If you change the address, you have to enter the key again ("Nach Änderung von pelican.url muss der Schlüssel neu eingegeben werden") – so a stored key never travels to another address.
 
 ### When does a change take effect?
 
@@ -89,11 +94,11 @@ Fields whose name ends in `apiKey`, `secret`, `token` or `password` (e.g. `pelic
 | Dashboard access | immediately |
 | Module on/off | only **after a bot restart** |
 
-Panels that are already posted (verification, tickets, help) are not re-posted automatically when settings change. Use the module's commands for that (e.g. `/welcome setup-verify`, `/tickets setup-panel`, `/help redeploy`).
+Panels that are already posted (verification, tickets, help) are not re-posted automatically when settings change. Use the module's commands for that (e.g. `/welcome setup-verify`, `/tickets setup-panel`, `/help redeploy`) – ticket panels can also be reposted directly in the dashboard under **Verwalten → Tickets → Ticket-Panels → Neu posten** ([Dashboard: members & moderation](Dashboard-Members-EN#reposting-ticket-panels)).
 
 ## Channels & roles
 
-The **Kanäle & Rollen** page ("Zentrale Kanäle und Rollen des Hauptservers." – central channels and roles of the main server) edits the `channels:` and `roles:` blocks of `config.yml`.
+The **Kanäle & Rollen** page ("Die Grundeinstellungen, auf die mehrere Module zurückgreifen …" – the basic settings several modules rely on, e.g. log, welcome and radio channel plus team and verification roles; applies to the whole bot) edits the `channels:` and `roles:` blocks of `config.yml`.
 
 **Channels:** `welcome`, `verify`, `mod-log`, `alert`, `staff`, `support`, `ticket-log`, `news`, `voice-lobby`, `help`, `radio`, `suggestions`, `starboard`, `levelup`. For `levelup` there is also **DM (Direktnachricht)**.
 
@@ -106,11 +111,21 @@ The **Kanäle & Rollen** page ("Zentrale Kanäle und Rollen des Hauptservers." �
 | Alarm-Ping (alert ping) | `roles.alert-ping` | pinged on anti-nuke alerts |
 | Support (Report-Buttons) | `roles.support` | may act on `/report` messages (up to 25 roles) |
 
+On save Grumpy checks:
+
+- Channels and roles must belong to this server ("Kanal gehört nicht zu diesem Server" / "Rolle gehört nicht zu diesem Server").
+- Every newcomer receives `roles.unverified` and `roles.member` automatically – a new role there is checked like a direct grant by you (below your highest role, no staff permissions, no dashboard access, unless you are an administrator). Before every grant Grumpy additionally checks on its own that the role is harmless.
+- `roles.alert-ping` gets pinged – you may only enter a non-mentionable role with "Mention @everyone".
+
 The meaning of each channel is described in [Configuration](Configuration-EN).
 
 ## Troubleshooting
 
 **"Module" and "Kanäle & Rollen" are missing from the menu** – You have not selected the main server, or you lack the "Module und Einstellungen" or "Kanäle und Rollen" area.
+
+**A module's settings cannot be saved (403)** – You lack "Edit" in that module's area (see the table above), or it is Moderation, Welcome or Minecraft – only administrators change those.
+
+**"Rolle nicht vergebbar (…)" / "Rolle nicht pingbar (…)"** – See "Saving and validation" above: the new role is above your highest role, carries staff permissions or grants dashboard access, or is not mentionable.
 
 **Module enabled, but commands are missing** – Restart the bot after toggling.
 

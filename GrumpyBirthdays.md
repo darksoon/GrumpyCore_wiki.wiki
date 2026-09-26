@@ -51,8 +51,8 @@ Unter **Mitglieder & Moderation → Geburtstage** siehst du alle eingetragenen G
 |---|---|---|
 | `enabled` | `true` | **Geburtstage aktiv** – aus = keine Posts und keine Rolle. |
 | `channelId` | `""` | **Kanal** für die Glückwunsch-Nachricht. Leer = es wird nichts gepostet. |
-| `roleId` | `""` | **Geburtstagsrolle** – wird für den Geburtstag (UTC-Tag) vergeben und am Folgetag entfernt. Leer = keine Rolle. |
-| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Glückwunsch-Text**. `{{user}}` (mit doppelten geschweiften Klammern) wird durch eine Erwähnung ersetzt. |
+| `roleId` | `""` | **Geburtstagsrolle** – wird für den Geburtstag (UTC-Tag) vergeben und am Folgetag entfernt. Leer = keine Rolle. Eine neu eingetragene Rolle muss unter deiner höchsten Rolle liegen und darf keine Team-Rechte haben (außer du bist Administrator). |
+| `message` | `🎉 Happy Birthday {{user}}! 🎂` | **Glückwunsch-Text**. `{{user}}` (mit doppelten geschweiften Klammern) wird durch eine Erwähnung ersetzt – der einzige Platzhalter. Beispiel: `🎉 Alles Gute, {{user}}!` Der Text pingt nur das Geburtstagskind; `@everyone`, `@here` und Rollen im Text lösen keinen Ping aus. |
 
 Gespeichert wird pro Mitglied und Server: Monat, Tag und das Jahr des letzten Glückwunschs.
 
@@ -81,7 +81,7 @@ Ein Mitglied gibt `/birthday set date:03.07` ein. Am 3. Juli (UTC) erscheint der
 
 **Name erscheint nicht im Text** – Der Platzhalter lautet `{{user}}` mit doppelten Klammern. Ein Platzhalter für das Alter existiert nicht, weil kein Geburtsjahr gespeichert wird.
 
-**Rolle wird nicht vergeben** – Grumpys höchste Rolle muss über der Geburtstagsrolle stehen, und er braucht „Rollen verwalten“.
+**Rolle wird nicht vergeben** – Grumpys höchste Rolle muss über der Geburtstagsrolle stehen, und er braucht „Rollen verwalten“. Außerdem vergibt Grumpy keine Rolle mit Team-Rechten oder Dashboard-Zugriff – das wird vor jeder Vergabe erneut geprüft (Log: `[birthdays] role … not granted`).
 
 **„Ungültiges Datum“** – Nur `TT.MM` ist erlaubt, z. B. `05.11`. Ein Jahr darf nicht dabei sein.
 

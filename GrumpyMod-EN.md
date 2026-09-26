@@ -96,7 +96,7 @@ File `configs/modules/mod.yml`. Possible values for **action** (`action`): `warn
 | `whitelistChannelIds` | `[]` | Exempt channels – AutoMod does not act here (threads inherit from their parent) |
 | `escalation[].threshold` | 3 / 5 / 7 | From warnings – the step applies from this many **active** warnings |
 | `escalation[].action` | `mute` / `kick` / `ban` | Punishment: `mute`, `kick` or `ban` |
-| `escalation[].durationMinutes` | `60` (for `mute`) | Duration (minutes) for `mute`, 1–40320; leave empty for `kick`/`ban` |
+| `escalation[].durationMinutes` | `60` (for `mute`) | **Timeout-Dauer (Minuten)** (timeout duration) – only for the `mute` (timeout) action: 1–40320 (at most 28 days, Discord's limit). Ignored for `kick` and `ban` – an escalation ban is always permanent. |
 | `autoMod.antiSpam.enabled` | `true` | Spam protection active |
 | `autoMod.antiSpam.messages` | `5` | Messages – this many messages within the window trigger |
 | `autoMod.antiSpam.windowSeconds` | `5` | Time window (seconds) |
@@ -138,7 +138,7 @@ File `configs/modules/mod.yml`. Possible values for **action** (`action`): `warn
 | `autoMod.wordFilter.action` | `warn` | Action |
 | `autoMod.wordFilter.deleteMessages` | `true` | Delete the message |
 | `report.enabled` | `true` | `/report` active |
-| `report.cooldownSeconds` | `60` | Cooldown (seconds) between two reports by the same person |
+| `report.cooldownSeconds` | `60` | **Wartezeit (Sekunden)** – waiting time (seconds) between two reports by the same person |
 | `report.dailyLimit` | `10` | Reports per day and person (0 = unlimited) |
 | `messageLog.enabled` | `true` | Message log active |
 | `messageLog.logEdits` | `true` | Log edits (old and new text) |

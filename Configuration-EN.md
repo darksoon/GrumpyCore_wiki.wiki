@@ -130,8 +130,9 @@ Off by default. Setup and usage: [dashboard](Dashboard-EN).
 | `dashboard.publicUrl` | `https://dash.minetechworld.de` | public address behind the reverse proxy. The OAuth redirect is `<publicUrl>/auth/callback`. With `https://` cookies are set as `Secure`. |
 | `dashboard.clientId` | empty | client ID of the Discord app. Env `DASHBOARD_CLIENT_ID` wins. |
 | `dashboard.clientSecret` | empty | client secret of the Discord app. Env `DASHBOARD_CLIENT_SECRET` wins. |
-| `dashboard.sessionSecret` | empty | key for signed cookies. Empty = derived from the client secret (stable across restarts). Env `DASHBOARD_SESSION_SECRET` wins. |
-| `dashboard.trustProxy` | `127.0.0.1`, `::1`, `172.16.0.0/12` | addresses/networks of the reverse proxy whose `X-Forwarded-For` is trusted. Keep it as narrow as possible. |
+| `dashboard.sessionSecret` | empty | key for signed cookies. Empty = derived from the client secret (stable across restarts); since 2.1.1 the log then shows a warning at startup. Better set your own random secret – changing it logs everyone out once. Env `DASHBOARD_SESSION_SECRET` wins. |
+| `dashboard.trustProxy` | `172.18.0.1`, `127.0.0.1`, `::1` | addresses/networks of the reverse proxy whose `X-Forwarded-For` is trusted – by default only the Docker gateway through which the proxy reaches the container, plus loopback. Keep it as narrow as possible. The default valid up to 2.1.0 (`127.0.0.1`, `::1`, `172.16.0.0/12`) is switched to the new one automatically if it is still unchanged in the file. |
+| `dashboard.allowedGuildIds` | `[]` | optional: only allow these server IDs in the dashboard. Empty = all servers Grumpy is on. Anyone who is not a member of any allowed server cannot log in. |
 | `dashboard.access.enabled` | not set | enable role rules for dashboard access |
 | `dashboard.access.roles` | not set | list (max. 30) of `roleId` and `grants` (area → `view` or `edit`) |
 
@@ -319,7 +320,8 @@ At startup Grumpy reads a `.env` in the working directory (if present). Environm
 | `DASHBOARD_CLIENT_ID` | – | overrides `dashboard.clientId` |
 | `DASHBOARD_CLIENT_SECRET` | – | overrides `dashboard.clientSecret` |
 | `DASHBOARD_SESSION_SECRET` | – | overrides `dashboard.sessionSecret` |
-| `PELICAN_API_KEY` | – | client API key of the Pelican panel for the [Minecraft module](GrumpyMinecraft-EN); overrides `pelican.apiKey` in `minecraft.yml` |
+| `PELICAN_API_KEY` | – | client API key of the Pelican panel for the [Minecraft module](GrumpyMinecraft-EN); overrides `pelican.apiKey` in `minecraft.yml` – but only as long as `pelican.url` points to the panel from `PELICAN_URL` |
+| `PELICAN_URL` | default panel address | Panel that `PELICAN_API_KEY` belongs to. If `pelican.url` in `minecraft.yml` points to a different panel, the key from the environment is not used. |
 | `FFMPEG_PATH` | bundled ffmpeg | path to ffmpeg for the radio. Empty = Grumpy uses the bundled `ffmpeg-static`. |
 
 ## See also

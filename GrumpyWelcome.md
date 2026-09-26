@@ -27,7 +27,7 @@ Alle Funktionen arbeiten nur auf dem **Hauptserver** (`guildId`).
 
 ### Im Dashboard
 
-1. **Kanäle & Rollen:** `welcome` und `verify` als Kanäle, `unverified` und `member` als Rollen setzen.
+1. **Kanäle & Rollen:** `welcome` und `verify` als Kanäle, `unverified` und `member` als Rollen setzen. Diese beiden Rollen bekommt jeder Neuzugang automatisch – deshalb prüft das Dashboard sie wie eine direkte Vergabe durch dich (unter deiner höchsten Rolle, keine Team-Rechte, keine Rolle mit Dashboard-Zugriff).
 2. **Module → Willkommen:** Begrüßungsart, Texte, Farben und Verifizierung einstellen. Embeds zeigen eine Discord-ähnliche Vorschau, Banner eine echte Bildvorschau mit den noch nicht gespeicherten Werten.
 3. Das Verifizierungs-Panel postet Grumpy beim nächsten Start automatisch in `channels.verify`, wenn noch keines existiert. Sofort geht es mit `/welcome setup-verify`.
 
@@ -66,21 +66,21 @@ Datei `configs/modules/welcome.yml`. Standardwerte = die Vorlage, die Grumpy bei
 |---|---|---|
 | `join.enabled` | `true` | Begrüßung aktiv |
 | `join.mode` | `banner` | Begrüßungsart: `banner` (Bild) oder `embed` |
-| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | Begleittext über Embed/Banner, Platzhalter erlaubt |
+| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | **Begleittext** – normaler Text über Embed/Banner; nur hier pingt eine Erwähnung (`%user_mention%`) wirklich. Platzhalter siehe unten |
 | `join.embed` | Titel „Welcome to %guild_name%!“ … | Embed: Titel, Beschreibung, Farbe, Bilder, Autor, Footer, Felder, Zeitstempel – siehe [Konfiguration](Configuration#embed-felder) |
 | `join.banner.backgroundColor` | `#1a1a2e` | Banner-Hintergrund |
 | `join.banner.accentColor` | `#ff6b35` | Banner-Akzent |
 | `join.banner.textColor` | `#ffffff` | Banner-Textfarbe |
-| `join.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL), direkter Link auf ein öffentliches Bild |
+| `join.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL): direkter `https://`-Link auf ein öffentliches Bild (PNG/JPG/WebP, max. 4 MB und 4096 × 4096 Pixel, empfohlen 1024 × 450). Leer = einfarbiger Hintergrund |
 | `join.banner.label` | `· WELCOME ·` | Banner-Überschrift |
 | `leave.enabled` | `true` | Abschied aktiv |
 | `leave.mode` | `banner` | Abschiedsart: `text`, `embed` oder `banner` |
-| `leave.messages` | drei Texte | Abschiedstexte – einer wird zufällig gewählt (im Modus `text` allein, sonst als Begleittext) |
+| `leave.messages` | drei Texte | Abschiedstexte – einer wird zufällig gewählt (im Modus `text` allein, sonst als Begleittext). `%user_name%` setzt den Namen ein; Erwähnungen gehen ins Leere, die Person ist ja weg |
 | `leave.embed` | Titel „Auf Wiedersehen 👋“ … | Embed (Modus `embed`) – siehe [Konfiguration](Configuration#embed-felder) |
 | `leave.banner.backgroundColor` | `#2a1a1a` | Banner-Hintergrund |
 | `leave.banner.accentColor` | `#ed4245` | Banner-Akzent |
 | `leave.banner.textColor` | `#ffffff` | Banner-Textfarbe |
-| `leave.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL) |
+| `leave.banner.backgroundUrl` | `""` | Banner-Hintergrundbild (URL), gleiche Regeln wie beim Begrüßungsbanner |
 | `leave.banner.label` | `· GOODBYE ·` | Banner-Überschrift |
 | `leave.banner.subText` | `Auf Wiedersehen!` | Banner-Untertitel |
 | `verification.enabled` | `true` | Verifizierung aktiv |
@@ -91,7 +91,7 @@ Datei `configs/modules/welcome.yml`. Standardwerte = die Vorlage, die Grumpy bei
 | `verification.captcha.sessionCooldownSeconds` | `60` | Wartezeit nach Fehlschlag (Sekunden) |
 | `verification.protection.minAccountAgeDays` | `7` | Mindestalter des Kontos (Tage); `0` = aus |
 | `verification.protection.requireAvatar` | `false` | Profilbild verlangen |
-| `verification.protection.blockedUsernamePatterns` | `[]` | Gesperrte Namensmuster (reguläre Ausdrücke); ungültige Muster werden übersprungen |
+| `verification.protection.blockedUsernamePatterns` | `[]` | **Gesperrte Namensmuster** als Platzhalter-Muster (keine regulären Ausdrücke): `*` = beliebig viele Zeichen, `?` = genau eines, Groß-/Kleinschreibung egal. Ohne Platzhalter gilt „Name enthält den Text“. |
 | `verification.protection.raid.enabled` | `true` | Raid-Schutz aktiv |
 | `verification.protection.raid.joinThreshold` | `5` | Beitritte bis Alarm |
 | `verification.protection.raid.windowSeconds` | `30` | Zeitfenster (Sekunden) |
@@ -140,7 +140,7 @@ Jeder Schritt landet im Verifizierungs-Log, sofern gesetzt.
 ### Szenario: Schutz gegen Bot-Wellen
 
 - `verification.protection.minAccountAgeDays: 14`, `requireAvatar: true`
-- `blockedUsernamePatterns: ["^free.?nitro", "discord.?gift"]`
+- `blockedUsernamePatterns: ["*free*nitro*", "discord?gift*"]` (Platzhalter-Muster, keine Regex)
 - Raid-Schutz: `joinThreshold: 8`, `windowSeconds: 20`, `onJoinDuringLockdown: kick`
 - Ist der Angriff vorbei: `/welcome clear-lockdown`.
 
@@ -156,13 +156,17 @@ Hat jemand keine DMs erlaubt oder alle Versuche verbraucht: erst `/welcome reset
 
 **Neue Mitglieder bekommen keine `unverified`-Rolle** – Grumpys Rolle steht unter `unverified` oder ihm fehlt „Rollen verwalten“. Grumpy meldet das einmalig im Verifizierungs-Log.
 
+**`unverified`/`member` wird nie vergeben, Log sagt „NOT assigned: dangerous“** – Die Rolle hat inzwischen Team-Rechte (z. B. Kanäle verwalten, Bannen) oder gibt Dashboard-Zugriff. Grumpy prüft das vor jeder automatischen Vergabe und verteilt solche Rollen nie an Neuzugänge. Rechte der Rolle reduzieren oder eine andere Rolle eintragen.
+
 **CAPTCHA kommt nicht an** – Das Mitglied hat DMs von Servermitgliedern deaktiviert. Grumpy sagt das beim Klick auf den Button; Lösung: DMs erlauben oder `/welcome force-verify`.
 
 **Button meldet „Raid-Schutz-Modus“** – Ein Raid-Lockdown läuft. Warten (`lockdownSeconds`) oder `/welcome clear-lockdown`.
 
 **Banner zeigt Kästchen statt Zeichen** – Auf minimalen Hosts fehlen Schriftarten für Sonderzeichen. Nur einfache Zeichen in `label`/`subText` verwenden.
 
-**Hintergrundbild erscheint nicht** – `backgroundUrl` muss ein direkter Link auf ein öffentlich erreichbares Bild sein. Die Vorschau im Dashboard lädt nur öffentliche Adressen.
+**Hintergrundbild erscheint nicht** – `backgroundUrl` muss ein direkter `https://`-Link auf ein öffentlich erreichbares Bild sein, höchstens 4 MB und 4096 × 4096 Pixel. `http://`, interne Adressen und zu große Bilder werden ignoriert – im Banner wie in der Dashboard-Vorschau.
+
+**Namensmuster greift nicht mehr** – Seit 2.1.1 sind `blockedUsernamePatterns` Platzhalter-Muster (`*`, `?`), keine regulären Ausdrücke. Alte Regex-Muster wie `^free.?nitro` werden wörtlich verglichen; im Log steht beim Start ein Hinweis. Umschreiben, z. B. zu `free*nitro*`.
 
 **Kein Verify-Panel im Kanal** – `channels.verify` fehlt oder `verification.enabled` ist aus. Mit `/welcome setup-verify` neu posten.
 

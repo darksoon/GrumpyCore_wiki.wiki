@@ -76,7 +76,7 @@ File: `configs/modules/voice.yml`
 | `defaultLimit` | `0` | Default user limit. 0 = unlimited, max. 99. |
 | `emptyDeleteSeconds` | `30` | Delete empty channel after (seconds), 5–600. |
 | `maxChannelsPerUser` | `1` | Channels per person at the same time, 1–5. |
-| `defaultBitrate` | `64` | Default bitrate in **kbps** (8–384). Capped at the maximum of the server's boost level. |
+| `defaultBitrate` | `64` | **Standard-Bitrate (kbit/s)** (default bitrate in kbit/s), 8–384. Capped at the maximum of the server's boost level (without boost max. 96). |
 | `panelEnabled` | `true` | Post a control panel with buttons in the channel chat. |
 
 ## Examples

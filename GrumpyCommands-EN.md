@@ -36,7 +36,7 @@ All custom commands run through **one** slash command `/cmd` with autocomplete �
 | Command | Who may use it | What happens |
 |---|---|---|
 | `/cmd name` | Everyone (or only the allowed role) | Runs a custom command. Autocomplete only shows commands you may use. |
-| `/cc add name type response [description] [allowed-role]` | Manage Server | Creates a command. `type`: `text`, `embed` (JSON) or `role-toggle`. |
+| `/cc add name type response [description] [allowed-role]` | Manage Server | Creates a command. `type`: `text`, `embed` (JSON) or `role-toggle` (which additionally needs "Manage Roles"). |
 | `/cc edit name [response] [description] [allowed-role] [clear-permissions]` | Manage Server | Changes response, description or role restriction. `clear-permissions:true` removes the restriction (not together with `allowed-role`). |
 | `/cc delete name` | Manage Server | Deletes the command. |
 | `/cc list` | Everyone | Lists the commands. Role-restricted ones are only shown to those who may use them (admins see all). |
@@ -58,11 +58,14 @@ No YAML. For each command Grumpy stores in the database: name, type, response, d
 
 ### Safety rules for `role-toggle`
 
+Only members who have **"Manage Roles"** themselves (or the server owner) may create a `role-toggle` command – because afterwards **anyone** using the command can give themselves the role. Otherwise: "Only members with “Manage Roles” may create a `role-toggle` command."
+
 Grumpy rejects a role if it …
 
 - is managed by an integration (bot/booster role),
 - is as high as or higher than Grumpy's highest role,
 - has dangerous permissions: Administrator, Manage Server, Manage Roles, Manage Channels, Manage Webhooks, Ban/Kick/Moderate Members, Manage Messages or Mention @everyone,
+- grants dashboard access (a role from the dashboard role rules),
 - is as high as or higher than your own highest role (unless you are the server owner).
 
 The check runs on creation **and** on every execution.

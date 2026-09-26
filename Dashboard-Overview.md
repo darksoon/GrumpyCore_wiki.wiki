@@ -2,7 +2,7 @@
 
 > 🇬🇧 [English version](Dashboard-Overview-EN)
 
-Die **Übersicht** ist die Startseite eines Servers im [Dashboard](Dashboard) (Menüpunkt **Dashboard**). Sie zeigt „Status und Aktivitäten auf *Servername* im Blick“.
+Die **Übersicht** ist die Startseite eines Servers im [Dashboard](Dashboard) (Menüpunkt **Dashboard**). Sie zeigt: „Was auf *Servername* los ist: Mitglieder, offene Tickets, Moderation der letzten 7 Tage und die neuesten Ereignisse.“
 
 Benötigter Bereich: **Übersicht und Statistik** (Lesen genügt). Hast du darauf keinen Zugriff, landest du direkt auf dem ersten Bereich, den du sehen darfst.
 
@@ -56,7 +56,7 @@ Die Zähler liegen im Speicher und werden **alle 5 Minuten** sowie beim sauberen
 
 ## Minecraft-Server
 
-Ist das [Minecraft-Modul](GrumpyMinecraft) aktiv, listet die Übersicht alle Server mit Status (**Online**, **Offline**, **Startet**, **Fährt herunter**, **Unbekannt**) und Spielerzahl. Details und Steuerung: [Dashboard: Minecraft](Dashboard-Minecraft).
+Ist das [Minecraft-Modul](GrumpyMinecraft) aktiv, listet die Übersicht auf dem **Hauptserver** alle Server mit Status (**Online**, **Offline**, **Startet**, **Fährt herunter**, **Unbekannt**) und Spielerzahl. Details und Steuerung: [Dashboard: Minecraft](Dashboard-Minecraft).
 
 ## Letzte Aktivität
 
@@ -66,6 +66,8 @@ Die letzten 20 Ereignisse, neueste zuerst:
 - Tickets geöffnet und geschlossen
 - Verlosungen gestartet und beendet
 - Änderungen im Dashboard („*Name* hat im Dashboard *Bereich* geändert“) – siehe [Audit-Log](Dashboard-Audit-Log)
+
+Du siehst nur, was du auch sonst sehen dürftest: Mod-Aktionen nur mit Zugriff auf „Moderation und Fälle“, Tickets nur mit „Tickets“, Verlosungen nur mit „Verlosungen“, Dashboard-Änderungen nur als Administrator. Namen werden aufgelöst, Ehemalige sind gekennzeichnet. Ist noch nichts passiert: „Noch keine Aktivität — hier erscheinen neue Tickets, Moderationsaktionen, Verlosungen und Änderungen im Dashboard.“
 
 ## Häufige Probleme
 

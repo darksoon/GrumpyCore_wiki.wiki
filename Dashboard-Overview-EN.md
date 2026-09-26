@@ -2,7 +2,7 @@
 
 > 🇩🇪 [Deutsche Version](Dashboard-Overview)
 
-The **Übersicht** (overview) is a server's start page in the [dashboard](Dashboard-EN) (menu item **Dashboard**). It keeps "status and activity on *server name*" in view.
+The **Übersicht** (overview) is a server's start page in the [dashboard](Dashboard-EN) (menu item **Dashboard**). It shows "Was auf *server name* los ist …" (what's going on: members, open tickets, moderation of the last 7 days and the latest events).
 
 Required area: **Übersicht und Statistik** (read is enough). Without access to it you land directly on the first area you are allowed to see.
 
@@ -56,7 +56,7 @@ The counters live in memory and are written to the database (table `DailyStat`) 
 
 ## Minecraft servers
 
-If the [Minecraft module](GrumpyMinecraft-EN) is active, the overview lists all servers with their state (**Online**, **Offline**, **Startet** (starting), **Fährt herunter** (stopping), **Unbekannt** (unknown)) and player count. Details and controls: [Dashboard: Minecraft](Dashboard-Minecraft-EN).
+If the [Minecraft module](GrumpyMinecraft-EN) is active, the overview on the **main server** lists all servers with their state (**Online**, **Offline**, **Startet** (starting), **Fährt herunter** (stopping), **Unbekannt** (unknown)) and player count. Details and controls: [Dashboard: Minecraft](Dashboard-Minecraft-EN).
 
 ## Letzte Aktivität (recent activity)
 
@@ -66,6 +66,8 @@ The last 20 events, newest first:
 - Tickets opened and closed
 - Giveaways started and ended
 - Dashboard changes ("*name* hat im Dashboard *area* geändert") – see [audit log](Dashboard-Audit-Log-EN)
+
+You only see what you could see anyway: mod actions only with access to "Moderation und Fälle", tickets only with "Tickets", giveaways only with "Verlosungen", dashboard changes only as an administrator. Names are resolved, former members are marked. If nothing has happened yet: "Noch keine Aktivität — …" (no activity yet – new tickets, moderation actions, giveaways and dashboard changes appear here).
 
 ## Troubleshooting
 

@@ -96,10 +96,10 @@ File: `configs/modules/tickets.yml`
 | `panels[].categories[].emoji` | `""` | Emoji |
 | `panels[].categories[].description` | `""` | Description in the dropdown |
 | `panels[].categories[].parentChannelId` | – | Ticket category: Discord category under which ticket channels are created (required) |
-| `panels[].categories[].staffRoleIds` | `[]` | Team roles: see the ticket, may claim, transfer, close |
-| `panels[].categories[].pingRoleIds` | `[]` | Roles pinged on open |
+| `panels[].categories[].staffRoleIds` | `[]` | **Team-Rollen** (team roles): see the ticket, may claim, transfer, close. The dashboard checks newly entered roles like a role grant (below your highest role, no staff permissions except for administrators) |
+| `panels[].categories[].pingRoleIds` | `[]` | **Rollen anpingen** (roles pinged) on open. You may only add a non-mentionable role (or @everyone) if you have "Mention @everyone" |
 | `panels[].categories[].maxOpenPerUser` | `1` | Open tickets per person, `0` = unlimited |
-| `panels[].categories[].claimable` | `true` | Claiming possible |
+| `panels[].categories[].claimable` | `true` | **Übernehmen möglich** (claiming possible) – a team member can claim the ticket; everyone then sees who is in charge |
 | `panels[].categories[].welcomeMessage` | greeting text | Greeting in the ticket, placeholders such as `%user_mention%` |
 | `panels[].categories[].autoCloseAfterHours` | `0` | Close after inactivity (hours), `0` = never |
 | `panels[].categories[].form.enabled` | `true` | Form before opening |
@@ -114,14 +114,14 @@ File: `configs/modules/tickets.yml`
 
 Limits: max. 25 categories per panel, max. 5 form fields per category.
 
-> Note: the dashboard help text for the channel name lists different placeholders. Only `{user}` and `{id}` actually work.
+> Example: `ticket-{user}-{id}` → `ticket-sven-0042`. The channel name only knows `{user}` and `{id}` – since 2.2.0 the dashboard help text says so too.
 
 ## Dashboard – Manage → Tickets
 
 - **List** with filter (All/Open/Closed) and search by number, name, ID or close reason.
 - **Detail**: creator, category, status, "claimed by", close reason, rating, form answers and **show transcript** (for tickets closed since version 2.1.0).
 - **Actions** on open tickets: claim / release (only with a team role of the category), close (with transcript), add / remove member.
-- **Ticket panels → Repost**: posts a panel into its channel again, e.g. after it was deleted.
+- **Ticket-Panels → Neu posten** (ticket panels → repost): posts a panel into its channel again, e.g. after it was deleted or after changed settings – like `/tickets setup-panel`. You need the **Tickets** area and "Manage Server"; disabled panels cannot be posted. (In 2.1.0 this button returned a permission error for everyone; it works since 2.1.1.)
 
 Area permissions for "Tickets" are set under [dashboard access](Dashboard-EN).
 

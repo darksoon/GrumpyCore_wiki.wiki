@@ -24,7 +24,7 @@ So the backup does **not** replace a backup of the bot itself. How to back up th
 1. Open **Server-Backup**.
 2. **Backup herunterladen** (download backup) – the file is saved on your device.
 
-Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN).
+Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN). Since 2.1.1 the export is a protected action (POST with CSRF protection) instead of a plain link: it can only be triggered via the button on this page, not by opening or embedding an address.
 
 ## Importing a backup
 
@@ -51,6 +51,7 @@ Creating a backup is recorded in the [audit log](Dashboard-Audit-Log-EN).
 - If the server has changed since the preview, the import is rejected – create a new preview then.
 - Only one import per server can run at a time.
 - Grumpy needs **Manage Roles** and **Manage Channels**; otherwise the import stops beforehand with a notice. Roles above Grumpy's highest role cannot be edited by it.
+- **Your role hierarchy applies:** the import does not change existing roles at or above your highest role and does not move any role to or above your highest role – such entries end up as "Übersprungen" (skipped, "liegt auf oder über deiner höchsten Rolle"). Only the server owner is exempt.
 
 ### Bot settings
 

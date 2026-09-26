@@ -43,7 +43,7 @@ Ohne diese Werte bleibt das Modul untätig: Beobachtungen werden gespeichert, ab
 2. „Twitch-Name oder Link“ eintragen (`twitch.tv/name` wird akzeptiert), Zielkanal und optional Ping-Rolle wählen.
 3. Läuft ein Streamer gerade, zeigt die Liste **LIVE**. Fehlen die Zugangsdaten, weist dich das Dashboard nach dem Speichern darauf hin.
 
-Das Dashboard prüft Kanalrechte und ob du die Ping-Rolle selbst erwähnen dürftest.
+Das Dashboard prüft Kanalrechte und ob du die Ping-Rolle selbst erwähnen dürftest – beim Bearbeiten auch die bereits eingetragene, wenn du sie nicht änderst.
 
 ### 2. Streamer hinzufügen – per Befehl
 

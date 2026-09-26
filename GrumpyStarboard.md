@@ -51,7 +51,7 @@ Unter **Mitglieder & Moderation → Sternwand** siehst du die meistgesternten Na
 | `threshold` | `3` | **Benötigte Reaktionen** (1–100), ab denen eine Nachricht auf die Sternwand kommt. |
 | `ignoredChannels` | `[]` | **Ignorierte Kanäle** – Nachrichten von dort kommen nie auf die Sternwand. |
 | `ignoreBots` | `true` | **Bots ignorieren** – Nachrichten von Bots und Sterne von Bots zählen nicht. |
-| `selfStarAllowed` | `false` | **Eigene Nachrichten zählen** – aus = der Stern des Autors auf seiner eigenen Nachricht wird nicht mitgezählt. |
+| `selfStarAllowed` | `false` | **Eigene Sterne zählen** – an = wer seine eigene Nachricht mit einem Stern markiert, zählt mit; aus = der Stern des Autors auf seiner eigenen Nachricht wird nicht mitgezählt. |
 
 Pro Eintrag speichert Grumpy Originalkanal, Original-Nachricht, Sternwand-Post, Anzahl Sterne und Autor.
 

@@ -2,7 +2,7 @@
 
 > 🇬🇧 [English version](Command-Reference-EN)
 
-Alle Slash-Befehle von Grumpy (Stand 2.1.0), gruppiert wie in der Seitenleiste. Details, Optionen und Beispiele stehen auf der jeweiligen Modulseite.
+Alle Slash-Befehle von Grumpy (Stand 2.2.1), gruppiert wie in der Seitenleiste. Details, Optionen und Beispiele stehen auf der jeweiligen Modulseite.
 
 „Wer darf“ nennt das Discord-Recht, das Grumpy verlangt. Server-Admins können in **Servereinstellungen → Integrationen → Grumpy** die Sichtbarkeit von Befehlen weiter einschränken; Grumpys eigene Prüfungen gelten trotzdem. Mehr dazu im [Rechtemodell](Permissions).
 
@@ -265,7 +265,7 @@ Befehle eines abgeschalteten Moduls (`addons.<modul>: false`) sind nicht registr
 | Befehl | Wer darf | Was passiert |
 |---|---|---|
 | `/cmd name` | Alle (bzw. nur die erlaubte Rolle) | Führt einen eigenen Befehl aus. Die Autovervollständigung zeigt nur Befehle, die du benutzen darfst. |
-| `/cc add name type response [description] [allowed-role]` | Server verwalten | Legt einen Befehl an. `type`: `text`, `embed` (JSON) oder `role-toggle`. |
+| `/cc add name type response [description] [allowed-role]` | Server verwalten | Legt einen Befehl an. `type`: `text`, `embed` (JSON) oder `role-toggle` (dafür zusätzlich „Rollen verwalten“). |
 | `/cc edit name [response] [description] [allowed-role] [clear-permissions]` | Server verwalten | Ändert Antwort, Beschreibung oder Rollen-Beschränkung. `clear-permissions:true` hebt die Beschränkung auf (nicht zusammen mit `allowed-role`). |
 | `/cc delete name` | Server verwalten | Löscht den Befehl. |
 | `/cc list` | Alle | Liste der Befehle. Rollen-beschränkte sieht nur, wer sie nutzen darf (Admins sehen alle). |

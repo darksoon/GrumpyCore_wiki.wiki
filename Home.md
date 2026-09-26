@@ -8,7 +8,7 @@
 
 Jedes der 28 Module lässt sich einzeln an- und abschalten. Eingestellt wird über YAML-Dateien, Slash-Befehle oder bequem im Dashboard.
 
-Aktueller Stand dieses Wikis: **Version 2.1.0** (siehe [Changelog](Changelog)).
+Aktueller Stand dieses Wikis: **Version 2.2.1** (siehe [Changelog](Changelog)).
 
 ---
 
@@ -49,13 +49,13 @@ Alle Befehle auf einen Blick: [Befehlsübersicht](Command-Reference). Wenn etwas
 | [Geburtstage](GrumpyBirthdays) | Glückwünsche und Geburtstagsrolle | ja – Mitglieder & Moderation → Geburtstage | `/birthday set` |
 | [Einladungen](GrumpyInvites) | Invite-Tracking, Rangliste, Belohnungsrollen | ja – Mitglieder & Moderation → Einladungen | `/invites stats` |
 | [Sprachkanäle](GrumpyVoice) | Join-to-Create: eigener Sprachkanal pro Nutzer | ja – nur Einstellungen (Module) | `/voice rename` |
-| [Radio](GrumpyMusic) | Internet-Radio im Sprachkanal, auch im Dauerbetrieb | ja – Module, Mitglieder & Moderation → Radio | `/radio start` |
+| [Radio](GrumpyMusic) | Internet-Radio im Sprachkanal, auch im Dauerbetrieb | ja – Module, Mitglieder & Moderation → Radio (inkl. eigener Sender) | `/radio start` |
 
 ### Support
 
 | Modul | Zweck | Dashboard | Wichtigster Befehl |
 |---|---|---|---|
-| [Tickets](GrumpyTickets) | Ticket-Panels, Formulare, Claim, Transkripte, Bewertung | ja – Module, Verwalten → Tickets | `/tickets setup-panel` |
+| [Tickets](GrumpyTickets) | Ticket-Panels, Formulare, Claim, Transkripte, Bewertung | ja – Module, Verwalten → Tickets (inkl. Panels neu posten) | `/tickets setup-panel` |
 | [Hilfe](GrumpyHelp) | Automatisch gepflegter Help-Hub mit Modul-Auswahl | ja – nur Einstellungen (Module) | `/help` |
 
 ### Benachrichtigungen & Feeds
@@ -80,6 +80,14 @@ Alle Befehle auf einen Blick: [Befehlsübersicht](Command-Reference). Wenn etwas
 | [Rollen auf Zeit](GrumpyTempRoles) | Rollen befristet vergeben, automatischer Entzug | ja – Mitglieder & Moderation → Rollen auf Zeit | `/temprole add` |
 | [Server-Statistik](GrumpyServerstats) | Zähler als Kanalnamen (Mitglieder, Boosts, Spieler …) | ja – Inhalte & Automationen → Server-Zähler | `/serverstats add` |
 
+### Dashboard-Funktionen ohne eigenes Modul
+
+| Funktion | Zweck | Dashboard | Befehl |
+|---|---|---|---|
+| [Rollen](Dashboard-Roles) | Server-Rollen ansehen, anlegen, bearbeiten, verschieben, löschen und vergeben | Mitglieder & Moderation → Rollen | – |
+| [Mitglieder](Dashboard-Member-Profiles) | Mitgliederliste mit Suche und Profil (Level, Einladungen, Fälle, Tickets, Rollen auf Zeit, Geburtstag) | Mitglieder & Moderation → Mitglieder | – |
+| [Server-Backup](Dashboard-Backup) | Serverstruktur exportieren und importieren | Server-Backup | – |
+
 ### Minecraft
 
 | Modul | Zweck | Dashboard | Wichtigster Befehl |
@@ -90,7 +98,7 @@ Alle Befehle auf einen Blick: [Befehlsübersicht](Command-Reference). Wenn etwas
 
 ## Weiterlesen
 
-- **Dashboard:** [Einstieg & Zugriff](Dashboard) · [Übersicht & Trends](Dashboard-Overview) · [Einstellungen](Dashboard-Settings) · [Inhalte & Automationen](Dashboard-Content) · [Mitglieder & Moderation](Dashboard-Members) · [Minecraft](Dashboard-Minecraft) · [Server-Backup](Dashboard-Backup) · [Audit-Log](Dashboard-Audit-Log)
+- **Dashboard:** [Einstieg & Zugriff](Dashboard) · [Übersicht & Trends](Dashboard-Overview) · [Einstellungen](Dashboard-Settings) · [Inhalte & Automationen](Dashboard-Content) · [Mitglieder & Moderation](Dashboard-Members) · [Mitglieder](Dashboard-Member-Profiles) · [Rollen](Dashboard-Roles) · [Minecraft](Dashboard-Minecraft) · [Server-Backup](Dashboard-Backup) · [Audit-Log](Dashboard-Audit-Log)
 - **Sicherheit & Rechte:** [Rechtemodell](Permissions) · [Schutzfunktionen](Security)
 - **Betrieb:** [Update & Deploy](Update-and-Deploy) · [Backups & Logs](Backups-and-Logs) · [Fehlersuche](Troubleshooting) · [Changelog](Changelog)
 

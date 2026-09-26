@@ -50,7 +50,7 @@ Eingereichte Vorschläge verwaltest du unter **Mitglieder & Moderation → Vorsc
 |---|---|---|
 | `enabled` | `true` | **Vorschläge aktiv** – aus = alle Befehle antworten mit „deaktiviert“. |
 | `channelId` | `""` | **Kanal** für neue Vorschläge. Leer = `channels.suggestions` aus `config.yml`. |
-| `cooldownMinutes` | `60` | **Cooldown (Minuten)** zwischen zwei Vorschlägen desselben Mitglieds (0–1440, 0 = aus). |
+| `cooldownMinutes` | `60` | **Wartezeit (Minuten)** zwischen zwei Vorschlägen desselben Mitglieds (0–1440, 0 = aus). |
 | `minLength` | `10` | **Mindestlänge (Zeichen)** eines Vorschlags. |
 | `maxLength` | `500` | **Höchstlänge (Zeichen)**. Wird zusätzlich als Eingabegrenze im Slash-Befehl registriert (max. 4000) – diese Grenze ändert sich erst nach einem Neustart. |
 | `voteUpEmoji` | `👍` | **Emoji für Zustimmung**. |

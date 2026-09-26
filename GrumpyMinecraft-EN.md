@@ -10,7 +10,7 @@ Your Minecraft servers' status right in Discord: `/mc status`, automatic start/s
 | Settings | `configs/modules/minecraft.yml` (dashboard: Module → Minecraft) |
 | Dashboard | yes – Verwalten (Manage) → Minecraft (status, start/stop/restart) and Module → Minecraft (settings) |
 | Channels/roles from config.yml | none; announcement and live status channels are set per server with `/mc setup` |
-| Environment variable | `PELICAN_API_KEY` (optional, see below) |
+| Environment variable | `PELICAN_API_KEY`, `PELICAN_URL` (optional, see below) |
 
 ## Purpose
 
@@ -53,7 +53,13 @@ The page **Verwalten → Minecraft** shows status, players, MOTD and server icon
 
 ### Storing the Pelican key safely
 
-Preferably as the environment variable `PELICAN_API_KEY` (a startup variable in Pelican). It takes precedence over `pelican.apiKey` in the YAML, so the secret stays out of the file. Create the key in the panel under **Account → API Keys** with an account that can see the servers.
+Preferably as the environment variable `PELICAN_API_KEY` (a startup variable in Pelican). It takes precedence over `pelican.apiKey` in the YAML, so the secret stays out of the file. The key from the environment only applies to the panel from `PELICAN_URL` (without that variable: the default panel address); if `pelican.url` points elsewhere, Grumpy does not use it.
+
+The key is bound to the panel address:
+
+- `pelican.url` must be an `https://` address.
+- If you change `pelican.url` in the dashboard, you have to enter the key again ("Nach Änderung von pelican.url muss der Schlüssel neu eingegeben werden") – the stored key is never carried over to a new address.
+- Only administrators and the server owner may change the `pelican` block (and the Minecraft settings as a whole). Create the key in the panel under **Account → API Keys** with an account that can see the servers.
 
 ## Commands
 
@@ -77,13 +83,13 @@ File `configs/modules/minecraft.yml`:
 | `liveStatusIntervalSeconds` | `60` | Live embed refresh (seconds), 30–3600; only edited when something changed |
 | `offlineThreshold` | `2` | Failed attempts until “offline” (1–10) – protects against false alarms from short hiccups |
 | `restartWindowMinutes` | `20` | Restart window (minutes), 1–240: if a server is back this quickly it counts as a restart and everything goes into one message |
-| `pingTimeoutMs` | `5000` | Ping timeout (ms), 500–30000 |
-| `pelican.url` | panel address from the template | Panel address (base URL of your Pelican panel) |
+| `pingTimeoutMs` | `5000` | **Ping-Timeout (Millisekunden)** (ping timeout in ms), 500–30000 – how long Grumpy waits before a server counts as not responding |
+| `pelican.url` | panel address from the template | Panel address (base URL of your Pelican panel), `https://` only |
 | `pelican.apiKey` | empty | Client API key (`pacc_…`) – for “starting/stopping” and start/stop in the dashboard. Better set via `PELICAN_API_KEY`. |
 | `servers[].id` | – | ID: 1–32 characters, letters/digits/`-`/`_`; choice value for `/mc status` |
 | `servers[].name` | – | Display name (max. 64 characters) |
 | `servers[].short` | – | Short name (max. 16 characters) for compact displays such as the live embed |
-| `servers[].host` | – | Internal host Grumpy pings the server on |
+| `servers[].host` | – | Internal host Grumpy pings the server on: hostname or IP only. Loopback (`localhost`, `127.x`), `0.0.0.0` and link-local/metadata addresses are not allowed; addresses in the Docker network are |
 | `servers[].port` | – | Internal port (1–65535) |
 | `servers[].domain` | empty | Public address for players, shown in status and announcements |
 | `servers[].color` | `#2ecc71` | Embed colour (hex `#rrggbb`) |

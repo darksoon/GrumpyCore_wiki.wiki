@@ -80,7 +80,9 @@ When a role is added, Grumpy checks (identically in the command and the dashboar
 - You need "Manage Roles" yourself, and the role must be **below your highest role**.
 - The role must be below Grumpy's highest role.
 - Managed roles (bots, integrations, booster) and `@everyone` are not allowed.
-- Roles with staff/admin permissions (e.g. Administrator, Manage Roles, Ban) may only be added to a panel by an **administrator**.
+- Roles with staff/admin permissions (e.g. Administrator, Manage Roles, Ban) may only be added to a panel by an **administrator**. Roles that grant dashboard access count the same.
+
+In addition, Grumpy checks **on every click**: if a role has gained staff permissions afterwards or now grants dashboard access, it is **not** handed out – even if an administrator set it up earlier. The member sees "This role now carries sensitive permissions — self-assignment blocked." or, in a select menu, "sensitive permissions — blocked". Removing the role still works.
 
 ## Examples
 

@@ -130,8 +130,9 @@ Standardmäßig aus. Einrichtung und Bedienung: [Dashboard](Dashboard).
 | `dashboard.publicUrl` | `https://dash.minetechworld.de` | Öffentliche Adresse hinter dem Reverse-Proxy. Die OAuth-Weiterleitung ist `<publicUrl>/auth/callback`. Bei `https://` werden Cookies als `Secure` gesetzt. |
 | `dashboard.clientId` | leer | Client-ID der Discord-App. Env `DASHBOARD_CLIENT_ID` hat Vorrang. |
 | `dashboard.clientSecret` | leer | Client-Secret der Discord-App. Env `DASHBOARD_CLIENT_SECRET` hat Vorrang. |
-| `dashboard.sessionSecret` | leer | Schlüssel für signierte Cookies. Leer = wird aus dem Client-Secret abgeleitet (bleibt über Neustarts gleich). Env `DASHBOARD_SESSION_SECRET` hat Vorrang. |
-| `dashboard.trustProxy` | `127.0.0.1`, `::1`, `172.16.0.0/12` | Adressen/Netze des Reverse-Proxys, deren `X-Forwarded-For` vertraut wird. So eng wie möglich setzen. |
+| `dashboard.sessionSecret` | leer | Schlüssel für signierte Cookies. Leer = wird aus dem Client-Secret abgeleitet (bleibt über Neustarts gleich); seit 2.1.1 steht dann beim Start eine Warnung im Log. Besser ein eigenes, zufälliges Secret setzen – ein Wechsel meldet einmalig alle ab. Env `DASHBOARD_SESSION_SECRET` hat Vorrang. |
+| `dashboard.trustProxy` | `172.18.0.1`, `127.0.0.1`, `::1` | Adressen/Netze des Reverse-Proxys, deren `X-Forwarded-For` vertraut wird – Standard ist nur das Docker-Gateway, über das der Proxy den Container erreicht, plus Loopback. So eng wie möglich setzen. Der bis 2.1.0 gültige Standard (`127.0.0.1`, `::1`, `172.16.0.0/12`) wird automatisch auf den neuen umgestellt, wenn er unverändert in der Datei steht. |
+| `dashboard.allowedGuildIds` | `[]` | Optional: nur diese Server-IDs im Dashboard zulassen. Leer = alle Server, auf denen Grumpy ist. Wer auf keinem der erlaubten Server Mitglied ist, kann sich nicht anmelden. |
 | `dashboard.access.enabled` | nicht gesetzt | Rollenregeln für den Dashboard-Zugriff aktivieren |
 | `dashboard.access.roles` | nicht gesetzt | Liste (max. 30) aus `roleId` und `grants` (Bereich → `view` oder `edit`) |
 
@@ -319,7 +320,8 @@ Grumpy liest beim Start eine `.env` im Arbeitsverzeichnis (falls vorhanden). Umg
 | `DASHBOARD_CLIENT_ID` | – | Überschreibt `dashboard.clientId` |
 | `DASHBOARD_CLIENT_SECRET` | – | Überschreibt `dashboard.clientSecret` |
 | `DASHBOARD_SESSION_SECRET` | – | Überschreibt `dashboard.sessionSecret` |
-| `PELICAN_API_KEY` | – | Client-API-Schlüssel des Pelican-Panels für das [Minecraft-Modul](GrumpyMinecraft); überschreibt `pelican.apiKey` in `minecraft.yml` |
+| `PELICAN_API_KEY` | – | Client-API-Schlüssel des Pelican-Panels für das [Minecraft-Modul](GrumpyMinecraft); überschreibt `pelican.apiKey` in `minecraft.yml` – aber nur, solange `pelican.url` auf das Panel aus `PELICAN_URL` zeigt |
+| `PELICAN_URL` | Standard-Panel-Adresse | Panel, zu dem `PELICAN_API_KEY` gehört. Zeigt `pelican.url` in `minecraft.yml` auf ein anderes Panel, wird der Schlüssel aus der Umgebung nicht benutzt. |
 | `FFMPEG_PATH` | mitgeliefertes ffmpeg | Pfad zu ffmpeg für das Radio. Leer = Grumpy nutzt das mitgelieferte `ffmpeg-static`. |
 
 ## Siehe auch

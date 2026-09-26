@@ -54,7 +54,7 @@ Grumpy refuses the assignment if the role …
 - is `@everyone` or managed by an integration,
 - sits above Grumpy's highest role or Grumpy lacks "Manage Roles",
 - is as high as or higher than your own highest role (server owner excepted),
-- has dangerous permissions (e.g. Administrator, Manage Server/Roles/Channels, Ban, Kick, Moderate) – only administrators and the owner may do that.
+- has dangerous permissions (e.g. Administrator, Manage Server/Roles/Channels, Ban, Kick, Moderate) or grants dashboard access – only administrators and the owner may do that.
 
 In addition, a role the member holds **permanently** is not silently turned into a temporary one – Grumpy reports an error instead.
 

@@ -24,7 +24,7 @@ Das Backup ersetzt also **kein** Backup des Bots selbst. Wie du Datenbank und Co
 1. **Server-Backup** öffnen.
 2. **Backup herunterladen** – die Datei wird auf deinem Gerät gespeichert.
 
-Das Erstellen wird im [Audit-Log](Dashboard-Audit-Log) vermerkt.
+Das Erstellen wird im [Audit-Log](Dashboard-Audit-Log) vermerkt. Seit 2.1.1 ist der Export eine geschützte Aktion (POST mit CSRF-Schutz) statt eines einfachen Links: Er lässt sich nur über den Knopf auf dieser Seite auslösen, nicht über eine aufgerufene oder eingebettete Adresse.
 
 ## Backup importieren
 
@@ -51,6 +51,7 @@ Das Erstellen wird im [Audit-Log](Dashboard-Audit-Log) vermerkt.
 - Hat sich der Server seit der Vorschau geändert, wird der Import abgelehnt – erstelle dann eine neue Vorschau.
 - Es läuft immer nur ein Import pro Server gleichzeitig.
 - Grumpy braucht **Rollen verwalten** und **Kanäle verwalten**, sonst bricht der Import vorher mit einem Hinweis ab. Rollen oberhalb von Grumpys höchster Rolle kann er nicht bearbeiten.
+- **Deine Rollenhierarchie gilt:** Bestehende Rollen, die auf oder über deiner höchsten Rolle liegen, ändert der Import nicht, und er verschiebt keine Rolle auf oder über deine höchste Rolle – solche Einträge landen unter „Übersprungen“ („liegt auf oder über deiner höchsten Rolle“). Nur der Serverinhaber ist davon ausgenommen.
 
 ### Bot-Einstellungen
 

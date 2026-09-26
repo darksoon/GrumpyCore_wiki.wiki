@@ -8,7 +8,7 @@ Grumpy spielt Internet-Radio (Icecast/SHOUTcast-Streams) in einem Sprachkanal �
 |---|---|
 | Addon-Schalter | `addons.music` in `config.yml` |
 | Einstellungen | `configs/modules/music.yml` (im Dashboard: Module → Radio) |
-| Dashboard | ja – Mitglieder & Moderation → Radio (was läuft, Sender wechseln, Dauerradio) |
+| Dashboard | ja – Mitglieder & Moderation → Radio (was läuft, Sender wechseln, Dauerradio, eigene Sender) |
 | Kanäle/Rollen aus config.yml | `channels.radio` (Fallback für den Dauerradio-Kanal) |
 
 ## Wofür
@@ -33,8 +33,9 @@ Grumpy kann pro Server nur in **einem** Kanal gleichzeitig spielen.
 
 ### Im Dashboard
 
-1. **Module → Radio**: Sender (Presets) pflegen, Standard-Lautstärke und Auto-Leave einstellen. Nur auf dem Hauptserver bearbeitbar.
-2. **Mitglieder & Moderation → Radio**: Sieh, was gerade läuft (Sender, Kanal, Hörer, Zustand), **Sender wechseln** oder das **Dauerradio** mit Sprachkanal und Sender **einrichten & starten** bzw. **abschalten**. Steuern darfst du dort mit „Server verwalten“.
+1. **Module → Radio**: Standard-Lautstärke und Auto-Leave einstellen; die Sender (Presets) stehen hier auch. Nur auf dem Hauptserver bearbeitbar.
+2. **Eigene Sender** legst du am einfachsten unter **Mitglieder & Moderation → Radio → Sender** an – mit Formular und **Stream testen** (Details: [Dashboard: Mitglieder & Moderation](Dashboard-Members#eigene-sender)). Neue Sender sind sofort in `/radio start`, `/radio list`, beim Dauerradio und beim Senderwechsel verfügbar.
+3. **Mitglieder & Moderation → Radio**: Sieh, was gerade läuft (Sender, Kanal, Hörer, Zustand), **Sender wechseln** oder das **Dauerradio** mit Sprachkanal und Sender **einrichten & starten** bzw. **abschalten**. Steuern darfst du dort mit „Server verwalten“. Beim **Sender wechseln** prüft Grumpy den neuen Sender vorher (Adresse auflösbar, kein internes Ziel, Server antwortet, es kommt Audio). Ist er nicht erreichbar, läuft der bisherige Sender weiter und du bekommst eine Meldung wie „**TechnoBase.FM** ist gerade nicht erreichbar: die Stream-Adresse existiert nicht mehr (Sender eingestellt oder umgezogen?). Der bisherige Sender läuft weiter.“
 
 Ein interaktives Radio *starten* geht nur per `/radio start`, weil Grumpy dafür deinen aktuellen Sprachkanal braucht.
 
@@ -71,7 +72,7 @@ Datei: `configs/modules/music.yml`
 | `defaultVolume` | `80` | Standard-Lautstärke, 0–200 (100 = Original). |
 | `presets[].id` | – | Sender-ID für `/radio start`, max. 32 Zeichen, wird kleingeschrieben und muss eindeutig sein. |
 | `presets[].label` | – | Sendername (Anzeige). |
-| `presets[].url` | – | Stream-URL (Icecast/SHOUTcast, `http(s)://`). |
+| `presets[].url` | – | **Stream-URL**: direkter Audio-Link (Icecast/SHOUTcast, `http(s)://`), keine Webseite. Neue oder geänderte URLs prüft das Dashboard beim Speichern: keine Zugangsdaten, keine internen oder nicht auflösbaren Adressen. Einfacher geht es auf der Radio-Seite mit „Sender hinzufügen“ und Stream-Test. |
 | `presets[].description` | `""` | Kurzbeschreibung, max. 100 Zeichen. |
 | `presets[].color` | `#5865F2` | Farbe des Embeds, `#RRGGBB`. |
 | `passive.enabled` | `false` | Dauerradio aktiv. |
@@ -79,7 +80,7 @@ Datei: `configs/modules/music.yml`
 | `passive.stationId` | `technobase` | Sender (Preset-ID) für das Dauerradio. |
 | `passive.pauseWhenEmpty` | `true` | Pausieren, wenn niemand zuhört. Aus = Stream läuft durch. |
 
-Es muss mindestens ein Sender eingetragen sein. Mitgeliefert werden sieben Sender:
+Es muss mindestens ein Sender eingetragen sein. Mitgeliefert werden vier Sender:
 
 | ID | Sender | Stil |
 |---|---|---|
@@ -87,9 +88,8 @@ Es muss mindestens ein Sender eingetragen sein. Mitgeliefert werden sieben Sende
 | `hardbase` | HardBase.FM | Hardstyle / Hardcore |
 | `housetime` | HouseTime.FM | House |
 | `trancebase` | TranceBase.FM | Trance |
-| `clubtime` | ClubTime.FM | Club & EDM |
-| `coretime` | CoreTime.FM | Hardcore & Frenchcore |
-| `replayfm` | ReplayFM | 90s/2000s |
+
+Seit 2.2.1 fehlen ClubTime.FM, CoreTime.FM und ReplayFM in der Vorlage – ihre Stream-Adressen existieren nicht mehr bzw. gehören inzwischen Dritten. Stehen sie in einer älteren `music.yml` noch drin, bleiben sie dort, bis du sie entfernst (am einfachsten auf der Radio-Seite mit dem Papierkorb).
 
 ## Beispiele
 
@@ -104,7 +104,7 @@ presets:
     color: "#8E7CC3"
 ```
 
-Danach `/radio reload` oder im Dashboard speichern – der Sender erscheint in `/radio list`.
+Danach `/radio reload` oder im Dashboard speichern – der Sender erscheint in `/radio list`. Ohne YAML geht es im Dashboard unter **Mitglieder & Moderation → Radio → Sender hinzufügen**: Name, Stream-URL und Beschreibung eintragen, **Stream testen**, speichern.
 
 ### Szenario: Lounge mit Dauerradio
 
@@ -116,7 +116,7 @@ Grumpy sitzt dauerhaft in der Lounge, pausiert bei Leere und spielt weiter, soba
 
 ### Szenario: Party-Abend
 
-Alle sind im Kanal „Party“: `/radio start station:clubtime`. Wenn alle gegangen sind, verlässt Grumpy den Kanal nach 60 Sekunden.
+Alle sind im Kanal „Party“: `/radio start station:hardbase`. Wenn alle gegangen sind, verlässt Grumpy den Kanal nach 60 Sekunden.
 
 ## Häufige Probleme
 
@@ -126,7 +126,9 @@ Alle sind im Kanal „Party“: `/radio start station:clubtime`. Wenn alle gegan
 
 **Nur ein Admin kann das Dauerradio stoppen** – Absicht, damit einzelne Hörer es nicht abschalten.
 
-**Kein Ton / Stream endet sofort** – Stream-URL prüfen (direkter Audio-Stream, keine Webseite). Grumpy braucht „Verbinden“ und „Sprechen“.
+**Kein Ton / Stream endet sofort** – Stream-URL prüfen (direkter Audio-Stream, keine Webseite). Grumpy braucht „Verbinden“ und „Sprechen“. Im Dashboard hilft **Stream testen**.
+
+**„Sender nicht erreichbar – die Stream-Adresse existiert nicht mehr“** – Der Sender wurde eingestellt oder ist umgezogen, seine Adresse löst nicht mehr auf. Beim Senderwechsel läuft der bisherige Sender weiter. Lösung: im Dashboard unter **Radio → Sender** die URL ändern (neue Adresse beim Sender nachschlagen, **Stream testen**) oder den Sender löschen. Andere Gründe in der Meldung: „die Adresse zeigt auf ein internes Ziel und wird blockiert“, „der Stream-Server antwortet mit einem Fehler“, „unter der Adresse kommt kein Audio-Stream“ (z. B. Domain an Dritte verkauft, dort steht jetzt eine Webseite), „der Stream-Server antwortet nicht“.
 
 **Kanalstatus zeigt nichts** – Grumpy fehlt „Sprachkanalstatus festlegen“. Das Radio läuft trotzdem.
 

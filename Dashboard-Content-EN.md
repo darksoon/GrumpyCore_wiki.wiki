@@ -16,7 +16,7 @@ The menu group **Inhalte & Automationen** (content & automations) bundles everyt
 
 - **Same rules as the command.** Grumpy checks your real Discord permissions, exactly like the slash command.
 - **Target channel:** text or announcement channels only. Grumpy needs "View Channel", "Send Messages" and (for embeds) "Embed Links" there – **and you yourself** must be allowed to write there. Otherwise you get e.g. "Du darfst in diesem Kanal selbst nicht schreiben." (you may not write in this channel).
-- **Ping roles:** you may only set a non-mentionable role or @everyone as ping role if you have "Mention @everyone".
+- **Ping roles:** you may only set a non-mentionable role or @everyone as ping role if you have "Mention @everyone". This also applies when **editing**: if you only change the channel or text of an announcement or feed, Grumpy checks the ping role already stored against your permissions.
 - **Disabled modules:** entries can be viewed and edited but only take effect once the module is switched on again under "Module". New feeds, announcements, events, polls, counters and giveaways cannot be created while the module is off.
 - Every change is recorded in the [audit log](Dashboard-Audit-Log-EN).
 
@@ -70,7 +70,7 @@ Editing requires "Manage Roles". Without it you can only view the panels. Roles 
 | Beschreibung (description) | short explanation (max. 100 characters) |
 | Nur für diese Rollen (leer = alle) | who may use the command (empty = everyone) |
 
-For **Rolle an/aus** the role must not have dangerous permissions and must be below Grumpy's and your highest role. The list shows how often a command was used. See [Custom commands](GrumpyCommands-EN).
+Only members with "Manage Roles" may create a **Rolle an/aus** command. The role must not have dangerous permissions, must not grant dashboard access and must be below Grumpy's and your highest role. The list shows how often a command was used. See [Custom commands](GrumpyCommands-EN).
 
 ### Tab "Text-Trigger"
 
@@ -106,7 +106,7 @@ Twitch requires `twitchClientId` and `twitchClientSecret` in the [configuration]
 | Server-Boosts | `💎 Boosts: {count}` |
 | Minecraft-Spieler (alle Server) (Minecraft players) | `🎮 Minecraft: {count} online` |
 
-Grumpy needs "Manage Channels" in that channel, otherwise you see "Grumpy braucht in diesem Kanal „Kanäle verwalten“." New counters show "Erste Umbenennung folgt mit dem nächsten Durchlauf." (first rename follows with the next run). See [Server stats](GrumpyServerstats-EN).
+Grumpy needs "Manage Channels" in that channel, otherwise you see "Grumpy braucht in diesem Kanal „Kanäle verwalten“." Because counters rename channels, **you** also need "Manage Channels" to attach, change and remove them (when attaching, in the chosen channel); otherwise: "Zähler benennen Kanäle um — dafür brauchst du „Kanäle verwalten“." New counters show "Erste Umbenennung folgt mit dem nächsten Durchlauf." (first rename follows with the next run). See [Server stats](GrumpyServerstats-EN).
 
 ## See also
 

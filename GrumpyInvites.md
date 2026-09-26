@@ -33,14 +33,15 @@ Grumpy merkt sich beim Start alle Einladungen mit ihren Nutzungszählern. Tritt 
 
 Beitritte über den **Vanity-Link** (eigene Server-URL) werden erkannt, aber keinem Einlader zugeordnet. Beitritte, die sich nicht zuordnen lassen (z. B. über Server-Discovery), erscheinen als „nicht ermittelbar“.
 
-**Belohnungsrollen** werden vergeben, sobald die Gesamtzahl die Schwelle erreicht – beim nächsten Beitritt über einen Link dieser Person oder bei einer Bonus-Gutschrift. Sie werden **nie automatisch entzogen**.
+**Belohnungsrollen** werden vergeben, sobald die Gesamtzahl die Schwelle erreicht – beim nächsten Beitritt über einen Link dieser Person oder bei einer Bonus-Gutschrift. Sie werden **nie automatisch entzogen**. Vor jeder Vergabe prüft Grumpy erneut: keine Rolle mit Team-Rechten oder Dashboard-Zugriff, keine verwaltete Rolle, nichts über Grumpys höchster Rolle.
 
 ## Einrichten
 
 ### Im Dashboard
 
-1. **Module → Einladungen** öffnen (nur auf dem Hauptserver bearbeitbar): Schwelle für „Fake“, Log-Kanal und Belohnungsrollen eintragen.
-2. Unter **Mitglieder & Moderation → Einladungen** siehst du die Rangliste (Echt, Bonus, Gesamt) und kannst Bonus-Einladungen vergeben (positiv = gutschreiben, negativ = abziehen, max. ±10 000).
+1. **Module → Einladungen** öffnen (nur auf dem Hauptserver bearbeitbar): Schwelle für „verdächtig neu“, Log-Kanal und Belohnungsrollen eintragen.
+2. Unter **Mitglieder & Moderation → Einladungen** siehst du die Rangliste (Echt, Bonus, Gesamt) und kannst Bonus-Einladungen vergeben (positiv = gutschreiben, negativ = abziehen, max. ±10 000). Dir selbst kannst du dort keinen positiven Bonus gutschreiben (außer als Serverinhaber).
+3. Neu eingetragene Belohnungsrollen müssen unter deiner höchsten Rolle liegen und dürfen keine Team-Rechte haben (außer du bist Administrator) – sonst wird nicht gespeichert.
 
 ### Per Befehl
 
@@ -65,7 +66,7 @@ Datei: `configs/modules/invites.yml`
 | Key | Standard | Bedeutung |
 |---|---|---|
 | `enabled` | `true` | Invite-Tracking aktiv. |
-| `fakeThresholdDays` | `7` | „Fake“ bei Konto jünger als (Tage). 0–365. Solche Beitritte zählen nicht für Rangliste und Belohnungen. |
+| `fakeThresholdDays` | `7` | **Verdächtig neu, wenn Konto jünger als (Tage)**. 0–365, 0 = aus. Solche Beitritte zählen nicht für Rangliste und Belohnungen. |
 | `logChannelId` | `""` | Log-Kanal für „X ist beigetreten – eingeladen von Y“. Leer = nichts posten. |
 | `rewardRoles[].invites` | – | Benötigte Einladungen (Gesamt), ab 1. |
 | `rewardRoles[].roleId` | – | Rolle, die dann vergeben wird. |

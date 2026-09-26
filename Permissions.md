@@ -23,7 +23,7 @@ Wer darf was mit Grumpy? Diese Seite erklärt die drei Ebenen: **Discord-Rechte*
 | `/giveaway`, `/rss`, `/youtube`, `/twitch`, `/serverstats`, `/xp`, `/botstatus` | Server verwalten | – |
 | `/reactionrole` | Rollen verwalten | Rollen-Sicherheit (siehe unten) |
 | `/temprole` | Rollen verwalten | Rollen verwalten + Rollen-Sicherheit |
-| `/cc` | Alle | `add`/`edit`/`delete`: Server verwalten |
+| `/cc` | Alle | `add`/`edit`/`delete`: Server verwalten; `role-toggle` anlegen zusätzlich Rollen verwalten |
 | `/cmd` | Alle | je Befehl eingestellte Rollenbeschränkung |
 | `/trigger` | Alle | `add`/`remove`: Server verwalten |
 | `/help` | Alle | `redeploy`/`reload`: Server verwalten |
@@ -55,15 +55,23 @@ Wenn Grumpy Rollen im Auftrag anderer vergibt – bei [Selbst wählbare Rollen](
 1. Nie `@everyone` und nie von Integrationen verwaltete Rollen.
 2. Grumpy braucht „Rollen verwalten“ und die Rolle muss **unter** Grumpys höchster Rolle liegen.
 3. Die Rolle muss unter **deiner** höchsten Rolle liegen (Serverinhaber ausgenommen).
-4. Rollen mit **gefährlichen Rechten** darf nur einrichten, wer Administrator ist (oder der Inhaber).
+4. Rollen mit **gefährlichen Rechten** – oder mit Dashboard-Zugriff, siehe unten – darf nur einrichten, wer Administrator ist (oder der Inhaber).
+
+Dieselbe Prüfung gilt beim Speichern für **alle Einstellungen, über die Grumpy Rollen automatisch vergibt**: `roles.unverified` und `roles.member` (Verifizierung), `roleId` (Geburtstage), `roleRewards[].roleId` (Level), `rewardRoles[].roleId` (Einladungen) und `staffRoleIds` (Ticket-Kategorien). Geprüft werden neu eingetragene Rollen; bereits vorhandene blockieren das Speichern nicht.
+
+**Prüfung zur Laufzeit:** Weil sich Rollen nachträglich ändern können, prüft Grumpy vor **jeder** automatischen Vergabe erneut – bei Verifizierung, Geburtstag, Level- und Einladungs-Belohnung, dem Klick auf eine selbst wählbare Rolle und `role-toggle`-Befehlen. Nie vergeben werden dann: unbekannte Rollen, `@everyone`, verwaltete Rollen, Rollen über Grumpy sowie Rollen mit gefährlichen Rechten oder Dashboard-Zugriff.
+
+**`role-toggle`** (Rolle an/aus per `/cmd`) darf nur anlegen, wer selbst „Rollen verwalten“ hat – danach kann jeder Nutzer des Befehls sich die Rolle geben.
 
 **Gefährliche Rechte** sind: Administrator, Server verwalten, Rollen verwalten, Kanäle verwalten, Webhooks verwalten, Nachrichten verwalten, Mitglieder bannen, Mitglieder kicken, Mitglieder moderieren, @everyone/@here erwähnen.
+
+**Dashboard-Rollen gelten als gefährlich.** Rollen, die unter **Dashboard-Zugriff** Bereiche bekommen, haben zwar keine Discord-Rechte, erlauben aber Änderungen am Bot. Grumpy behandelt sie deshalb überall wie Rollen mit gefährlichen Rechten: keine Selbst-Vergabe, keine Belohnung, keine Sticky-Rückgabe, vergeben und ändern nur durch Administratoren.
 
 [Sticky Roles](GrumpyWelcome) geben solche Rollen grundsätzlich nie zurück – auch nicht an frühere Admins.
 
 ## Rollen-Pings
 
-Wenn du einstellst, dass Grumpy später eine Rolle anpingt (Ankündigungen, Feeds …), musst du diese Rolle selbst pingen dürfen: `@everyone`, `@here` und nicht erwähnbare Rollen verlangen das Recht „@everyone, @here und alle Rollen erwähnen“.
+Wenn du einstellst, dass Grumpy später eine Rolle anpingt (Ankündigungen, Feeds …), musst du diese Rolle selbst pingen dürfen: `@everyone`, `@here` und nicht erwähnbare Rollen verlangen das Recht „@everyone, @here und alle Rollen erwähnen“. Das gilt für Ankündigungen, Feeds (RSS, YouTube, Twitch), die Ping-Rollen der Ticket-Kategorien (`pingRoleIds`) und `roles.alert-ping`. Bearbeitest du eine Ankündigung oder einen Feed, wird auch die bereits eingetragene Ping-Rolle gegen dich geprüft.
 
 ## Team-Rollen in `config.yml`
 
@@ -112,11 +120,34 @@ Jede Rolle bekommt pro Bereich **Kein Zugriff**, **Lesen** oder **Bearbeiten**. 
 | Starboard (`starboard`) | Sternwand |
 | Vorschläge (`suggestions`) | Vorschläge |
 | Geburtstage (`birthdays`) | Geburtstage |
-| Radio (`radio`) | Radio |
+| Radio (`radio`) | Radio, eigene Sender |
+| Rollen verwalten (`roles`) | [Rollen](Dashboard-Roles) |
+| Mitgliederprofile (`members`) | [Mitglieder](Dashboard-Member-Profiles) |
 
 **Nur für Inhaber und Administratoren:** Dashboard-Zugriff und Server-Backup.
 
-**Nur im Hauptserver:** Module (Schalter und Einstellungen), Kanäle & Rollen und Dashboard-Zugriff. Diese Einstellungen gelten global für den ganzen Bot.
+**Nur im Hauptserver:** Module (Schalter und Einstellungen), Kanäle & Rollen, Dashboard-Zugriff und eigene Radio-Sender. Diese Einstellungen gelten global für den ganzen Bot.
+
+**Modul-Einstellungen pro Bereich:** Die Einstellungen eines Moduls gehören seit 2.1.1 zu dessen Bereich – Tickets zu „Tickets“, Level & XP zu „Levelsystem“, Radio zu „Radio“, Umfragen und News zu „Inhalte erstellen“ usw. (Tabelle in [Dashboard: Einstellungen](Dashboard-Settings)). Sprachkanäle und Hilfe hängen an „Module und Einstellungen“. **Moderation, Willkommen und Minecraft** ändern nur Inhaber und Administratoren – dort geht es um AutoMod/Anti-Nuke, Verifizierung und den Pelican-Zugang.
+
+### Rollen verwalten im Dashboard
+
+Auf der Seite [Rollen](Dashboard-Roles) gelten die Discord-Regeln, geprüft mit deinen echten Rechten:
+
+- Du brauchst „Rollen verwalten“ (Inhaber/Administrator implizit), Grumpy ebenfalls.
+- Betroffene Rolle **und** neue Position liegen unter deiner höchsten Rolle (Inhaber ausgenommen) **und** unter Grumpys höchster Rolle.
+- Du kannst einer Rolle nur Rechte geben, die du selbst hast. Gefährliche Rechte gibt nur ein Administrator – auch wer sie einzeln hat, darf sie nicht weitergeben.
+- Rollen mit gefährlichen Rechten oder Dashboard-Zugriff vergeben und deren Rechte ändern nur Administratoren.
+- Verwaltete Rollen (Bots, Integrationen, Booster) sind schreibgeschützt; bei `@everyone` lassen sich nur die Rechte ändern.
+
+### Weitere Grenzen im Dashboard
+
+- **Keine Selbstbegünstigung:** XP geben/setzen und positive Bonus-Einladungen gehen nicht aufs eigene Konto (außer als Inhaber).
+- **Zähler** benennen Kanäle um und verlangen deshalb „Kanäle verwalten“.
+- **Ticket-Aktionen** (schließen, Mitglieder hinzufügen/entfernen) nur bei Tickets, deren Kanal oder Transkript du sehen darfst.
+- **Backup-Import** ändert keine Rollen auf oder über deiner höchsten Rolle und verschiebt keine dorthin (Inhaber ausgenommen).
+- **Mitgliederprofile** zeigen jeden Abschnitt (Fälle, Tickets, Level …) nur, wenn du den zugehörigen Bereich lesen darfst.
+- **Übersicht:** Aktivitäten erscheinen nur aus Bereichen, die du lesen darfst; Dashboard-Änderungen sehen nur Administratoren.
 
 ### Discord-Rechte gelten zusätzlich
 

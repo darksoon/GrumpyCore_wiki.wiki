@@ -96,10 +96,10 @@ Datei: `configs/modules/tickets.yml`
 | `panels[].categories[].emoji` | `""` | Emoji |
 | `panels[].categories[].description` | `""` | Beschreibung im Dropdown |
 | `panels[].categories[].parentChannelId` | – | Ticket-Kategorie: Discord-Kategorie, unter der die Ticket-Kanäle entstehen (Pflicht) |
-| `panels[].categories[].staffRoleIds` | `[]` | Team-Rollen: sehen das Ticket, dürfen übernehmen, verschieben, schließen |
-| `panels[].categories[].pingRoleIds` | `[]` | Rollen anpingen beim Öffnen |
+| `panels[].categories[].staffRoleIds` | `[]` | **Team-Rollen**: sehen das Ticket, dürfen übernehmen, verschieben, schließen. Neu eingetragene Rollen prüft das Dashboard wie eine Rollenvergabe (unter deiner höchsten Rolle, keine Team-Rechte außer für Administratoren) |
+| `panels[].categories[].pingRoleIds` | `[]` | **Rollen anpingen** beim Öffnen. Eine neu eingetragene, nicht erwähnbare Rolle (oder @everyone) darfst du nur setzen, wenn du „@everyone erwähnen“ hast |
 | `panels[].categories[].maxOpenPerUser` | `1` | Offene Tickets pro Person, `0` = unbegrenzt |
-| `panels[].categories[].claimable` | `true` | Übernehmen möglich (Claim) |
+| `panels[].categories[].claimable` | `true` | **Übernehmen möglich** – ein Teammitglied kann das Ticket übernehmen (Claim); dann sieht jeder, wer zuständig ist |
 | `panels[].categories[].welcomeMessage` | Begrüßungstext | Begrüßung im Ticket, Platzhalter wie `%user_mention%` |
 | `panels[].categories[].autoCloseAfterHours` | `0` | Schließen nach Inaktivität (Stunden), `0` = nie |
 | `panels[].categories[].form.enabled` | `true` | Formular vor dem Öffnen |
@@ -114,14 +114,14 @@ Datei: `configs/modules/tickets.yml`
 
 Grenzen: max. 25 Kategorien pro Panel, max. 5 Formularfelder pro Kategorie.
 
-> Hinweis: Der Hilfetext im Dashboard nennt beim Kanalnamen andere Platzhalter. Wirksam sind nur `{user}` und `{id}`.
+> Beispiel: `ticket-{user}-{id}` → `ticket-sven-0042`. Beim Kanalnamen gibt es nur `{user}` und `{id}` – so steht es seit 2.2.0 auch im Hilfetext des Dashboards.
 
 ## Dashboard – Verwalten → Tickets
 
 - **Liste** mit Filter (Alle/Offen/Geschlossen) und Suche nach Nummer, Name, ID oder Schließgrund.
 - **Detail**: Ersteller, Kategorie, Status, „Übernommen von“, Schließgrund, Bewertung, Formular-Antworten und **Transkript anzeigen** (für Tickets, die seit Version 2.1.0 geschlossen wurden).
 - **Aktionen** bei offenen Tickets: Übernehmen / Freigeben (nur mit Team-Rolle der Kategorie), Schließen (mit Transkript), Mitglied hinzufügen / entfernen.
-- **Ticket-Panels → Neu posten**: stellt ein Panel erneut in seinen Kanal, z. B. nachdem es gelöscht wurde.
+- **Ticket-Panels → Neu posten**: stellt ein Panel erneut in seinen Kanal, z. B. nachdem es gelöscht wurde oder nach geänderten Einstellungen – wie `/tickets setup-panel`. Du brauchst den Bereich **Tickets** und „Server verwalten“; deaktivierte Panels lassen sich nicht posten. (In 2.1.0 lieferte dieser Knopf für alle einen Rechtefehler; seit 2.1.1 funktioniert er.)
 
 Die Bereichsrechte für „Tickets“ legst du unter [Dashboard-Zugriff](Dashboard) fest.
 

@@ -31,7 +31,7 @@ How polling works:
 2. Enter the feed URL, pick a channel, optionally a ping role, add.
 3. Existing feeds can be moved there (channel, ping role) or removed.
 
-The dashboard checks that Grumpy can write and embed links in the channel, that **you** may write there, and that you would be allowed to mention the ping role yourself (non-mentionable roles only with “Mention @everyone, @here and All Roles”).
+The dashboard checks that Grumpy can write and embed links in the channel, that **you** may write there, and that you would be allowed to mention the ping role yourself (non-mentionable roles only with “Mention @everyone, @here and All Roles”). When editing, this also applies to the ping role already stored if you leave it unchanged.
 
 ### Via command
 

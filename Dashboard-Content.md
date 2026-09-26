@@ -16,7 +16,7 @@ Die Menügruppe **Inhalte & Automationen** bündelt alles, was Grumpy postet ode
 
 - **Gleiche Regeln wie der Befehl.** Grumpy prüft deine echten Discord-Rechte, genau wie beim Slash-Befehl.
 - **Zielkanal:** Nur Text- oder Ankündigungskanäle. Grumpy muss dort „Kanal ansehen“, „Nachrichten senden“ und (für Embeds) „Links einbetten“ haben – **und du selbst** musst dort schreiben dürfen. Sonst erscheint z. B. „Du darfst in diesem Kanal selbst nicht schreiben.“
-- **Ping-Rollen:** Eine nicht erwähnbare Rolle oder @everyone darfst du nur als Ping-Rolle setzen, wenn du „@everyone erwähnen“ hast.
+- **Ping-Rollen:** Eine nicht erwähnbare Rolle oder @everyone darfst du nur als Ping-Rolle setzen, wenn du „@everyone erwähnen“ hast. Das gilt auch beim **Bearbeiten**: Änderst du an einer Ankündigung oder einem Feed nur Kanal oder Text, prüft Grumpy die bereits eingetragene Ping-Rolle gegen deine Rechte.
 - **Ausgeschaltete Module:** Einträge lassen sich ansehen und bearbeiten, wirken aber erst, wenn das Modul unter „Module“ wieder an ist. Neue Feeds, Ankündigungen, Events, Umfragen, Zähler und Verlosungen lassen sich bei ausgeschaltetem Modul nicht anlegen.
 - Jede Änderung landet im [Audit-Log](Dashboard-Audit-Log).
 
@@ -70,7 +70,7 @@ Bearbeiten braucht „Rollen verwalten“. Ohne dieses Recht kannst du die Panel
 | Beschreibung | kurze Erklärung (max. 100 Zeichen) |
 | Nur für diese Rollen (leer = alle) | wer den Befehl benutzen darf |
 
-Bei **Rolle an/aus** darf die Rolle keine gefährlichen Rechte haben und muss unter Grumpys und deiner höchsten Rolle liegen. Die Liste zeigt, wie oft ein Befehl benutzt wurde. Siehe [Eigene Befehle](GrumpyCommands).
+**Rolle an/aus** darf nur anlegen, wer „Rollen verwalten“ hat. Die Rolle darf keine gefährlichen Rechte haben, keinen Dashboard-Zugriff geben und muss unter Grumpys und deiner höchsten Rolle liegen. Die Liste zeigt, wie oft ein Befehl benutzt wurde. Siehe [Eigene Befehle](GrumpyCommands).
 
 ### Reiter „Text-Trigger“
 
@@ -106,7 +106,7 @@ Für Twitch müssen `twitchClientId` und `twitchClientSecret` in der [Konfigurat
 | Server-Boosts | `💎 Boosts: {count}` |
 | Minecraft-Spieler (alle Server) | `🎮 Minecraft: {count} online` |
 
-Grumpy braucht im Kanal „Kanäle verwalten“, sonst erscheint „Grumpy braucht in diesem Kanal „Kanäle verwalten“.“ Neue Zähler zeigen „Erste Umbenennung folgt mit dem nächsten Durchlauf.“ Siehe [Server-Statistik](GrumpyServerstats).
+Grumpy braucht im Kanal „Kanäle verwalten“, sonst erscheint „Grumpy braucht in diesem Kanal „Kanäle verwalten“.“ Weil Zähler Kanäle umbenennen, brauchst **du** zum Anhängen, Ändern und Entfernen ebenfalls „Kanäle verwalten“ (beim Anhängen im gewählten Kanal); sonst: „Zähler benennen Kanäle um — dafür brauchst du „Kanäle verwalten“.“ Neue Zähler zeigen „Erste Umbenennung folgt mit dem nächsten Durchlauf.“ Siehe [Server-Statistik](GrumpyServerstats).
 
 ## Siehe auch
 

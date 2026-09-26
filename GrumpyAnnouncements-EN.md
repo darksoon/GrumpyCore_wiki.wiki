@@ -28,7 +28,7 @@ Grumpy checks every minute whether an announcement is due. Recurring announcemen
 
 The dashboard additionally checks:
 - Grumpy must be able to read and write in the channel, and **you** must be allowed to write there yourself.
-- A ping role that is not “mentionable” (or @everyone) can only be set if you yourself have “Mention @everyone, @here and All Roles” (or are Administrator/owner).
+- A ping role that is not “mentionable” (or @everyone) can only be set if you yourself have “Mention @everyone, @here and All Roles” (or are Administrator/owner). This also applies when you edit an existing announcement without touching the ping role – the role already stored is then checked against your permissions.
 
 ### Via command
 

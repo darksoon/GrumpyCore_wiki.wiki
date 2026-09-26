@@ -28,7 +28,7 @@ Grumpy prüft jede Minute, ob eine Ankündigung fällig ist. Wiederkehrende Ank�
 
 Das Dashboard prüft zusätzlich:
 - Grumpy muss im Kanal lesen und schreiben dürfen, und **du** musst dort selbst schreiben dürfen.
-- Eine Ping-Rolle, die nicht „erwähnbar“ ist (oder @everyone), darfst du nur setzen, wenn du selbst „@everyone, @here und alle Rollen erwähnen“ hast (oder Administrator/Inhaber bist).
+- Eine Ping-Rolle, die nicht „erwähnbar“ ist (oder @everyone), darfst du nur setzen, wenn du selbst „@everyone, @here und alle Rollen erwähnen“ hast (oder Administrator/Inhaber bist). Das gilt auch, wenn du eine bestehende Ankündigung bearbeitest und die Ping-Rolle gar nicht änderst – dann wird die bereits eingetragene Rolle gegen deine Rechte geprüft.
 
 ### Per Befehl
 

@@ -80,7 +80,9 @@ Beim Hinzufügen einer Rolle prüft Grumpy (im Befehl und im Dashboard gleich):
 - Du selbst brauchst „Rollen verwalten“, und die Rolle muss **unter deiner höchsten Rolle** liegen.
 - Die Rolle muss unter Grumpys höchster Rolle liegen.
 - Verwaltete Rollen (Bots, Integrationen, Booster) und `@everyone` sind nicht erlaubt.
-- Rollen mit Team-/Admin-Rechten (z. B. Administrator, Rollen verwalten, Bannen) darf nur ein **Administrator** in ein Panel aufnehmen.
+- Rollen mit Team-/Admin-Rechten (z. B. Administrator, Rollen verwalten, Bannen) darf nur ein **Administrator** in ein Panel aufnehmen. Rollen, die Dashboard-Zugriff geben, zählen genauso.
+
+Zusätzlich prüft Grumpy **bei jedem Klick**: Hat eine Rolle nachträglich Team-Rechte bekommen oder gibt sie inzwischen Dashboard-Zugriff, wird sie **nicht** vergeben – auch nicht, wenn ein Administrator sie früher eingerichtet hat. Das Mitglied sieht „Diese Rolle hat inzwischen sensible Rechte — Selbst-Zuweisung blockiert.“ bzw. im Auswahlmenü „sensible Rechte — blockiert“. Entfernen der Rolle bleibt möglich.
 
 ## Beispiele
 

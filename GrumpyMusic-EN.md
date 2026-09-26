@@ -8,7 +8,7 @@ Grumpy plays internet radio (Icecast/SHOUTcast streams) in a voice channel – e
 |---|---|
 | Addon toggle | `addons.music` in `config.yml` |
 | Settings | `configs/modules/music.yml` (dashboard: Modules → Radio) |
-| Dashboard | yes – Members & moderation → Radio (now playing, switch station, permanent radio) |
+| Dashboard | yes – Members & moderation → Radio (now playing, switch station, permanent radio, custom stations) |
 | Channels/roles from config.yml | `channels.radio` (fallback for the permanent radio channel) |
 
 ## Purpose
@@ -33,8 +33,9 @@ Grumpy can only play in **one** channel per server at a time.
 
 ### In the dashboard
 
-1. **Modules → Radio**: maintain stations (presets), set default volume and auto-leave. Editable on the main server only.
-2. **Members & moderation → Radio**: see what's playing (station, channel, listeners, state), **switch station** or **set up & start** / **turn off** the **permanent radio** with voice channel and station. Controlling it there requires "Manage Server".
+1. **Modules → Radio**: set default volume and auto-leave; the stations (presets) are listed here too. Editable on the main server only.
+2. The easiest way to add **custom stations** is **Members & moderation → Radio → Sender** (stations) – with a form and **Stream testen** (test stream) (details: [Dashboard: members & moderation](Dashboard-Members-EN#custom-stations)). New stations are immediately available in `/radio start`, `/radio list`, the permanent radio and the station switch.
+3. **Members & moderation → Radio**: see what's playing (station, channel, listeners, state), **switch station** or **set up & start** / **turn off** the **permanent radio** with voice channel and station. Controlling it there requires "Manage Server". When you **switch station**, Grumpy checks the new station first (address resolves, no internal target, server responds, audio arrives). If it is not reachable, the current station keeps playing and you get a notice such as "**TechnoBase.FM** is not reachable right now: the stream address no longer exists (station discontinued or moved?). The current station keeps playing."
 
 *Starting* an interactive radio only works via `/radio start`, because Grumpy needs your current voice channel for that.
 
@@ -71,7 +72,7 @@ File: `configs/modules/music.yml`
 | `defaultVolume` | `80` | Default volume, 0–200 (100 = original). |
 | `presets[].id` | – | Station ID for `/radio start`, max. 32 characters, lower-cased, must be unique. |
 | `presets[].label` | – | Station name (display). |
-| `presets[].url` | – | Stream URL (Icecast/SHOUTcast, `http(s)://`). |
+| `presets[].url` | – | **Stream-URL**: direct audio link (Icecast/SHOUTcast, `http(s)://`), not a web page. The dashboard checks new or changed URLs on save: no credentials, no internal or unresolvable addresses. It's easier on the radio page with "Sender hinzufügen" (add station) and the stream test. |
 | `presets[].description` | `""` | Short description, max. 100 characters. |
 | `presets[].color` | `#5865F2` | Embed colour, `#RRGGBB`. |
 | `passive.enabled` | `false` | Permanent radio active. |
@@ -79,7 +80,7 @@ File: `configs/modules/music.yml`
 | `passive.stationId` | `technobase` | Station (preset ID) for the permanent radio. |
 | `passive.pauseWhenEmpty` | `true` | Pause when nobody is listening. Off = the stream keeps running. |
 
-At least one station must be configured. Seven stations ship by default:
+At least one station must be configured. Four stations ship by default:
 
 | ID | Station | Style |
 |---|---|---|
@@ -87,9 +88,8 @@ At least one station must be configured. Seven stations ship by default:
 | `hardbase` | HardBase.FM | Hardstyle / Hardcore |
 | `housetime` | HouseTime.FM | House |
 | `trancebase` | TranceBase.FM | Trance |
-| `clubtime` | ClubTime.FM | Club & EDM |
-| `coretime` | CoreTime.FM | Hardcore & Frenchcore |
-| `replayfm` | ReplayFM | 90s/2000s |
+
+Since 2.2.1, ClubTime.FM, CoreTime.FM and ReplayFM are no longer in the template – their stream addresses no longer exist or now belong to third parties. If they are still in an older `music.yml`, they stay there until you remove them (easiest on the radio page with the bin icon).
 
 ## Examples
 
@@ -104,7 +104,7 @@ presets:
     color: "#8E7CC3"
 ```
 
-Then `/radio reload` or save in the dashboard – the station appears in `/radio list`.
+Then `/radio reload` or save in the dashboard – the station appears in `/radio list`. Without YAML: in the dashboard under **Members & moderation → Radio → Sender hinzufügen** (add station) enter name, stream URL and description, click **Stream testen** (test stream), save.
 
 ### Scenario: lounge with permanent radio
 
@@ -116,7 +116,7 @@ Grumpy sits in the lounge permanently, pauses when it's empty and continues as s
 
 ### Scenario: party night
 
-Everyone is in the "Party" channel: `/radio start station:clubtime`. Once everyone has left, Grumpy leaves the channel after 60 seconds.
+Everyone is in the "Party" channel: `/radio start station:hardbase`. Once everyone has left, Grumpy leaves the channel after 60 seconds.
 
 ## Troubleshooting
 
@@ -126,7 +126,9 @@ Everyone is in the "Party" channel: `/radio start station:clubtime`. Once everyo
 
 **Only an admin can stop the permanent radio** – intentional, so single listeners can't turn it off.
 
-**No sound / stream ends immediately** – check the stream URL (a direct audio stream, not a web page). Grumpy needs "Connect" and "Speak".
+**No sound / stream ends immediately** – check the stream URL (a direct audio stream, not a web page). Grumpy needs "Connect" and "Speak". In the dashboard, **Stream testen** (test stream) helps.
+
+**"Station not reachable – the stream address no longer exists"** – The station was discontinued or moved; its address no longer resolves. On a station switch the current station keeps playing. Fix: in the dashboard under **Radio → Sender** (stations) change the URL (look up the new address at the station, **Stream testen**) or delete the station. Other reasons in the notice: "the address points to an internal target and is blocked", "the stream server returned an error", "the address does not serve an audio stream" (e.g. the domain was sold to a third party and now shows a web page), "the stream server is not responding".
 
 **Channel status shows nothing** – Grumpy lacks "Set Voice Channel Status". The radio still plays.
 

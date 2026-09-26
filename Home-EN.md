@@ -8,7 +8,7 @@
 
 Each of the 28 modules can be switched on and off individually. You configure it through YAML files, slash commands or conveniently in the dashboard.
 
-This wiki describes **version 2.1.0** (see [Changelog](Changelog-EN)).
+This wiki describes **version 2.2.1** (see [Changelog](Changelog-EN)).
 
 ---
 
@@ -49,13 +49,13 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 | [Birthdays](GrumpyBirthdays-EN) | Congratulations and birthday role | yes – “Mitglieder & Moderation → Geburtstage” | `/birthday set` |
 | [Invites](GrumpyInvites-EN) | Invite tracking, leaderboard, reward roles | yes – “Mitglieder & Moderation → Einladungen” | `/invites stats` |
 | [Voice channels](GrumpyVoice-EN) | Join-to-create: a personal voice channel per user | yes – settings only (“Module”) | `/voice rename` |
-| [Radio](GrumpyMusic-EN) | Internet radio in a voice channel, including 24/7 mode | yes – “Module”, “Mitglieder & Moderation → Radio” | `/radio start` |
+| [Radio](GrumpyMusic-EN) | Internet radio in a voice channel, including 24/7 mode | yes – “Module”, “Mitglieder & Moderation → Radio” (incl. custom stations) | `/radio start` |
 
 ### Support
 
 | Module | Purpose | Dashboard | Key command |
 |---|---|---|---|
-| [Tickets](GrumpyTickets-EN) | Ticket panels, forms, claiming, transcripts, ratings | yes – “Module”, “Verwalten → Tickets” | `/tickets setup-panel` |
+| [Tickets](GrumpyTickets-EN) | Ticket panels, forms, claiming, transcripts, ratings | yes – “Module”, “Verwalten → Tickets” (incl. reposting panels) | `/tickets setup-panel` |
 | [Help](GrumpyHelp-EN) | Automatically maintained help hub with module picker | yes – settings only (“Module”) | `/help` |
 
 ### Notifications & feeds
@@ -80,6 +80,14 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 | [Temporary roles](GrumpyTempRoles-EN) | Time-limited roles with automatic removal | yes – “Mitglieder & Moderation → Rollen auf Zeit” | `/temprole add` |
 | [Server stats](GrumpyServerstats-EN) | Counters as channel names (members, boosts, players …) | yes – “Inhalte & Automationen → Server-Zähler” | `/serverstats add` |
 
+### Dashboard features without a module
+
+| Feature | Purpose | Dashboard | Command |
+|---|---|---|---|
+| [Roles](Dashboard-Roles-EN) | View, create, edit, move, delete and assign server roles | “Mitglieder & Moderation → Rollen” | – |
+| [Members](Dashboard-Member-Profiles-EN) | Member list with search and profile (level, invites, cases, tickets, temporary roles, birthday) | “Mitglieder & Moderation → Mitglieder” | – |
+| [Server backup](Dashboard-Backup-EN) | Export and import the server structure | “Server-Backup” | – |
+
 ### Minecraft
 
 | Module | Purpose | Dashboard | Key command |
@@ -90,7 +98,7 @@ All commands at a glance: [Command reference](Command-Reference-EN). If somethin
 
 ## Read on
 
-- **Dashboard:** [Getting in & access](Dashboard-EN) · [Overview & trends](Dashboard-Overview-EN) · [Settings](Dashboard-Settings-EN) · [Content & automations](Dashboard-Content-EN) · [Members & moderation](Dashboard-Members-EN) · [Minecraft](Dashboard-Minecraft-EN) · [Server backup](Dashboard-Backup-EN) · [Audit log](Dashboard-Audit-Log-EN)
+- **Dashboard:** [Getting in & access](Dashboard-EN) · [Overview & trends](Dashboard-Overview-EN) · [Settings](Dashboard-Settings-EN) · [Content & automations](Dashboard-Content-EN) · [Members & moderation](Dashboard-Members-EN) · [Members](Dashboard-Member-Profiles-EN) · [Roles](Dashboard-Roles-EN) · [Minecraft](Dashboard-Minecraft-EN) · [Server backup](Dashboard-Backup-EN) · [Audit log](Dashboard-Audit-Log-EN)
 - **Security & permissions:** [Permission model](Permissions-EN) · [Protection features](Security-EN)
 - **Operations:** [Update & deploy](Update-and-Deploy-EN) · [Backups & logs](Backups-and-Logs-EN) · [Troubleshooting](Troubleshooting-EN) · [Changelog](Changelog-EN)
 

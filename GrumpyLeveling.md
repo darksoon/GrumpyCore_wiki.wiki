@@ -46,7 +46,7 @@ Der Wert `dm` schickt die Meldung stattdessen per Direktnachricht.
 
 1. **Module → Level & XP** öffnen (nur auf dem Hauptserver bearbeitbar, die Einstellungen gelten global).
 2. XP-Bereich, Cooldown, Voice-XP und Level-Up-Text einstellen. Die Rang-Karte siehst du dort direkt als Vorschau mit deiner Akzentfarbe.
-3. Unter **Mitglieder & Moderation → Level & XP** Belohnungsrollen pflegen, XP einzelner Mitglieder anpassen oder einen XP-Boost starten.
+3. Unter **Mitglieder & Moderation → Level & XP** Belohnungsrollen pflegen, XP einzelner Mitglieder anpassen oder einen XP-Boost starten. XP **geben** oder **setzen** auf dein eigenes Konto geht dort nicht (außer als Serverinhaber) – das muss jemand anderes tun, sonst könntest du dir selbst Belohnungsrollen verschaffen.
 
 ### Per Befehl
 
@@ -83,17 +83,17 @@ Datei: `configs/modules/leveling.yml`
 | `messageXp.enabled` | `true` | XP für Nachrichten vergeben. |
 | `messageXp.min` | `15` | XP pro Nachricht (min.). 1–1000, muss ≤ Maximum sein. |
 | `messageXp.max` | `25` | XP pro Nachricht (max.). 1–1000. |
-| `messageXp.cooldownSeconds` | `60` | Cooldown (Sekunden) zwischen zwei XP-Nachrichten pro Person. 0–3600. |
+| `messageXp.cooldownSeconds` | `60` | **Wartezeit (Sekunden)** zwischen zwei XP-Nachrichten pro Person. 0–3600. |
 | `messageXp.ignoredChannels` | `[]` | Kanäle ohne XP für Nachrichten. |
 | `voiceXp.enabled` | `true` | XP für Zeit im Sprachkanal. |
-| `voiceXp.xpPerMinute` | `2` | XP pro Minute. 0 schaltet Voice-XP praktisch ab. |
+| `voiceXp.xpPerMinute` | `2` | **XP pro Minute im Sprachkanal**. 0 schaltet Voice-XP praktisch ab. Keine XP gibt es bei Server-Stumm/-Taub oder selbst taub geschaltet; nur selbst stumm geschaltet zählt weiter. |
 | `voiceXp.excludedChannels` | `[]` | Ausgenommene Sprachkanäle (z. B. AFK-Kanal). |
 | `voiceXp.soloAllowed` | `false` | Auch allein im Kanal XP bekommen. Aus = mindestens zwei Nicht-Bots nötig. |
 | `levelUp.channel` | `""` | Kanal für Level-Ups. Leer = `channels.levelup` bzw. Kanal der Nachricht, `dm` = per Direktnachricht, sonst eine Kanal-ID. |
 | `levelUp.message` | `🎉 {user} hat **Level {level}** erreicht!` | Level-Up-Text, max. 500 Zeichen. Platzhalter: `{user}`, `{level}`, `{xp}`. |
 | `roleRewards[].level` | – | Level, ab dem die Belohnungsrolle vergeben wird. |
 | `roleRewards[].roleId` | – | Die Belohnungsrolle. |
-| `stackRoles` | `true` | Belohnungen behalten. Aus = nur die höchste verdiente Rolle bleibt, niedrigere werden entfernt. |
+| `stackRoles` | `true` | **Rollen stapeln**. An = frühere Belohnungsrollen bleiben beim Aufstieg erhalten. Aus = man hat immer nur die höchste verdiente, niedrigere werden entfernt. |
 | `roleMultipliers[].roleId` | – | Rolle mit XP-Multiplikator (z. B. Server-Booster). |
 | `roleMultipliers[].multiplier` | – | Faktor 0–10 (1 = normal, 2 = doppelt). Bei mehreren Rollen zählt der höchste. |
 | `channelMultipliers[].channelId` | – | Kanal mit eigenem Multiplikator. |
@@ -139,7 +139,7 @@ Am Monatsende `/xp season-reset timeframe:Monat` ausführen: Grumpy postet die T
 
 ## Häufige Probleme
 
-**Belohnungsrolle wird nicht vergeben** – Grumpy fehlt „Rollen verwalten“, oder die Rolle liegt über Grumpys höchster Rolle. Rolle in den Servereinstellungen unter Grumpys Rolle ziehen.
+**Belohnungsrolle wird nicht vergeben** – Grumpy fehlt „Rollen verwalten“, oder die Rolle liegt über Grumpys höchster Rolle. Rolle in den Servereinstellungen unter Grumpys Rolle ziehen. Außerdem vergibt Grumpy vor jeder Vergabe keine Rolle, die inzwischen Team-Rechte hat oder Dashboard-Zugriff gibt, und keine von einer Integration verwaltete Rolle.
 
 **Im Dashboard lässt sich eine Belohnungsrolle nicht hinzufügen** – Neue Belohnungsrollen müssen unter deiner eigenen höchsten Rolle liegen. Rollen mit Team-Rechten (z. B. Administrator, Bannen, Rollen verwalten) dürfen nur Administratoren eintragen. Außerdem gelten Belohnungsrollen global und sind nur auf dem Hauptserver änderbar.
 

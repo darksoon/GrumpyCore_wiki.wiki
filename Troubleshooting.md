@@ -59,10 +59,19 @@ Die Konsole zeigt `[dashboard] enabled but not started: …` mit dem Grund – m
 Im Discord Developer Portal unter *OAuth2 → Redirects* muss exakt `<publicUrl>/auth/callback` stehen, und `dashboard.publicUrl` muss zur Adresse passen, unter der du das Dashboard aufrufst.
 
 **Nach dem Login sehe ich meinen Server nicht / 403.**
-Du brauchst auf dem Server Inhaber-, Administrator- oder „Server verwalten“-Rechte oder eine Rolle, der unter **Dashboard-Zugriff** Bereiche freigegeben wurden. Außerdem muss Grumpy selbst auf dem Server sein. Rechte werden bei jeder Anfrage frisch geprüft. → [Dashboard](Dashboard)
+Du brauchst auf dem Server Inhaber-, Administrator- oder „Server verwalten“-Rechte oder eine Rolle, der unter **Dashboard-Zugriff** Bereiche freigegeben wurden. Außerdem muss Grumpy selbst auf dem Server sein, und ist `dashboard.allowedGuildIds` gesetzt, muss der Server darin stehen. Rechte werden bei jeder Anfrage frisch geprüft. → [Dashboard](Dashboard)
+
+**Login-Meldung „Du bist auf keinem Server, auf dem Grumpy läuft …“.**
+Seit 2.1.1 bekommt nur eine Sitzung, wer mindestens einen (erlaubten) Server mit Grumpy teilt. Tritt dem Server bei oder prüfe `dashboard.allowedGuildIds`. → [Konfiguration](Configuration)
+
+**Ich werde plötzlich abgemeldet.**
+Eine Sitzung endet nach 7 Tagen oder nach **3 Tagen ohne Nutzung**. Pro Person gibt es höchstens **5** gleichzeitige Sitzungen – meldest du dich auf einem sechsten Gerät an, fliegt die am längsten unbenutzte raus. „Überall abmelden“ beendet alle auf einmal. → [Schutzfunktionen](Security)
 
 **Einstellungen lassen sich nicht speichern oder sind ausgegraut.**
-Modul-Einstellungen, Modul-Schalter und zentrale Kanäle/Rollen sind global und nur im Hauptserver (`guildId`) änderbar. → [Einstellungen im Dashboard](Dashboard-Settings)
+Modul-Einstellungen, Modul-Schalter und zentrale Kanäle/Rollen sind global und nur im Hauptserver (`guildId`) änderbar. Die Einstellungen eines Moduls hängen am Bereich dieses Moduls (z. B. Tickets → Bereich „Tickets“); Moderation, Willkommen und Minecraft dürfen nur Administratoren ändern. → [Einstellungen im Dashboard](Dashboard-Settings)
+
+**Speichern meldet „Rolle nicht vergebbar (…)“ oder „Rolle nicht pingbar (…)“.**
+Du hast eine Rolle eingetragen, die Grumpy später automatisch vergibt (z. B. Belohnungs-, Geburtstags-, Team- oder Verifizierungsrolle) oder anpingt. Solche Rollen darfst du nur eintragen, wenn du sie selbst vergeben bzw. pingen dürftest: unter deiner höchsten Rolle, ohne Team-Rechte (außer als Administrator), nicht erwähnbare Rollen nur mit „@everyone erwähnen“. → [Rechtemodell](Permissions)
 
 **Dashboard-Seite bleibt nach einem Update weiß.**
 Die Oberfläche wurde aktualisiert, der Bot aber nicht neu gestartet. Der Webserver kennt die neuen Asset-Dateinamen erst nach einem Neustart und liefert statt JavaScript/CSS die HTML-Seite aus. **Lösung:** Bot neu starten und die Asset-URLs aus `index.html` einzeln prüfen (Inhaltstyp und Größe, nicht nur Status 200). → [Update & Deploy](Update-and-Deploy)

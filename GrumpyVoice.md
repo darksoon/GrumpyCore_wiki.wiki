@@ -76,7 +76,7 @@ Datei: `configs/modules/voice.yml`
 | `defaultLimit` | `0` | Standard-Nutzerlimit. 0 = unbegrenzt, max. 99. |
 | `emptyDeleteSeconds` | `30` | Leeren Kanal löschen nach (Sekunden), 5–600. |
 | `maxChannelsPerUser` | `1` | Kanäle pro Person gleichzeitig, 1–5. |
-| `defaultBitrate` | `64` | Standard-Bitrate in **kbps** (8–384). Wird auf das Maximum der Server-Boost-Stufe begrenzt. |
+| `defaultBitrate` | `64` | **Standard-Bitrate (kbit/s)**, 8–384. Wird auf das Maximum der Server-Boost-Stufe begrenzt (ohne Boost max. 96). |
 | `panelEnabled` | `true` | Steuer-Panel mit Buttons im Kanal-Chat posten. |
 
 ## Beispiele

@@ -27,7 +27,7 @@ All features only run on the **main server** (`guildId`).
 
 ### In the dashboard
 
-1. **Channels & roles:** set `welcome` and `verify` as channels, `unverified` and `member` as roles.
+1. **Channels & roles:** set `welcome` and `verify` as channels, `unverified` and `member` as roles. Every newcomer receives these two roles automatically – so the dashboard checks them like a direct grant by you (below your highest role, no staff permissions, no role with dashboard access).
 2. **Modules → Willkommen:** configure welcome type, texts, colours and verification. Embeds show a Discord-like preview, banners a real image preview with your unsaved values.
 3. Grumpy posts the verification panel automatically into `channels.verify` on the next start if none exists yet. To post it right away use `/welcome setup-verify`.
 
@@ -66,21 +66,21 @@ File `configs/modules/welcome.yml`. Defaults = the template Grumpy creates on fi
 |---|---|---|
 | `join.enabled` | `true` | Welcome active |
 | `join.mode` | `banner` | Welcome type: `banner` (image) or `embed` |
-| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | Text above the embed/banner, placeholders allowed |
+| `join.contentMessage` | `%user_mention% Willkommen auf **%guild_name%**!` | **Begleittext** (accompanying text) – plain text above the embed/banner; only here does a mention (`%user_mention%`) actually ping. Placeholders see below |
 | `join.embed` | title "Welcome to %guild_name%!" … | Embed: title, description, colour, images, author, footer, fields, timestamp – see [Configuration](Configuration-EN#embed-fields) |
 | `join.banner.backgroundColor` | `#1a1a2e` | Banner background |
 | `join.banner.accentColor` | `#ff6b35` | Banner accent |
 | `join.banner.textColor` | `#ffffff` | Banner text colour |
-| `join.banner.backgroundUrl` | `""` | Banner background image (URL), direct link to a public image |
+| `join.banner.backgroundUrl` | `""` | Banner background image (URL): direct `https://` link to a public image (PNG/JPG/WebP, max. 4 MB and 4096 × 4096 pixels, recommended 1024 × 450). Empty = solid background |
 | `join.banner.label` | `· WELCOME ·` | Banner heading |
 | `leave.enabled` | `true` | Leave message active |
 | `leave.mode` | `banner` | Leave type: `text`, `embed` or `banner` |
-| `leave.messages` | three texts | Leave texts – one is picked at random (alone in `text` mode, otherwise as accompanying text) |
+| `leave.messages` | three texts | Leave texts – one is picked at random (alone in `text` mode, otherwise as accompanying text). `%user_name%` inserts the name; mentions go nowhere since the person has left |
 | `leave.embed` | title "Auf Wiedersehen 👋" … | Embed (`embed` mode) – see [Configuration](Configuration-EN#embed-fields) |
 | `leave.banner.backgroundColor` | `#2a1a1a` | Banner background |
 | `leave.banner.accentColor` | `#ed4245` | Banner accent |
 | `leave.banner.textColor` | `#ffffff` | Banner text colour |
-| `leave.banner.backgroundUrl` | `""` | Banner background image (URL) |
+| `leave.banner.backgroundUrl` | `""` | Banner background image (URL), same rules as for the welcome banner |
 | `leave.banner.label` | `· GOODBYE ·` | Banner heading |
 | `leave.banner.subText` | `Auf Wiedersehen!` | Banner subtitle |
 | `verification.enabled` | `true` | Verification active |
@@ -91,7 +91,7 @@ File `configs/modules/welcome.yml`. Defaults = the template Grumpy creates on fi
 | `verification.captcha.sessionCooldownSeconds` | `60` | Wait time after a failure (seconds) |
 | `verification.protection.minAccountAgeDays` | `7` | Minimum account age (days); `0` = off |
 | `verification.protection.requireAvatar` | `false` | Require a profile picture |
-| `verification.protection.blockedUsernamePatterns` | `[]` | Blocked username patterns (regular expressions); invalid patterns are skipped |
+| `verification.protection.blockedUsernamePatterns` | `[]` | **Gesperrte Namensmuster** (blocked username patterns) as wildcard patterns (no regular expressions): `*` = any number of characters, `?` = exactly one, case-insensitive. Without wildcards the rule is "name contains the text". |
 | `verification.protection.raid.enabled` | `true` | Raid protection active |
 | `verification.protection.raid.joinThreshold` | `5` | Joins until alarm |
 | `verification.protection.raid.windowSeconds` | `30` | Time window (seconds) |
@@ -140,7 +140,7 @@ Every step is written to the verification log, if set.
 ### Scenario: protection against bot waves
 
 - `verification.protection.minAccountAgeDays: 14`, `requireAvatar: true`
-- `blockedUsernamePatterns: ["^free.?nitro", "discord.?gift"]`
+- `blockedUsernamePatterns: ["*free*nitro*", "discord?gift*"]` (wildcard patterns, not regex)
 - Raid protection: `joinThreshold: 8`, `windowSeconds: 20`, `onJoinDuringLockdown: kick`
 - Once the attack is over: `/welcome clear-lockdown`.
 
@@ -156,13 +156,17 @@ If someone has DMs disabled or used up all attempts: first `/welcome reset user:
 
 **New members don't get the `unverified` role** – Grumpy's role is below `unverified` or it lacks "Manage Roles". Grumpy reports this once in the verification log.
 
+**`unverified`/`member` is never assigned, log says "NOT assigned: dangerous"** – The role has meanwhile gained staff permissions (e.g. Manage Channels, Ban) or grants dashboard access. Grumpy checks this before every automatic grant and never hands such roles to newcomers. Reduce the role's permissions or pick a different role.
+
 **CAPTCHA doesn't arrive** – the member has DMs from server members disabled. Grumpy tells them when they click the button; fix: allow DMs or use `/welcome force-verify`.
 
 **Button reports "raid protection mode"** – a raid lockdown is running. Wait (`lockdownSeconds`) or use `/welcome clear-lockdown`.
 
 **Banner shows boxes instead of characters** – minimal hosts lack fonts for special characters. Use plain characters in `label`/`subText`.
 
-**Background image doesn't appear** – `backgroundUrl` must be a direct link to a publicly reachable image. The dashboard preview only loads public addresses.
+**Background image doesn't appear** – `backgroundUrl` must be a direct `https://` link to a publicly reachable image, at most 4 MB and 4096 × 4096 pixels. `http://`, internal addresses and oversized images are ignored – in the banner as well as in the dashboard preview.
+
+**Username pattern no longer matches** – Since 2.1.1, `blockedUsernamePatterns` are wildcard patterns (`*`, `?`), not regular expressions. Old regex patterns such as `^free.?nitro` are compared literally; the log shows a notice at startup. Rewrite them, e.g. to `free*nitro*`.
 
 **No verify panel in the channel** – `channels.verify` is missing or `verification.enabled` is off. Repost with `/welcome setup-verify`.
 

@@ -2,7 +2,7 @@
 
 > 🇩🇪 [Deutsche Version](Command-Reference)
 
-All of Grumpy's slash commands (as of 2.1.0), grouped like the sidebar. Details, options and examples are on each module page.
+All of Grumpy's slash commands (as of 2.2.1), grouped like the sidebar. Details, options and examples are on each module page.
 
 “Who may” names the Discord permission Grumpy requires. Server admins can restrict command visibility further under **Server Settings → Integrations → Grumpy**; Grumpy's own checks still apply. See the [permission model](Permissions-EN).
 
@@ -265,7 +265,7 @@ Commands of a disabled module (`addons.<module>: false`) are not registered. [Ne
 | Command | Who may | What happens |
 |---|---|---|
 | `/cmd name` | Everyone (or only the allowed role) | Runs a custom command. Autocomplete only shows commands you may use. |
-| `/cc add name type response [description] [allowed-role]` | Manage Server | Creates a command. `type`: `text`, `embed` (JSON) or `role-toggle`. |
+| `/cc add name type response [description] [allowed-role]` | Manage Server | Creates a command. `type`: `text`, `embed` (JSON) or `role-toggle` (which additionally needs "Manage Roles"). |
 | `/cc edit name [response] [description] [allowed-role] [clear-permissions]` | Manage Server | Changes response, description or role restriction. `clear-permissions:true` removes the restriction (not together with `allowed-role`). |
 | `/cc delete name` | Manage Server | Deletes the command. |
 | `/cc list` | Everyone | Lists the commands. Role-restricted ones are only shown to those who may use them (admins see all). |
